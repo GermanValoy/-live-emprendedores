@@ -117,7 +117,7 @@ export function PanelPago({ pedido: recibido, tienda, opciones, codigo, festejar
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl bg-berenjena p-5 outline-none pb-[max(env(safe-area-inset-bottom),1.25rem)] text-foreground motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-(--duracion-sheet)"
       >
-        <span aria-hidden="true" className="mx-auto -mt-2 h-1.5 w-10 shrink-0 rounded-full bg-border" />
+        <span aria-hidden="true" className="mx-auto -mt-2 h-1.5 w-10 shrink-0 rounded-full bg-berenjena-clara" />
         {contenido}
       </div>
     </div>
@@ -170,10 +170,10 @@ function PasoGanaste({
         <h2 className="text-2xl leading-tight font-extrabold text-balance">{`¡Ganaste el código ${codigo?.label ?? ""}!`}</h2>
       </div>
 
-      <div className="flex items-center gap-3 rounded-2xl bg-accent p-3">
+      <div className="flex items-center gap-3 rounded-2xl bg-berenjena-clara p-3">
         <p className="min-w-0 flex-1 text-sm leading-tight">
           <b className="block truncate text-base">{codigo?.label}</b>
-          <span className="block truncate font-bold text-primary">{tienda.name}</span>
+          <span className="block truncate font-bold text-limon">{tienda.name}</span>
         </p>
         <b className="text-lg tabular-nums">{formatARS(pedido.price_cents)}</b>
       </div>
@@ -190,7 +190,7 @@ function PasoGanaste({
               disabled={ocupada}
               aria-pressed={elegida}
               onClick={() => void elegir(o.kind)}
-              className={`flex min-h-14 flex-col items-start justify-center rounded-2xl border-2 px-4 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${elegida ? "border-primary bg-accent" : "border-border"}`}
+              className={`flex min-h-14 flex-col items-start justify-center rounded-2xl border-2 px-4 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${elegida ? "border-primary bg-berenjena-clara" : "border-berenjena-clara"}`}
             >
               <b>{titulo}</b>
               {detalle && <span className="text-sm text-muted-foreground">{detalle}</span>}
@@ -201,7 +201,7 @@ function PasoGanaste({
 
       <section className="flex flex-col gap-2 text-base" aria-label="Datos para pagar">
         <p className="text-sm text-muted-foreground">{`Transferile a ${tienda.name} este monto exacto:`}</p>
-        <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border">
+        <div className="flex min-h-11 items-center justify-between gap-2 border-b border-berenjena-clara">
           <span className="text-sm text-muted-foreground">Alias</span>
           <b className="min-w-0 flex-1 truncate text-right">{datos.alias}</b>
           <button
@@ -212,18 +212,18 @@ function PasoGanaste({
             {copiado ? "Copiado" : "Copiar"}
           </button>
         </div>
-        <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border">
+        <div className="flex min-h-11 items-center justify-between gap-2 border-b border-berenjena-clara">
           <span className="text-sm text-muted-foreground">Titular</span>
           <b className="text-right">{datos.titular}</b>
         </div>
         <div className="flex min-h-11 items-center justify-between gap-2">
           <span className="text-sm text-muted-foreground">{envio ? `Monto (prenda + envío ${formatARS(envio)})` : "Monto"}</span>
-          <b className="text-xl tabular-nums">{formatARS(datos.monto)}</b>
+          <b className="text-xl tabular-nums text-limon">{formatARS(datos.monto)}</b>
         </div>
         {aCoordinar && <p className="text-sm text-muted-foreground">el envío lo arreglás con la feriante</p>}
       </section>
 
-      <p role="timer" className="rounded-2xl bg-codigo/25 px-4 py-3 text-center text-sm font-bold">
+      <p role="timer" className="rounded-2xl bg-limon/15 px-4 py-3 text-center text-sm font-bold text-limon">
         <Cuenta deadline={pedido.deadline} />
       </p>
       {error && <p role="alert" className="text-center text-sm font-bold text-destructive">{error}</p>}
@@ -286,7 +286,7 @@ function PasoComprobante({
     <>
       <h2 className="text-2xl leading-tight font-extrabold text-balance">Mandá el comprobante</h2>
       <p className="text-sm text-muted-foreground">Ayuda a que la feriante lo confirme más rápido. Solo lo ven vos y ella.</p>
-      <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-border px-4 py-4 text-center focus-within:ring-3 focus-within:ring-ring/50">
+      <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-berenjena-clara px-4 py-4 text-center focus-within:ring-3 focus-within:ring-ring/50">
         <span aria-hidden="true" className="text-2xl">📎</span>
         <b>{archivo ? "Cambiar la captura" : "Subir captura del comprobante"}</b>
         <span className="text-sm text-muted-foreground">{archivo ? archivo.name : "desde tu galería"}</span>
@@ -307,7 +307,7 @@ function PasoComprobante({
           value={whatsapp}
           onChange={(e) => setWhatsapp(e.target.value)}
           placeholder="381 555-0123"
-          className="h-12 rounded-xl border-2 border-border bg-background px-4 text-base font-normal outline-none focus-visible:border-primary"
+          className="h-12 rounded-xl border-2 border-berenjena-clara bg-background px-4 text-base font-normal outline-none focus-visible:border-primary"
         />
         <span className="text-xs font-normal text-muted-foreground">Para coordinar la entrega.</span>
       </label>
@@ -320,7 +320,7 @@ function PasoComprobante({
       >
         {ocupada ? "Enviando…" : "Enviar"}
       </button>
-      <button type="button" disabled={ocupada} onClick={alVolver} className={`${BOTON} bg-secondary text-secondary-foreground`}>
+      <button type="button" disabled={ocupada} onClick={alVolver} className={`${BOTON} bg-berenjena-clara text-foreground`}>
         Volver
       </button>
     </>
@@ -335,7 +335,7 @@ function Aviso({ emoji, titulo, children, boton, alCerrar }: { emoji: string; ti
         <h2 className="text-2xl leading-tight font-extrabold text-balance">{titulo}</h2>
         <p className="text-base text-pretty">{children}</p>
       </div>
-      <button type="button" onClick={alCerrar} className={`${BOTON} bg-secondary text-secondary-foreground`}>
+      <button type="button" onClick={alCerrar} className={`${BOTON} bg-berenjena-clara text-foreground`}>
         {boton}
       </button>
     </>
@@ -358,10 +358,10 @@ function PasoPagado({ pedido, tienda, alCerrar }: { pedido: Pedido; tienda: { na
   return (
     <>
       <div className="flex flex-col items-center gap-2 text-center">
-        <span aria-hidden="true" className="grid size-16 place-items-center rounded-full bg-exito/15 text-4xl">✅</span>
+        <span aria-hidden="true" className="grid size-16 place-items-center rounded-full bg-exito/20 text-4xl">✅</span>
         <h2 className="text-2xl leading-tight font-extrabold text-balance">{`¡${tienda.name} confirmó tu pago!`}</h2>
       </div>
-      <div className="flex flex-col gap-1 rounded-2xl bg-accent p-4 text-base">
+      <div className="flex flex-col gap-1 rounded-2xl bg-berenjena-clara p-4 text-base">
         {pedido.delivery_kind === "shipping" && <p className="font-bold">{`${tienda.name} te va a escribir por WhatsApp para coordinar`}</p>}
         {pedido.delivery_kind === "pickup" && (
           <>

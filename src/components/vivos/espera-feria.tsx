@@ -45,7 +45,7 @@ export function EsperaFeria({ nombre, termino = false }: { nombre: string; termi
 
       <div className="espera-guirnalda" aria-hidden="true">
         <svg viewBox="0 0 220 40" preserveAspectRatio="none">
-          <path d="M0 4 Q55 34 110 10 T220 4" stroke="#7a5a68" strokeWidth="1.5" fill="none" />
+          <path d="M0 4 Q55 34 110 10 T220 4" stroke="#6b3a6e" strokeWidth="1.5" fill="none" />
         </svg>
         {LAMPARAS.map((lampara, i) => (
           <span

@@ -10,7 +10,7 @@ const AVANZA_CADA_MS = 3000;
  * Carrusel horizontal de vivos. Con uno solo, lo muestra quieto y sin puntitos. Con dos o más pasa solo
  * cada 3 s; en cuanto la persona lo toca deja de avanzar para siempre. Sin movimiento si se pidió reducirlo.
  */
-export function CarruselVivos({ items, automatico = true }: { items: ReactNode[]; automatico?: boolean }) {
+export function CarruselVivos({ items, automatico = true, claseItem = "" }: { items: ReactNode[]; automatico?: boolean; /** Clases del contenedor de cada ítem (por ejemplo, un ancho fijo para fotos cuadradas). */ claseItem?: string }) {
   const pista = useRef<HTMLDivElement>(null);
   const [activo, setActivo] = useState(0);
   const tocado = useRef(false);
@@ -51,7 +51,7 @@ export function CarruselVivos({ items, automatico = true }: { items: ReactNode[]
   }, [total, automatico]);
 
   if (total === 0) return null;
-  if (total === 1) return <div className="flex">{items[0]}</div>;
+  if (total === 1) return <div className={`flex ${claseItem}`}>{items[0]}</div>;
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -61,7 +61,7 @@ export function CarruselVivos({ items, automatico = true }: { items: ReactNode[]
         className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {Children.toArray(items).map((item, i) => (
-          <div key={i} className="shrink-0 snap-start">{item}</div>
+          <div key={i} className={`shrink-0 snap-start ${claseItem}`}>{item}</div>
         ))}
       </div>
       <div data-testid="carrusel-puntos" aria-hidden="true" className="flex justify-center gap-1.5">

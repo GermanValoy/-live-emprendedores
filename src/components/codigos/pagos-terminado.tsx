@@ -28,7 +28,7 @@ export function PagosTerminado({ vivoId, userId, iniciales, tienda, entregas }: 
       {tienePedido && (
         <Link
           href="/mis-compras"
-          className="flex min-h-11 items-center justify-center rounded-full bg-codigo px-4 text-center text-sm font-extrabold text-black outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+          className="flex min-h-11 items-center justify-center rounded-full bg-limon px-4 text-center text-sm font-extrabold text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70"
         >
           Tenés un pedido de este vivo → Mis compras
         </Link>

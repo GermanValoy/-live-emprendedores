@@ -64,7 +64,7 @@ export function PagosSala({ vivoId, userId, codigos, tienda, entregas }: Props) 
     <button
       type="button"
       onClick={() => setEstado((e) => ({ ...e, abierto: porPagar.id }))}
-      className="pointer-events-auto flex min-h-11 w-fit items-center rounded-full bg-codigo px-4 text-sm font-extrabold text-black outline-none focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
+      className="pointer-events-auto flex min-h-11 w-fit items-center rounded-full bg-limon px-4 text-sm font-extrabold text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
     >
       {`Pagar ${codigoDe(porPagar.code_id)?.label ?? "tu código"}`}
     </button>

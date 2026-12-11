@@ -107,9 +107,9 @@
 /* ===== Espera del vivo: "El puesto de feria" =====
    Solo transform y opacity. El escenario es siempre oscuro (como el video que va a venir). */
 .espera-escena {
-  --espera-fondo: #160d13;
+  --espera-fondo: #1e0820;
   --espera-texto: #f8eff4;
-  --espera-suave: #c9b3bf;
+  --espera-suave: #cdb5c8;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -135,7 +135,7 @@
   border-radius: 0 0 50% 50% / 0 0 40% 40%;
 }
 .espera-toldo i:nth-child(even) {
-  background: #fff3f8;
+  background: #f8eff4;
 }
 @keyframes espera-mecer {
   0%,
@@ -184,8 +184,8 @@
   left: 0;
   right: 0;
   height: 7.5rem;
-  background: linear-gradient(#3d1b2e, #22141d);
-  border-top: 4px solid #5a2a43;
+  background: linear-gradient(#3a0e3f, #2a0a2e);
+  border-top: 4px solid #4a1550;
   z-index: 1;
 }
 .espera-centro {
@@ -219,7 +219,7 @@
 .espera-cartel {
   display: inline-block;
   margin-top: 0.9rem;
-  background: #2e1c27;
+  background: #3a0e3f;
   border: 2px dashed var(--codigo);
   color: var(--codigo);
   font-weight: 800;

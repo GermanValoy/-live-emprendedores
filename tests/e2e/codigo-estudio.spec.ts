@@ -42,6 +42,16 @@ test("crear un código a mano, verlo vender y anularlo", async ({ page, context 
   await lanzar.click();
   await expect(page.getByText("Código ROJO · 0 de 1 vendidos")).toBeVisible({ timeout: 15_000 });
 
+  // En un celular chico (360×640) el chat, aun lleno, no puede quedar debajo de la tarjeta del código.
+  await page.setViewportSize({ width: 360, height: 640 });
+  const tarjeta = await page.getByRole("button", { name: "Opciones del código" }).locator("..").boundingBox();
+  const lista = await page.getByRole("list", { name: "Chat del vivo" }).boundingBox();
+  expect(tarjeta).not.toBeNull();
+  expect(lista).not.toBeNull();
+  // La lista crece hacia arriba hasta 20 dvh como máximo (el campo de escribir queda debajo de ella).
+  const techoDelChat = (lista?.y ?? 0) + (lista?.height ?? 0) - 0.2 * 640;
+  expect(techoDelChat).toBeGreaterThanOrEqual((tarjeta?.y ?? 0) + (tarjeta?.height ?? 0));
+
   const { data } = await clienteAdmin().from("live_codes").select("id, photo_path").eq("store_id", tienda.id);
   expect(data).toHaveLength(1);
   expect(data?.[0]?.photo_path).toMatch(new RegExp(`^${tienda.id}/codigos/`));

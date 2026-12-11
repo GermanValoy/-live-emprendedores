@@ -20,15 +20,23 @@ type Props = {
   claseBase?: string;
   /** Si está, el panel de moderar ofrece darle una prenda a quien escribió el mensaje. */
   alDarPrenda?(destinataria: Destinataria): void;
+  /** La palabra del código activo: quien la escribe en el chat se ve resaltada, como en la sala. */
+  codigoActivo?: string | null;
+  /** Avisa cuando se abre o se cierra el panel de moderar. */
+  alModerar?(abierta: boolean): void;
 };
 
 const AVISAR_DESDE_QUEDAN = 20;
 
 /** Chat de la feriante sobre su cámara. Tocar el mensaje de otra persona abre la moderación. */
-export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPrenda }: Props) {
+export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPrenda, codigoActivo, alModerar }: Props) {
   const { mensajes, enviar, reintentar, silencio, aviso, canalListo } = useChat(vivo, inicial, null, userId);
   const [texto, setTexto] = useState("");
-  const [moderando, setModerando] = useState<{ id: string; userId: string; nombre: string } | null>(null);
+  const [moderando, setModerandoEstado] = useState<{ id: string; userId: string; nombre: string } | null>(null);
+  const setModerando = (m: { id: string; userId: string; nombre: string } | null) => {
+    setModerandoEstado(m);
+    alModerar?.(m !== null);
+  };
   const lista = useRef<HTMLUListElement>(null);
   const maximo = config.largo_maximo;
   const largo = largoVisible(texto);
@@ -62,12 +70,13 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
         <ul
           ref={lista}
           aria-label="Chat del vivo"
-          className="pointer-events-none flex max-h-[25dvh] flex-col gap-1.5 overflow-y-auto pt-8 [mask-image:linear-gradient(to_bottom,transparent,black_2rem)]"
+          className="pointer-events-none flex max-h-[20dvh] flex-col gap-1.5 overflow-y-auto pt-8 [mask-image:linear-gradient(to_bottom,transparent,black_2rem)]"
         >
           {mensajes.map((m) => (
             <Burbuja
               key={m.id}
               variante="estudio"
+              codigoActivo={codigoActivo}
               mensaje={m}
               pendiente={m.estado === "pendiente"}
               error={m.estado === "error"}

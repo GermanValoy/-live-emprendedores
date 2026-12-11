@@ -441,17 +441,6 @@ function Estudio({
       )}
 
       {enVivo && vivo && (
-        <ChatEstudio
-          vivo={{ id: vivo.id, storeId: tienda.id }}
-          inicial={chat.mensajes}
-          config={chat.config}
-          userId={chat.userId}
-          claseBase="bottom-[calc(max(env(safe-area-inset-bottom),1rem)+7.5rem)]"
-          alDarPrenda={setDarA}
-        />
-      )}
-
-      {enVivo && vivo && (
         <CodigosEstudio
           vivoId={vivo.id}
           storeId={tienda.id}
@@ -462,7 +451,19 @@ function Estudio({
           configVoz={codigos.voz}
           darA={darA}
           alTerminarDarA={() => setDarA(null)}
-          avisarWhatsapp={<BotonAvisarWhatsapp handle={tienda.handle} momento="durante" />}
+          avisarWhatsapp={<BotonAvisarWhatsapp handle={tienda.handle} momento="durante" className="min-h-9 px-3 text-xs" />}
+          renderChat={({ codigoActivo, alModerar }) => (
+            <ChatEstudio
+              vivo={{ id: vivo.id, storeId: tienda.id }}
+              inicial={chat.mensajes}
+              config={chat.config}
+              userId={chat.userId}
+              claseBase="bottom-[calc(max(env(safe-area-inset-bottom),1rem)+7.5rem)]"
+              alDarPrenda={setDarA}
+              codigoActivo={codigoActivo}
+              alModerar={alModerar}
+            />
+          )}
         />
       )}
 

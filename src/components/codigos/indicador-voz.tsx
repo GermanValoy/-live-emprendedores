@@ -23,7 +23,7 @@ export function IndicadorVoz({ estado, aviso, escuche = null, alCambiar }: Props
         role="switch"
         aria-checked={prendida}
         onClick={() => alCambiar(!prendida)}
-        className="pointer-events-auto flex min-h-11 items-center gap-2 rounded-full bg-background/75 py-1 pr-1.5 pl-3 text-sm font-bold text-white backdrop-blur outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+        className="pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-full whitespace-nowrap bg-background/75 py-1 pr-1.5 pl-3 text-sm font-bold text-white backdrop-blur outline-none focus-visible:ring-3 focus-visible:ring-white/70"
       >
         <span
           aria-hidden="true"
@@ -31,7 +31,7 @@ export function IndicadorVoz({ estado, aviso, escuche = null, alCambiar }: Props
             oyendo ? "bg-vivo motion-safe:animate-pulse" : prendida ? "bg-white/70" : "bg-white/25"
           }`}
         />
-        <span className={prendida ? undefined : "opacity-60"}>🎤 Escuchando códigos</span>
+        <span className={`min-w-0 truncate ${prendida ? "" : "opacity-60"}`}>🎤 Escuchando códigos</span>
         {oyendo && (
           <span aria-hidden="true" className="flex h-4 shrink-0 items-center gap-0.5">
             <i className="voz-barra" />

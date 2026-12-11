@@ -1,7 +1,7 @@
 "use client";
 
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
-import { indiceVisible, siguiente } from "@/lib/marca/carrusel";
+import { destinoAvance, indiceVisible } from "@/lib/marca/carrusel";
 
 /** Cada cuánto pasa solo al siguiente vivo. */
 const AVANZA_CADA_MS = 3000;
@@ -14,8 +14,9 @@ export function CarruselVivos({ items, automatico = true }: { items: ReactNode[]
   const pista = useRef<HTMLDivElement>(null);
   const [activo, setActivo] = useState(0);
   const tocado = useRef(false);
-  const indice = useRef(0);
   const total = items.length;
+
+  const maximo = (el: HTMLElement) => el.scrollWidth - el.clientWidth;
 
   // Mide el paso real (ancho de la tarjeta + espacio) mirando dónde empiezan las dos primeras.
   const paso = () => {
@@ -34,11 +35,11 @@ export function CarruselVivos({ items, automatico = true }: { items: ReactNode[]
       clearInterval(reloj);
     };
     const reloj = setInterval(() => {
-      if (tocado.current) return;
+      if (tocado.current || document.hidden) return;
       const p = paso();
       if (!p) return;
-      indice.current = siguiente(indiceVisible(elemento.scrollLeft, p, total), total);
-      elemento.scrollTo({ left: indice.current * p, behavior: "smooth" });
+      const destino = destinoAvance(elemento.scrollLeft, p, total, maximo(elemento));
+      elemento.scrollTo({ left: destino, behavior: "smooth" });
     }, AVANZA_CADA_MS);
     elemento.addEventListener("pointerdown", parar, { once: true });
     elemento.addEventListener("touchstart", parar, { once: true, passive: true });
@@ -56,8 +57,8 @@ export function CarruselVivos({ items, automatico = true }: { items: ReactNode[]
     <div className="flex flex-col gap-2.5">
       <div
         ref={pista}
-        onScroll={(e) => setActivo(indiceVisible(e.currentTarget.scrollLeft, paso(), total))}
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onScroll={(e) => setActivo(indiceVisible(e.currentTarget.scrollLeft, paso(), total, maximo(e.currentTarget)))}
+        className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {Children.toArray(items).map((item, i) => (
           <div key={i} className="shrink-0 snap-start">{item}</div>

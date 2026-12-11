@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { normalizarCodigo } from "@/lib/codigos/reclamo";
 import type { MensajeChat } from "@/lib/chat/tipos";
 
 type Props = {
@@ -9,23 +10,29 @@ type Props = {
   error?: boolean;
   /** Si hay, la burbuja es un botón (el estudio la usa para moderar). */
   alTocar?: () => void;
+  /** La palabra del código activo: si el mensaje es justo esa palabra, se resalta en una píldora limón. */
+  codigoActivo?: string | null;
 };
 
 /** Un mensaje del chat sobre el video. No se anima: aparece y listo. */
-export function Burbuja({ mensaje, pendiente, error, alTocar }: Props) {
+export function Burbuja({ mensaje, pendiente, error, alTocar, codigoActivo }: Props) {
+  // Misma normalización que usa el detector de reclamos.
+  const esElCodigo = Boolean(codigoActivo) && normalizarCodigo(mensaje.body) !== "" && normalizarCodigo(mensaje.body) === normalizarCodigo(codigoActivo ?? "");
   const contenido = (
     <>
-      <b className={cn("font-extrabold", mensaje.is_seller && "text-accent")}>
+      <b className={cn("font-semibold", mensaje.is_seller ? "text-limon" : "text-muted-foreground")}>
         {mensaje.author_name}
         {mensaje.is_seller && <span aria-label="del puesto"> ✔</span>}
       </b>{" "}
-      <span className="wrap-anywhere">{mensaje.body}</span>
+      <span className={cn("wrap-anywhere", esElCodigo && "rounded-md bg-limon px-1.5 py-px font-extrabold text-background")}>{mensaje.body}</span>
     </>
   );
+  // En la sala el mensaje flota sin fondo; el botón de moderar del estudio conserva su caja.
   const caja = cn(
-    "pointer-events-auto w-fit max-w-[88%] rounded-2xl bg-black/50 px-3 py-1.5 text-left text-sm leading-snug backdrop-blur",
+    "pointer-events-auto w-fit max-w-[88%] text-left text-[13px] leading-snug",
+    alTocar ? "rounded-2xl bg-black/50 px-3 py-1.5 backdrop-blur" : "[text-shadow:0_1px_3px_rgba(0,0,0,0.75)]",
     pendiente && "opacity-60",
-    error && "ring-1 ring-red-400",
+    error && "rounded-2xl px-3 py-1.5 ring-1 ring-red-400",
   );
   return (
     <li data-testid="burbuja" data-estado={pendiente ? "pendiente" : error ? "error" : "ok"} className="flex flex-col items-start gap-1">
@@ -40,7 +47,7 @@ export function Burbuja({ mensaje, pendiente, error, alTocar }: Props) {
         <button
           type="button"
           onClick={alTocar}
-          className="pointer-events-auto min-h-11 rounded-full bg-white px-4 text-sm font-extrabold text-primary outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+          className="pointer-events-auto min-h-11 rounded-full bg-limon px-4 text-sm font-extrabold text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70"
         >
           Reintentar
         </button>

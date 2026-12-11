@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { SendHorizontal } from "lucide-react";
 import { entrarConGoogle } from "@/app/auth/acciones";
 import { Burbuja } from "@/components/chat/burbuja";
 import { useChat } from "@/components/chat/use-chat";
@@ -17,6 +18,8 @@ type Props = {
   handle: string;
   /** Hay un código activo en el vivo: una compradora silenciada igual puede escribirlo para reclamarlo. */
   hayCodigoActivo?: boolean;
+  /** La palabra del código activo (para resaltar los mensajes que la escriben). */
+  codigoActivo?: string | null;
   /** Lo que va entre el chat y el campo (la tarjeta del código y los avisos), según lo último que pasó con el reclamo. */
   entreMedio?: (ultimoReclamo: ResultadoReclamo | null) => ReactNode;
 };
@@ -28,7 +31,7 @@ const BOTON_ROUND =
   "flex size-11 shrink-0 items-center justify-center rounded-full bg-black/55 text-xl outline-none backdrop-blur focus-visible:ring-3 focus-visible:ring-white/70";
 
 /** El chat sobre el video: burbujas abajo, campo para escribir y botón para esconderlo. */
-export function ChatSala({ vivo, inicial, silencioInicial, config, userId, handle, hayCodigoActivo = false, entreMedio }: Props) {
+export function ChatSala({ vivo, inicial, silencioInicial, config, userId, handle, hayCodigoActivo = false, codigoActivo = null, entreMedio }: Props) {
   const { mensajes, enviar, reintentar, silencio, aviso, canalListo, ultimoReclamo } = useChat(vivo, inicial, silencioInicial, userId);
   const [visible, setVisible] = useState(true);
   const [texto, setTexto] = useState("");
@@ -58,7 +61,7 @@ export function ChatSala({ vivo, inicial, silencioInicial, config, userId, handl
         <ul
           ref={lista}
           aria-label="Chat del vivo"
-          className="pointer-events-none flex max-h-[33dvh] flex-col gap-1.5 overflow-y-auto pt-8 [mask-image:linear-gradient(to_bottom,transparent,black_2rem)]"
+          className="pointer-events-none flex max-h-[33dvh] flex-col gap-1.5 overflow-y-auto pt-8 pr-14 [mask-image:linear-gradient(to_bottom,transparent,black_2rem)]"
         >
           {mensajes.map((m) => (
             <Burbuja
@@ -66,6 +69,7 @@ export function ChatSala({ vivo, inicial, silencioInicial, config, userId, handl
               mensaje={m}
               pendiente={m.estado === "pendiente"}
               error={m.estado === "error"}
+              codigoActivo={hayCodigoActivo ? codigoActivo : null}
               alTocar={m.estado === "error" ? () => void reintentar(m.id) : undefined}
             />
           ))}
@@ -88,7 +92,7 @@ export function ChatSala({ vivo, inicial, silencioInicial, config, userId, handl
                 <input type="hidden" name="next" value={`/@${handle}/vivo`} />
                 <button
                   type="submit"
-                  className="min-h-11 w-full rounded-full bg-white px-4 text-base font-extrabold text-primary outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+                  className="min-h-11 w-full rounded-full bg-limon px-4 text-base font-extrabold text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70"
                 >
                   Entrá con Google para escribir
                 </button>
@@ -107,7 +111,7 @@ export function ChatSala({ vivo, inicial, silencioInicial, config, userId, handl
                     aria-label="Mensaje"
                     autoComplete="off"
                     enterKeyHint="send"
-                    className="h-11 w-full rounded-full bg-black/55 px-4 text-base text-white outline-none backdrop-blur placeholder:text-white/70 focus-visible:ring-3 focus-visible:ring-white/70"
+                    className="h-11 w-full rounded-full border border-white/20 bg-white/12 px-4 text-base text-white outline-none backdrop-blur placeholder:text-white/70 focus-visible:ring-3 focus-visible:ring-white/70"
                   />
                   {largo >= maximo - AVISAR_DESDE_QUEDAN && (
                     <span aria-live="polite" className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-xs font-bold tabular-nums text-white/80">
@@ -115,8 +119,8 @@ export function ChatSala({ vivo, inicial, silencioInicial, config, userId, handl
                     </span>
                   )}
                 </div>
-                <button type="submit" aria-label="Enviar" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-xl text-primary outline-none focus-visible:ring-3 focus-visible:ring-white/70">
-                  <span aria-hidden="true">➤</span>
+                <button type="submit" aria-label="Enviar" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-limon text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70">
+                  <SendHorizontal aria-hidden="true" className="size-5" />
                 </button>
               </form>
             )}

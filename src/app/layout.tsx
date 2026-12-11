@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import { Suspense } from "react";
+import { Apertura } from "@/components/marca/apertura";
 import { AvisoSinConexion } from "@/components/aviso-sin-conexion";
 import { BarraInferiorBase } from "@/components/navegacion/barra-inferior";
 import { BarraSegunSesion } from "@/components/navegacion/barra-segun-sesion";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-AR" className={`${bricolage.variable} dark`}>
       <body>
+        <Apertura />
         <AvisoSinConexion />
         <div className="pb-20">{children}</div>
         <Suspense fallback={<BarraInferiorBase esFeriante={false} ruta={null} />}>

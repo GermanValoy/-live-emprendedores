@@ -253,51 +253,71 @@
   }
 }
 
-/* Festejo de "¡Ganaste!": lo único con animación grande de toda la app. Confeti que sale del emoji. */
-@keyframes festejo-emoji {
+/* "¡Ganaste!": lo único con animación grande de toda la app (≈1,2 s). Solo transform y opacity. */
+@keyframes ganaste-cierra {
   0% {
-    transform: scale(0.3) rotate(-18deg);
-    opacity: 0;
-  }
-  60% {
-    transform: scale(1.25) rotate(8deg);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1) rotate(0);
-    opacity: 1;
+    transform: translate(var(--dx), var(--dy));
   }
 }
-@keyframes festejo-confeti {
+@keyframes ganaste-flash {
   0% {
-    transform: translate(0, 0) rotate(0) scale(0.4);
-    opacity: 1;
+    opacity: 0.9;
   }
   100% {
-    transform: translate(var(--dx), var(--dy)) rotate(var(--giro)) scale(1);
     opacity: 0;
   }
 }
-.festejo-emoji {
-  display: inline-block;
-  animation: festejo-emoji 600ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-.festejo-confeti {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 8px;
-  height: 14px;
-  border-radius: 2px;
-  animation: festejo-confeti 1100ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .festejo-emoji,
-  .festejo-confeti {
-    animation: none;
+@keyframes ganaste-revela {
+  0% {
+    transform: scale(0.9) rotate(0);
+    opacity: 0;
   }
-  .festejo-confeti {
-    display: none;
+  100% {
+    transform: rotate(-4deg);
+    opacity: 1;
+  }
+}
+@keyframes ganaste-vuela {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    opacity: 0;
+  }
+}
+@keyframes ganaste-entra {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ganaste-anima .ganaste-esquina {
+    animation: ganaste-cierra 240ms cubic-bezier(0.77, 0, 0.175, 1) 100ms both;
+  }
+  .ganaste-anima .ganaste-flash {
+    animation: ganaste-flash 450ms ease-out 340ms both;
+  }
+  .ganaste-anima .ganaste-foto {
+    animation: ganaste-revela 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 340ms both;
+  }
+  .ganaste-anima .ganaste-confeti {
+    animation: ganaste-vuela 1100ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+  .ganaste-anima .ganaste-pildora {
+    animation: ganaste-entra 350ms cubic-bezier(0.23, 1, 0.32, 1) 750ms both;
   }
 }
 

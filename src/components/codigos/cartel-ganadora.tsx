@@ -16,7 +16,7 @@ export function CartelGanadora({ etiqueta, nombre, segundos }: { etiqueta: strin
   return (
     <p
       role="status"
-      className="pointer-events-none absolute inset-x-6 top-[calc(max(env(safe-area-inset-top),0.5rem)+8.5rem)] mx-auto w-fit max-w-sm rounded-2xl bg-black/70 px-5 py-3 text-center text-lg leading-snug font-extrabold text-balance wrap-anywhere backdrop-blur animate-in fade-in zoom-in-95 duration-(--duracion-base)"
+      className="pointer-events-none absolute inset-x-6 top-[calc(max(env(safe-area-inset-top),0.5rem)+8.5rem)] mx-auto w-fit max-w-sm rounded-2xl border-2 border-limon bg-background/85 px-5 py-3 text-center text-lg leading-snug font-extrabold text-balance wrap-anywhere backdrop-blur animate-in fade-in zoom-in-95 duration-(--duracion-base)"
     >
       <span aria-hidden="true">🎉 </span>
       {`${etiqueta} es de ${nombre}`}

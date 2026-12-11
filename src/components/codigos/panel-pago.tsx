@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { datosEntrega, type DatosEntrega, elegirEntrega, informarPago } from "@/app/pedidos/acciones";
-import { Foto } from "@/components/fotos/foto";
+import { GanasteFoto } from "@/components/codigos/ganaste-foto";
 import { subirComprobante } from "@/lib/codigos/comprobante";
 import { restante } from "@/lib/codigos/pedido";
 import type { Pedido } from "@/lib/codigos/tipos";
@@ -26,7 +26,6 @@ type Props = {
 };
 
 const ORDEN: TipoEntrega[] = ["pickup", "shipping", "meetup"];
-const CONFETI = ["#b0135f", "#f5d90a", "#2f7d32", "#e0549a", "#f5d90a", "#b0135f", "#2f7d32", "#e0549a", "#f5d90a", "#b0135f"];
 const BOTON =
   "flex min-h-12 w-full items-center justify-center rounded-full text-base font-extrabold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 motion-safe:active:scale-[0.97]";
 
@@ -116,36 +115,11 @@ export function PanelPago({ pedido: recibido, tienda, opciones, codigo, festejar
         aria-modal="true"
         aria-label="Tu pedido"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl bg-background p-5 outline-none pb-[max(env(safe-area-inset-bottom),1.25rem)] text-foreground motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-(--duracion-sheet)"
+        className="flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl bg-berenjena p-5 outline-none pb-[max(env(safe-area-inset-bottom),1.25rem)] text-foreground motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-(--duracion-sheet)"
       >
         <span aria-hidden="true" className="mx-auto -mt-2 h-1.5 w-10 shrink-0 rounded-full bg-border" />
         {contenido}
       </div>
-    </div>
-  );
-}
-
-function Festejo() {
-  return (
-    <div aria-hidden="true" className="relative mx-auto grid h-16 w-24 place-items-center">
-      <span className="festejo-emoji text-5xl">🎉</span>
-      {CONFETI.map((color, i) => {
-        const angulo = (i / CONFETI.length) * Math.PI * 2;
-        const radio = 70 + (i % 3) * 18;
-        return (
-          <i
-            key={i}
-            className="festejo-confeti"
-            style={{
-              background: color,
-              animationDelay: `${(i % 4) * 40}ms`,
-              ["--dx" as string]: `${Math.round(Math.cos(angulo) * radio)}px`,
-              ["--dy" as string]: `${Math.round(Math.sin(angulo) * radio - 20)}px`,
-              ["--giro" as string]: `${(i % 2 ? 1 : -1) * (180 + i * 40)}deg`,
-            }}
-          />
-        );
-      })}
     </div>
   );
 }
@@ -192,12 +166,11 @@ function PasoGanaste({
   return (
     <>
       <div className="flex flex-col items-center gap-1 text-center">
-        {festejar ? <Festejo /> : <span aria-hidden="true" className="text-4xl">🎉</span>}
+        <GanasteFoto fotoPath={codigo?.photo_path ?? null} etiqueta={codigo?.label ?? ""} precioCentavos={pedido.price_cents} quieto={!festejar} />
         <h2 className="text-2xl leading-tight font-extrabold text-balance">{`¡Ganaste el código ${codigo?.label ?? ""}!`}</h2>
       </div>
 
       <div className="flex items-center gap-3 rounded-2xl bg-accent p-3">
-        {codigo?.photo_path && <Foto path={codigo.photo_path} tamano="chica" alt="" className="size-14 shrink-0 rounded-xl object-cover" />}
         <p className="min-w-0 flex-1 text-sm leading-tight">
           <b className="block truncate text-base">{codigo?.label}</b>
           <span className="block truncate font-bold text-primary">{tienda.name}</span>

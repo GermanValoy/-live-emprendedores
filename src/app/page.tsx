@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Esqueleto } from "@/components/marca/esqueleto";
 import { entrarConGoogle } from "@/app/auth/acciones";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { TarjetaPuesto } from "@/components/tiendas/tarjeta-puesto";
@@ -64,10 +65,18 @@ export default function InicioPage({ searchParams }: Props) {
         <h1 className="text-3xl font-extrabold tracking-tight text-primary">Tu Feria Live</h1>
         <p className="text-muted-foreground">Vendé en vivo, sin que nadie te corte</p>
       </header>
-      <Suspense>
+      <Suspense fallback={null}>
         <MensajeDeError searchParams={searchParams} />
       </Suspense>
-      <Suspense>
+      <Suspense
+        fallback={
+          <div className="flex flex-col gap-3">
+            <Esqueleto className="h-24" />
+            <Esqueleto className="h-24" />
+            <Esqueleto className="h-24" />
+          </div>
+        }
+      >
         <Puestos />
       </Suspense>
     </main>

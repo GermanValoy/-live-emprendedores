@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Cargando } from "@/components/marca/cargando";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { Foto } from "@/components/fotos/foto";
 import { BotonSeguir } from "@/components/tiendas/boton-seguir";
@@ -104,7 +105,7 @@ async function Contenido({ params }: { params: Promise<{ handle: string }> }) {
 export default function TiendaPage({ params }: PageProps<"/tienda/[handle]">) {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <Suspense>
+      <Suspense fallback={<Cargando />}>
         <Contenido params={params} />
       </Suspense>
     </main>

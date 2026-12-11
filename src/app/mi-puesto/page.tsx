@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Cargando } from "@/components/marca/cargando";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { BotonAvisarWhatsapp } from "@/components/vivos/boton-avisar-whatsapp";
 import { buttonVariants } from "@/components/ui/button";
@@ -79,7 +80,7 @@ async function ContenidoMiPuesto({ searchParams }: { searchParams: Promise<{ lis
 export default function MiPuestoPage({ searchParams }: PageProps<"/mi-puesto">) {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <Suspense>
+      <Suspense fallback={<Cargando />}>
         <ContenidoMiPuesto searchParams={searchParams} />
       </Suspense>
     </main>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Esqueleto } from "@/components/marca/esqueleto";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { Foto } from "@/components/fotos/foto";
 import { buttonVariants } from "@/components/ui/button";
@@ -49,7 +50,15 @@ export default function MisProductosPage() {
         <h1 className="text-2xl font-extrabold">Mis productos</h1>
         <Link href="/mi-puesto/productos/nuevo" className={buttonVariants()}>＋ Producto</Link>
       </div>
-      <Suspense>
+      <Suspense
+        fallback={
+          <div className="flex flex-col gap-3">
+            <Esqueleto className="h-24" />
+            <Esqueleto className="h-24" />
+            <Esqueleto className="h-24" />
+          </div>
+        }
+      >
         <ListaProductos />
       </Suspense>
     </main>

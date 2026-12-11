@@ -363,3 +363,23 @@
 .toldo-ola circle {
   transform-box: fill-box;
 }
+
+/* Aro de puesto en vivo: el borde gira y el contenido gira al revés para quedar quieto. */
+@keyframes aro-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes aro-contra {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aro-vivo-gira {
+    animation: aro-gira 3s linear infinite;
+  }
+  .aro-vivo-contra {
+    animation: aro-contra 3s linear infinite;
+  }
+}

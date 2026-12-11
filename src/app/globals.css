@@ -383,3 +383,28 @@
     animation: aro-contra 3s linear infinite;
   }
 }
+
+/* Reconectando: las esquinas del visor buscan foco (se acercan 10 px y vuelven) y el punto de grabar titila. */
+@keyframes foco-busca {
+  0%,
+  100% {
+    transform: none;
+  }
+  45%,
+  55% {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes foco-titila {
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .foco-esquina {
+    animation: foco-busca 2.4s ease-in-out infinite;
+  }
+  .foco-punto {
+    animation: foco-titila 1.2s steps(1) infinite;
+  }
+}

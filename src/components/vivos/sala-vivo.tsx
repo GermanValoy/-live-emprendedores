@@ -6,6 +6,7 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { CodigosSala } from "@/components/codigos/codigos-sala";
 import { PagosTerminado } from "@/components/codigos/pagos-terminado";
 import { Foto } from "@/components/fotos/foto";
+import { BuscandoFoco } from "@/components/marca/buscando-foco";
 import { EnVivo } from "@/components/marca/en-vivo";
 import { BotonSeguir } from "@/components/tiendas/boton-seguir";
 import { EsperaFeria } from "@/components/vivos/espera-feria";
@@ -17,7 +18,7 @@ import type { OpcionEntrega } from "@/lib/tiendas/tipos";
 import type { ConfigVivo, Vivo } from "@/lib/vivos/tipos";
 
 type Props = {
-  tienda: { id: string; handle: string; name: string; zone: string; avatar_path: string | null; live_schedule_note: string | null };
+  tienda: { id: string; handle: string; name: string; zone: string; avatar_path: string | null; cover_path: string | null; live_schedule_note: string | null };
   /** Hasta 3 productos visibles, con su primera foto. */
   productos: { id: string; price_cents: number; foto: string | null }[];
   vivoInicial: Vivo | null;
@@ -136,8 +137,8 @@ function Sala({ tienda, productos, vivoInicial, config, siguiendo, esMia, conSes
       )}
 
       {estado === "en-vivo" && reproduccion === "reconectando" && <Cartel>Reconectando…</Cartel>}
-      {estado === "vuelve-pronto" && <Cartel>{tienda.name} vuelve en un momento</Cartel>}
-      {estado === "reconectando-feriante" && <Cartel>{tienda.name} se está reconectando</Cartel>}
+      {estado === "vuelve-pronto" && <BuscandoFoco texto={`${tienda.name} vuelve en un momento`} fotoPath={tienda.cover_path ?? tienda.avatar_path} />}
+      {estado === "reconectando-feriante" && <BuscandoFoco texto={`${tienda.name} se está reconectando`} fotoPath={tienda.cover_path ?? tienda.avatar_path} />}
 
       {/* Con la feriante silenciada no hay sonido para activar: el botón aparece cuando ella vuelve a hablar. */}
       {abierto && sinSonido && !vivo?.muted && (
@@ -200,7 +201,7 @@ function Cabecera({
 /** Cartel centrado sobre la imagen (sin taparla de negro). Los nombres largos se cortan en renglones. */
 function Cartel({ children }: { children: ReactNode }) {
   return (
-    <p role="status" className="absolute inset-x-6 top-1/3 mx-auto max-w-sm rounded-2xl bg-black/65 px-5 py-4 text-center text-lg leading-snug font-bold text-balance wrap-anywhere backdrop-blur">
+    <p role="status" className="absolute inset-x-6 top-1/3 mx-auto max-w-sm rounded-2xl border border-berenjena-clara/60 bg-background/80 px-5 py-4 text-center text-lg leading-snug font-bold text-balance wrap-anywhere backdrop-blur">
       {children}
     </p>
   );

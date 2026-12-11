@@ -71,7 +71,7 @@ async function Contenido({ params }: { params: Promise<{ handle: string }> }) {
     <SalaVivo
       tienda={{
         id: tienda.id, handle: tienda.handle, name: tienda.name, zone: tienda.zone,
-        avatar_path: tienda.avatar_path, live_schedule_note: tienda.live_schedule_note,
+        avatar_path: tienda.avatar_path, cover_path: tienda.cover_path, live_schedule_note: tienda.live_schedule_note,
       }}
       productos={visibles}
       vivoInicial={vivo}

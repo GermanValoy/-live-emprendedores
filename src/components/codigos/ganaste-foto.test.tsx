@@ -23,4 +23,12 @@ describe("GanasteFoto", () => {
     rerender(<GanasteFoto fotoPath={null} etiqueta="ROJO" precioCentavos={800000} quieto />);
     expect(container.querySelectorAll("[data-confeti]").length).toBe(0);
   });
+
+  it("el confeti y el flash nacen invisibles y sin tocar (así no quedan a la vista con movimiento reducido)", () => {
+    const { container } = render(<GanasteFoto fotoPath={null} etiqueta="ROJO" precioCentavos={800000} />);
+    for (const el of container.querySelectorAll("[data-confeti], .ganaste-flash")) {
+      expect(el.className).toContain("opacity-0");
+      expect(el.className).toContain("pointer-events-none");
+    }
+  });
 });

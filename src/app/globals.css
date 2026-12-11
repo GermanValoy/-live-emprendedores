@@ -60,7 +60,6 @@
   --duracion-fast: 150ms; /* cambios de color y estado */
   --duracion-base: 200ms; /* avisos, menús, código nuevo sobre el video */
   --duracion-sheet: 280ms; /* paneles desde abajo */
-  --duracion-festejo: 400ms; /* solo "¡Ganaste!" */
 }
 
 /* Paleta "Vidriera en Berenjena": la app es siempre oscura (no hay modo claro). */

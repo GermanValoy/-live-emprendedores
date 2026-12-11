@@ -57,7 +57,7 @@ export function GanasteFoto({
               <i
                 key={i}
                 data-confeti=""
-                className="ganaste-confeti absolute -top-[7px] -left-[5px] h-3.5 w-2.5 rounded-b-md"
+                className="ganaste-confeti pointer-events-none absolute opacity-0 -top-[7px] -left-[5px] h-3.5 w-2.5 rounded-b-md"
                 style={{
                   background: c.color,
                   animationDelay: `${c.demora}ms`,

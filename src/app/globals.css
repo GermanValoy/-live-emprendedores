@@ -65,6 +65,7 @@
 
 /* Paleta "Vidriera en Berenjena": la app es siempre oscura (no hay modo claro). */
 :root {
+  color-scheme: dark; /* barras, campos y autocompletado nativos en oscuro */
   --radius: 0.875rem;
   --background: #1e0820;
   --foreground: #f8eff4;

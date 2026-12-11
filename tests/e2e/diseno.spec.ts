@@ -36,7 +36,7 @@ test("el fondo cambia en modo oscuro", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/diseno");
   const fondo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(fondo).toBe("rgb(22, 13, 19)");
+  expect(fondo).toBe("rgb(30, 8, 32)");
 });
 
 test("los botones usan el color lapacho", async ({ page }) => {
@@ -44,7 +44,7 @@ test("los botones usan el color lapacho", async ({ page }) => {
   const fondo = await page
     .getByRole("button", { name: "Entrar con Google" })
     .evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(fondo).toBe("rgb(176, 19, 95)");
+  expect(fondo).toBe("rgb(224, 84, 154)");
 });
 
 test("toda la app usa la letra Bricolage Grotesque", async ({ page }) => {

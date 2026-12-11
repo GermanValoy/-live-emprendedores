@@ -250,7 +250,7 @@ export const codeConfig = pgTable("code_config", {
   vozUmbralMinimo: real("voz_umbral_minimo").notNull().default(0.012),
   vozPrevioMs: integer("voz_previo_ms").notNull().default(600),
   vozSilencioFinMs: integer("voz_silencio_fin_ms").notNull().default(800),
-  vozMaximoMs: integer("voz_maximo_ms").notNull().default(12000),
+  vozMaximoMs: integer("voz_maximo_ms").notNull().default(7000),
   vozSolapeMs: integer("voz_solape_ms").notNull().default(2000),
   vozMinimoVozMs: integer("voz_minimo_voz_ms").notNull().default(500),
   vozSegundosPorDia: integer("voz_segundos_por_dia").notNull().default(10800),

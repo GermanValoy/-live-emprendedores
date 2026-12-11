@@ -204,6 +204,13 @@
       "when": 1795104893223,
       "tag": "0028_seguridad_dar_prenda",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797003956237,
+      "tag": "0029_free_randall",
+      "breakpoints": true
     }
   ]
 }

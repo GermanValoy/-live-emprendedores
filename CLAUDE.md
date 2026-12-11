@@ -110,7 +110,7 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 
 ## 8. Modelo de datos inicial
 
-**Ya creadas** (migraciones en `drizzle/`, hasta la 0028):
+**Ya creadas** (migraciones en `drizzle/`, hasta la 0029):
 - Fase 0: `users` (perfil público; se crea solo al registrarse).
 - Fase 1, Parte 1: `platform_admins` (administradores de la plataforma; el primero se carga a mano por SQL, sin escribir el email en el código), `invitations`, `stores` (con `handle` = @usuario y `onboarding_step` del recorrido de 4 pasos), `store_private_info` (alias, titular, dirección y horarios de retiro: **solo la dueña**), `store_delivery_options` (retiro en domicilio, envío gratis/fijo/a coordinar, punto de encuentro), `products`, `product_photos` (hasta 4 por producto), `follows`.
 - Fase 1, Parte 2: `live_sessions` (cada vivo, con su inicio y su fin), `store_streams` (la transmisión de cada tienda en Cloudflare, con la URL para transmitir (WHIP), que es una credencial: **solo la lee el servidor**) y `live_config` (los tiempos de la sala: 300 s sin conexión, 900 s fuera de pantalla y señal de vida cada 20 s; se cambian con un `UPDATE` en `live_config`, nunca en el código).
@@ -118,7 +118,7 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 
 - Fase 1, Parte 4: `code_config` (los números del código en vivo y de la voz: plazo de 15 minutos para pagar, cartel de la ganadora de 18 s, lista de espera de 5, si se aceptan códigos "casi" bien escritos, y los ajustes de la voz con su tope de 3 horas por día; se cambian con un `UPDATE` en `code_config`, nunca en el código; solo el servidor la lee), `live_codes` (cada código lanzado en un vivo: palabra, precio, foto, stock y estado), `claims` (cada reclamo: ganadora, en espera, anulada o caducada), `orders` (un pedido por prenda ganada, con su estado `por_pagar`, `pago_informado`, `en_revision`, `pagado`, `vencido` o `anulado`, y una **copia del alias** con el que se ganó), `payment_reports` (el "Ya pagué" con su comprobante; el WhatsApp de la compradora está en `orders.buyer_whatsapp`), `voice_usage` (cuánta voz se usó por día), `chat_silenced_attempts` (reclamos de personas silenciadas, para limitarles la ráfaga) y la columna `stores.payment_minutes` (el plazo de pago propio de cada feriante). Las funciones de la base (`lanzar_codigo`, `cerrar_codigo`, `anular_codigo`, `reclamar_codigo`, las de pedidos y `sumar_voz`) hacen el trabajo atómico; `vencer_pedidos` corre sola **cada minuto** (cron) y pasa la prenda a la siguiente de la lista. Comprobantes en el bucket **privado** `comprobantes`. Un pedido es una prenda de un código (pago por prenda): **no hay `order_items`** (llegan con el carrito del vivo, Fase 2). Una **falta** no tiene tabla: se deriva (pedido `vencido`, o `anulado` por "Ofrecer a otra").
 
-- Darle una prenda (rama `fase-1-dar-una-prenda`): la función `dar_prenda` (la feriante le da una prenda a una compradora sin esperar un código) y la columna `orders.given_by_owner` (migraciones 0027 y 0028_seguridad_dar_prenda).
+- Darle una prenda (PR #9): la función `dar_prenda` (la feriante le da una prenda a una compradora sin esperar un código) y la columna `orders.given_by_owner` (migraciones 0027 y 0028_seguridad_dar_prenda). La 0029 baja la frase más larga de la voz a 7 s (`voz_maximo_ms`).
 
 **Planeadas**: `store_members` (ayudantes, Fase 2), `buyer_reputation` (Fase 2), `reports` (plataforma).
 
@@ -143,7 +143,9 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 
 **Estado (2026-11-05)**: Fase 0 publicada · Fase 1: Parte 0 (pantallas), Parte 1 (tiendas y productos), Parte 2 (sala en vivo) y **Parte 3 (chat)** publicadas en `tuferialive.vercel.app` (la Parte 2, probada en celulares reales Android e iPhone el 2026-10-29; la Parte 3, el 2026-11-05). Arreglados después: el Inicio ya no muestra "EN VIVO" mientras el vivo espera que vuelva la feriante, y la dueña no puede seguir su propio puesto.
 
-**Estado (2026-11-19)**: la **Parte 4 (código en vivo y pagos)** se unió a `main` y está **publicada** (PR #8), después de probarla el dueño en celulares reales Android e iPhone. La función **"Darle una prenda"** (la feriante le da una prenda a quien preguntó en el chat, sin esperar un código) está construida en la rama `fase-1-dar-una-prenda`, **todavía sin publicar**: la función de la base `dar_prenda` y la columna `orders.given_by_owner` (migraciones 0027 y 0028_seguridad_dar_prenda), el panel `src/components/codigos/panel-dar-prenda.tsx`, la lógica `src/lib/codigos/prendas.ts`, la acción `darPrenda` en `src/app/mi-puesto/vivo/acciones-codigos.ts` y el aviso por voz cuando la feriante repite una palabra ya usada. Lo siguiente: Parte 5 (preparación del piloto).
+**Estado (2026-11-19)**: la **Parte 4 (código en vivo y pagos)** se unió a `main` y está **publicada** (PR #8), después de probarla el dueño en celulares reales Android e iPhone. La función **"Darle una prenda"** (la feriante le da una prenda a quien preguntó en el chat, sin esperar un código) se construyó en la rama `fase-1-dar-una-prenda` (publicada después, ver abajo): la función de la base `dar_prenda` y la columna `orders.given_by_owner` (migraciones 0027 y 0028_seguridad_dar_prenda), el panel `src/components/codigos/panel-dar-prenda.tsx`, la lógica `src/lib/codigos/prendas.ts`, la acción `darPrenda` en `src/app/mi-puesto/vivo/acciones-codigos.ts` y el aviso por voz cuando la feriante repite una palabra ya usada. Lo siguiente: Parte 5 (preparación del piloto).
+
+**Estado (2026-12-11)**: **"Darle una prenda" está publicada** (PR #9), probada por el dueño en celulares. Con ella: el cartel grande en el medio cuando la feriante dice por voz un código ya usado (uno viejo, o el que está en pantalla con otro precio), la voz entiende el precio antes o después de "código", la línea "Escuché: «…»" con lo que entendió y frases de voz de 7 s como máximo (anduvo con la feriante lejos del celular). Lo siguiente: Parte 5 (preparación del piloto).
 
 **Fase 0 – Bases**: proyecto Next.js + Supabase + Drizzle, sistema de diseño (colores, tipografía, componentes base), login, estructura de carpetas, CI con tests, deploy en Vercel.
 
@@ -187,6 +189,8 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 - `chat_silenced_attempts` no tiene limpieza periódica (sumarla a la que borra el chat viejo).
 - Los comprobantes subidos cuando "Ya pagué" falla quedan sueltos en Storage (misma limpieza periódica que las fotos).
 - La voz usa `ScriptProcessor` (está obsoleto, pero es lo que funcionó en el Android real); cambiar a `AudioWorklet` cuando haya tiempo.
+- Dos pruebas de pantalla fallan de vez en cuando por tiempos y pasan al repetirlas: `chat-estudio.spec.ts` ("la feriante lee y responde") y `mis-compras.spec.ts` ("sin sesión", al borrar el usuario de prueba). Hacerlas más estables.
+- Next.js 16.4.3 tiene un aviso de seguridad conocido: actualizarlo como tarea aparte.
 - Las pruebas de integración comparten la base con el cron `vencer_pedidos` de cada minuto: rara vez una falla por el momento justo; repetirla sola.
 - Dos textos de la voz para que apruebe el dueño: "La voz no responde ahora. Usá + Nuevo código." y "Este celular no deja escuchar la voz. Usá + Nuevo código.".
 

@@ -57,7 +57,7 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
     <>
       <div
         data-chat={canalListo ? "listo" : "conectando"}
-        className={`pointer-events-none absolute inset-x-0 z-10 flex flex-col gap-2 pr-24 pl-3 ${claseBase ?? ""}`}
+        className={`pointer-events-none absolute inset-x-0 z-10 flex flex-col gap-2 px-3 ${claseBase ?? ""}`}
       >
         <ul
           ref={lista}
@@ -67,6 +67,7 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
           {mensajes.map((m) => (
             <Burbuja
               key={m.id}
+              variante="estudio"
               mensaje={m}
               pendiente={m.estado === "pendiente"}
               error={m.estado === "error"}
@@ -82,13 +83,13 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
         </ul>
 
         {aviso && (
-          <p role="status" className="pointer-events-auto w-fit rounded-full bg-black/65 px-4 py-2 text-sm font-bold backdrop-blur">
+          <p role="status" className="pointer-events-auto w-fit rounded-full bg-background/75 px-4 py-2 text-sm font-bold backdrop-blur">
             {aviso}
           </p>
         )}
 
         {silencio ? (
-          <p role="status" className="pointer-events-auto flex min-h-11 items-center rounded-full bg-black/55 px-4 text-sm font-bold backdrop-blur">
+          <p role="status" className="pointer-events-auto flex min-h-11 items-center rounded-full bg-background/75 px-4 text-sm font-bold backdrop-blur">
             No podés escribir en esta sala.
           </p>
         ) : (
@@ -101,7 +102,7 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
                 aria-label="Mensaje"
                 autoComplete="off"
                 enterKeyHint="send"
-                className="h-11 w-full rounded-full bg-black/55 px-4 text-base text-white outline-none backdrop-blur placeholder:text-white/70 focus-visible:ring-3 focus-visible:ring-white/70"
+                className="h-11 w-full rounded-full bg-background/75 px-4 text-base text-white outline-none backdrop-blur placeholder:text-white/70 focus-visible:ring-3 focus-visible:ring-white/70"
               />
               {largo >= maximo - AVISAR_DESDE_QUEDAN && (
                 <span aria-live="polite" className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-xs font-bold tabular-nums text-white/80">
@@ -109,7 +110,7 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
                 </span>
               )}
             </div>
-            <button type="submit" aria-label="Enviar" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-xl text-primary outline-none focus-visible:ring-3 focus-visible:ring-white/70">
+            <button type="submit" aria-label="Enviar" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-limon text-xl text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70">
               <span aria-hidden="true">➤</span>
             </button>
           </form>

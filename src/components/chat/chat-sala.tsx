@@ -66,6 +66,7 @@ export function ChatSala({ vivo, inicial, silencioInicial, config, userId, handl
           {mensajes.map((m) => (
             <Burbuja
               key={m.id}
+              variante="sala"
               mensaje={m}
               pendiente={m.estado === "pendiente"}
               error={m.estado === "error"}

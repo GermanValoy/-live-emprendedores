@@ -560,6 +560,34 @@
   }
 }
 
+/* Estudio: las barritas de la voz suben y bajan mientras escucha (solo transform). */
+.voz-barra {
+  display: block;
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--color-limon);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voz-barra {
+    animation: voz-eq 0.9s ease-in-out infinite;
+  }
+  .voz-barra:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .voz-barra:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .voz-barra:nth-child(4) {
+    animation-delay: 0.45s;
+  }
+  @keyframes voz-eq {
+    50% {
+      transform: scaleY(2.2);
+    }
+  }
+}
+
 /* Mi puesto: el brillo que pasa por el botón "Salir en vivo" (solo transform/opacity). */
 @media (prefers-reduced-motion: no-preference) {
   .salir-brillo {

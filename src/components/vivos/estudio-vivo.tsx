@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { Mic, MicOff, SwitchCamera } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
@@ -333,15 +334,22 @@ function Estudio({
         <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 px-3 pt-[max(env(safe-area-inset-top),0.75rem)]">
           {enVivo && vivo ? (
             <>
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <EnVivo />
-                <span className="rounded-full bg-black/55 px-3 py-1 text-xs font-bold tabular-nums backdrop-blur" aria-label="Tiempo en vivo">
+                <span className="rounded-full bg-background/60 px-3 py-1 text-xs font-bold tabular-nums backdrop-blur" aria-label="Tiempo en vivo">
                   {reloj(duracionVivoMs(vivo, ahora))}
                 </span>
+                <span className="rounded-full bg-background/60 px-3 py-1 text-xs font-bold tabular-nums backdrop-blur" aria-label={`${mirando} mirando`}>
+                  {`👁 ${mirando}`}
+                </span>
               </div>
-              <span className="rounded-full bg-black/55 px-3 py-1 text-sm font-bold tabular-nums backdrop-blur" aria-label={`${mirando} mirando`}>
-                {`👁 ${mirando}`}
-              </span>
+              <button
+                type="button"
+                onClick={() => setConfirmando(true)}
+                className="min-h-11 shrink-0 rounded-full border-[1.5px] border-white/30 bg-background/60 px-4 text-sm font-bold text-white outline-none backdrop-blur focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
+              >
+                Terminar
+              </button>
             </>
           ) : (
             <>
@@ -369,7 +377,7 @@ function Estudio({
       )}
 
       {silenciada && fase !== "fin" && (
-        <p className="absolute top-[calc(max(env(safe-area-inset-top),0.75rem)+3.25rem)] left-3 rounded-full bg-white px-4 py-1.5 text-sm font-extrabold text-primary shadow-lg">
+        <p className="absolute top-[calc(max(env(safe-area-inset-top),0.75rem)+3.25rem)] left-3 rounded-full bg-limon px-4 py-1.5 text-sm font-extrabold text-background shadow-lg">
           🔇 Silenciada
         </p>
       )}
@@ -381,10 +389,10 @@ function Estudio({
       )}
 
       {enVivo && avisoSilenciada && silenciada && (
-        <div role="status" className="absolute inset-x-6 top-1/3 z-20 flex flex-col items-center gap-3 rounded-3xl bg-white p-5 text-center text-foreground shadow-2xl">
+        <div role="status" className="absolute inset-x-6 top-1/3 z-20 flex flex-col items-center gap-3 rounded-3xl border-2 border-limon bg-berenjena p-5 text-center text-white shadow-2xl">
           <p className="text-xl font-extrabold">Estás silenciada</p>
-          <p className="text-sm text-muted-foreground">Saliste de la pantalla y apagamos tu micrófono. Nadie te escucha.</p>
-          <button type="button" onClick={cambiarSilencio} className="h-12 w-full rounded-full bg-primary text-base font-extrabold text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-primary/40">
+          <p className="text-sm text-white/80">Saliste de la pantalla y apagamos tu micrófono. Nadie te escucha.</p>
+          <button type="button" onClick={cambiarSilencio} className="h-12 w-full rounded-full bg-limon text-base font-extrabold text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70">
             Activar sonido
           </button>
         </div>
@@ -400,7 +408,7 @@ function Estudio({
       {sinCamaraEnPrevia && <PermisoCamara alProbar={() => void transmisorRef.current?.volverATransmitir()} />}
 
       {error && fase !== "fin" && (
-        <p role="alert" className="absolute inset-x-4 top-[calc(max(env(safe-area-inset-top),0.75rem)+3.25rem)] z-20 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-destructive shadow-lg">
+        <p role="alert" className="absolute inset-x-4 top-[calc(max(env(safe-area-inset-top),0.75rem)+3.25rem)] z-20 rounded-2xl border border-vivo bg-berenjena px-4 py-3 text-sm font-semibold text-white shadow-lg">
           {error}
         </p>
       )}
@@ -411,8 +419,8 @@ function Estudio({
           <div className="flex items-end justify-between gap-2">
             <BotonAvisarWhatsapp handle={tienda.handle} momento="antes" />
             <div className="flex gap-3">
-              <BotonRedondo icono="🔄" texto="Cámara" etiqueta="Cambiar cámara" onClick={() => void cambiarCamara()} disabled={!camaraLista} />
-              <BotonRedondo icono={silenciada ? "🔇" : "🎙"} texto={silenciada ? "Activar sonido" : "Silenciar"} onClick={cambiarSilencio} />
+              <BotonRedondo icono={<SwitchCamera />} texto="Cámara" etiqueta="Cambiar cámara" onClick={() => void cambiarCamara()} disabled={!camaraLista} />
+              <BotonRedondo icono={silenciada ? <MicOff /> : <Mic />} texto={silenciada ? "Activar sonido" : "Silenciar"} onClick={cambiarSilencio} />
             </div>
           </div>
           <button
@@ -427,7 +435,7 @@ function Estudio({
       )}
 
       {enVivo && consejo && !confirmando && (
-        <div className="absolute inset-x-4 top-[calc(max(env(safe-area-inset-top),0.75rem)+6.5rem)]">
+        <div className="absolute inset-x-4 top-1/2 z-10 -translate-y-1/2">
           <ConsejoNoSalir />
         </div>
       )}
@@ -438,7 +446,7 @@ function Estudio({
           inicial={chat.mensajes}
           config={chat.config}
           userId={chat.userId}
-          claseBase="bottom-[calc(max(env(safe-area-inset-bottom),1rem)+3.75rem)]"
+          claseBase="bottom-[calc(max(env(safe-area-inset-bottom),1rem)+7.5rem)]"
           alDarPrenda={setDarA}
         />
       )}
@@ -454,23 +462,15 @@ function Estudio({
           configVoz={codigos.voz}
           darA={darA}
           alTerminarDarA={() => setDarA(null)}
+          avisarWhatsapp={<BotonAvisarWhatsapp handle={tienda.handle} momento="durante" />}
         />
       )}
 
       {enVivo && (
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-3 pb-[max(env(safe-area-inset-bottom),1rem)]">
-          <BotonAvisarWhatsapp handle={tienda.handle} momento="durante" />
-          <div className="flex flex-col items-center gap-3">
-            <BotonRedondo icono={silenciada ? "🔇" : "🎙"} texto={silenciada ? "Activar sonido" : "Silenciar"} onClick={cambiarSilencio} />
-            <BotonRedondo icono="🔄" texto="Cámara" etiqueta="Cambiar cámara" onClick={() => void cambiarCamara()} disabled={!camaraLista} />
-            <button
-              type="button"
-              onClick={() => setConfirmando(true)}
-              className="min-h-11 rounded-full bg-white px-5 text-sm font-extrabold text-primary outline-none focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
-            >
-              Terminar
-            </button>
-          </div>
+        // Botones de cámara y sonido: redondos y translúcidos, a la derecha debajo del encabezado.
+        <div className="absolute right-3 top-[calc(max(env(safe-area-inset-top),0.75rem)+3.5rem)] z-10 flex flex-col items-center gap-3">
+          <BotonRedondo icono={silenciada ? <MicOff /> : <Mic />} texto={silenciada ? "Activar sonido" : "Silenciar"} onClick={cambiarSilencio} />
+          <BotonRedondo icono={<SwitchCamera />} texto="Cámara" etiqueta="Cambiar cámara" onClick={() => void cambiarCamara()} disabled={!camaraLista} />
         </div>
       )}
 
@@ -507,7 +507,7 @@ function Estudio({
 
 function ConsejoNoSalir() {
   return (
-    <p className="rounded-2xl bg-black/55 px-4 py-3 text-sm leading-snug backdrop-blur">
+    <p className="rounded-2xl border border-limon/50 bg-background/80 px-4 py-3 text-sm leading-snug backdrop-blur">
       <span aria-hidden="true">📌 </span>
       Mientras estés en vivo no salgas de esta pantalla. Si salís, se silencia el micrófono y la gente ve
       “Vuelvo en un momento”.
@@ -517,7 +517,7 @@ function ConsejoNoSalir() {
 
 function BotonRedondo({
   icono, texto, etiqueta, onClick, disabled,
-}: { icono: string; texto: string; etiqueta?: string; onClick(): void; disabled?: boolean }) {
+}: { icono: ReactNode; texto: string; etiqueta?: string; onClick(): void; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -526,7 +526,7 @@ function BotonRedondo({
       aria-label={etiqueta}
       className="group flex min-w-14 flex-col items-center gap-1 outline-none disabled:opacity-50 [&:focus-visible>span:first-child]:ring-3 [&:focus-visible>span:first-child]:ring-white/70"
     >
-      <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-full bg-black/55 text-xl backdrop-blur transition-[scale] duration-(--duracion-instant) ease-out motion-safe:group-active:scale-95">
+      <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-full bg-background/60 backdrop-blur transition-[scale] duration-(--duracion-instant) ease-out motion-safe:group-active:scale-95 [&_svg]:size-5">
         {icono}
       </span>
       <span className="text-[11px] font-semibold leading-none drop-shadow">{texto}</span>
@@ -539,7 +539,7 @@ function BotonClaro({ children, onClick }: { children: ReactNode; onClick(): voi
     <button
       type="button"
       onClick={onClick}
-      className="h-12 w-full rounded-full bg-white px-5 text-base font-extrabold text-primary outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+      className="h-12 w-full rounded-full bg-limon px-5 text-base font-extrabold text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70"
     >
       {children}
     </button>
@@ -573,7 +573,7 @@ function PantallaFin({ fin, storeId, alSalirDeNuevo }: { fin: Fin; storeId: stri
   const volver = (
     <Link
       href="/mi-puesto"
-      className="flex h-14 items-center justify-center rounded-full bg-white text-base font-extrabold text-primary outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+      className="flex h-14 items-center justify-center rounded-full bg-limon text-base font-extrabold text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70"
     >
       Volver a mi puesto
     </Link>
@@ -591,7 +591,7 @@ function PantallaFin({ fin, storeId, alSalirDeNuevo }: { fin: Fin; storeId: stri
       <Aviso titulo="Se cerró tu sesión. Volvé a entrar para seguir en vivo." texto="Tu vivo queda abierto unos minutos: entrá y tocá Salir en vivo.">
         <form action={entrarConGoogle}>
           <input type="hidden" name="next" value="/mi-puesto/vivo" />
-          <button type="submit" className="flex h-14 w-full items-center justify-center rounded-full bg-white text-base font-extrabold text-primary outline-none focus-visible:ring-3 focus-visible:ring-white/70">
+          <button type="submit" className="flex h-14 w-full items-center justify-center rounded-full bg-limon text-base font-extrabold text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70">
             Entrar con Google
           </button>
         </form>

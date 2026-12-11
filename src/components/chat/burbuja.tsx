@@ -12,10 +12,12 @@ type Props = {
   alTocar?: () => void;
   /** La palabra del código activo: si el mensaje es justo esa palabra, se resalta en una píldora limón. */
   codigoActivo?: string | null;
+  /** Dónde se dibuja: la sala de quien mira (mensajes flotando) o el estudio de la feriante (cada mensaje en su caja). */
+  variante: "sala" | "estudio";
 };
 
 /** Un mensaje del chat sobre el video. No se anima: aparece y listo. */
-export function Burbuja({ mensaje, pendiente, error, alTocar, codigoActivo }: Props) {
+export function Burbuja({ mensaje, pendiente, error, alTocar, codigoActivo, variante }: Props) {
   // Misma normalización que usa el detector de reclamos.
   const esElCodigo = Boolean(codigoActivo) && normalizarCodigo(mensaje.body) !== "" && normalizarCodigo(mensaje.body) === normalizarCodigo(codigoActivo ?? "");
   const contenido = (
@@ -28,9 +30,14 @@ export function Burbuja({ mensaje, pendiente, error, alTocar, codigoActivo }: Pr
     </>
   );
   // En la sala el mensaje flota sin fondo; el botón de moderar del estudio conserva su caja.
+  // En el estudio todos los mensajes (de la feriante, de otras y los que se están enviando) llevan la misma caja berenjena.
   const caja = cn(
     "pointer-events-auto w-fit max-w-[88%] text-left text-[13px] leading-snug",
-    alTocar ? "rounded-2xl bg-black/50 px-3 py-1.5 backdrop-blur" : "[text-shadow:0_1px_3px_rgba(0,0,0,0.75)]",
+    variante === "estudio"
+      ? "rounded-2xl bg-background/70 px-3 py-1.5 backdrop-blur"
+      : alTocar
+        ? "rounded-2xl bg-black/50 px-3 py-1.5 backdrop-blur"
+        : "[text-shadow:0_1px_3px_rgba(0,0,0,0.75)]",
     pendiente && "opacity-60",
     error && "rounded-2xl px-3 py-1.5 ring-1 ring-red-400",
   );

@@ -18,4 +18,11 @@ describe("LogoTfl", () => {
     const quieto = render(<LogoTfl />);
     expect(quieto.container.querySelector(".logo-rec")?.getAttribute("class")).not.toContain("logo-late");
   });
+
+  it("el fondo es berenjena por defecto y se puede cambiar", () => {
+    const a = render(<LogoTfl />);
+    expect(a.container.querySelector("rect[rx='27']")?.getAttribute("fill")).toBe("#3A0E3F");
+    const b = render(<LogoTfl fondo="#1E0820" />);
+    expect(b.container.querySelector("rect[rx='27']")?.getAttribute("fill")).toBe("#1E0820");
+  });
 });

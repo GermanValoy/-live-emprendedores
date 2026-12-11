@@ -7,6 +7,7 @@ const RAYAS = [COLORES.lapacho, COLORES.limon];
 type Props = {
   tamano?: number;
   conFondo?: boolean;
+  fondo?: string;
   animado?: boolean;
   className?: string;
   titulo?: string;
@@ -17,7 +18,7 @@ type Props = {
  * La T lleva toldo de feria, la L es la esquina del visor y el punto rojo es "grabando".
  * Geometría igual a `monograma()` de docs/marca/generar-siglas.mjs.
  */
-export function LogoTfl({ tamano = 32, conFondo = true, animado = false, className, titulo }: Props) {
+export function LogoTfl({ tamano = 32, conFondo = true, fondo = COLORES.berenjena, animado = false, className, titulo }: Props) {
   const idClip = useId();
   const g = 4.2;
   const b = 12;
@@ -54,7 +55,7 @@ export function LogoTfl({ tamano = 32, conFondo = true, animado = false, classNa
       className={className}
       {...a11y}
     >
-      {conFondo && <rect width="120" height="120" rx="27" fill={COLORES.berenjena} />}
+      {conFondo && <rect width="120" height="120" rx="27" fill={fondo} />}
       {esquina(a, a, 1, 1)}
       {esquina(a, z, 1, -1)}
       <rect className="logo-palo" x={tx + tw / 2 - 4.5} y={alto + 4} width="9" height={base - alto - 4} rx="1.5" fill={TINTA} />

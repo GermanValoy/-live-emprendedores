@@ -27,7 +27,7 @@ export function AroVivo({
       }}
     >
       <div
-        className={`size-full overflow-hidden rounded-full border-[3px] border-fondo ${enVivo ? "aro-vivo-contra" : ""}`}
+        className={`size-full overflow-hidden rounded-full border-[3px] border-background ${enVivo ? "aro-vivo-contra" : ""}`}
       >
         {children}
       </div>

@@ -299,3 +299,19 @@
     display: none;
   }
 }
+
+/* Logo: el punto de "grabando" late (solo si la persona no pidió reducir movimiento). */
+@keyframes logo-late {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.7);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logo-late {
+    animation: logo-late 1.2s ease-in-out infinite;
+  }
+}

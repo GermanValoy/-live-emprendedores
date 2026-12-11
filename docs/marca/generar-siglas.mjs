@@ -12,7 +12,7 @@ const aqui = path.dirname(fileURLToPath(import.meta.url));
 const fuentes = path.join(process.env.USERPROFILE, ".claude/skills/canvas-design/canvas-fonts");
 const urlFuente = (f) => pathToFileURL(path.join(fuentes, f)).href;
 
-const C = { lapacho: "#B0135F", limon: "#F5D90A", noche: "#20131C", papel: "#FBF6F8", vivo: "#FF3B30", tinta: "#F8EFF4" };
+const C = { lapacho: "#B0135F", limon: "#F5D90A", noche: "#20131C", berenjena: "#3A0E3F", papel: "#FBF6F8", vivo: "#FF3B30", tinta: "#F8EFF4" };
 
 let n = 0;
 // Monograma en caja de 120×120. `fondo` = color del ícono (o null para transparente).
@@ -46,7 +46,7 @@ export function monograma({ cx = 60, cy = 60, t = 120, fondo = C.noche, letras =
 }
 
 const svg = (w, h, c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${c}</svg>`;
-writeFileSync(path.join(aqui, "siglas-icono.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${monograma({ redondo: false })}</svg>`);
+writeFileSync(path.join(aqui, "siglas-icono.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${monograma({ redondo: false, fondo: C.berenjena })}</svg>`);
 writeFileSync(path.join(aqui, "siglas-marca.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${monograma()}</svg>`);
 
 // ===== Lámina (fondo lapacho) =====

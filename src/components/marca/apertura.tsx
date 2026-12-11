@@ -14,33 +14,50 @@ const SALIDA_MS = 200;
 export function Apertura() {
   const [fase, setFase] = useState<"no" | "entra" | "sale">("no");
 
+  // Decide al montarse. Solo lee: la clave se guarda al terminar, así un doble montaje (StrictMode) no la anula.
   useEffect(() => {
     let corresponde = false;
     try {
-      const hoy = hoyEnTucuman(new Date());
       corresponde = debeMostrarApertura({
         guardado: localStorage.getItem(CLAVE_APERTURA),
-        hoy,
+        hoy: hoyEnTucuman(new Date()),
         webdriver: navigator.webdriver === true,
         reducirMovimiento: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       });
-      if (corresponde) localStorage.setItem(CLAVE_APERTURA, hoy);
     } catch {
       // Modo privado u otro bloqueo: mejor no mostrarla.
-      corresponde = false;
     }
-    if (!corresponde) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- se decide recién en el cliente, a propósito
-    setFase("entra");
-    const t = setTimeout(() => setFase("sale"), DURACION_MS);
-    return () => clearTimeout(t);
+    if (corresponde) setFase("entra");
   }, []);
 
+  // Cada fase tiene su propio temporizador, que se limpia al cambiar de fase (un toque cancela el de 2 s).
   useEffect(() => {
-    if (fase !== "sale") return;
-    const t = setTimeout(() => setFase("no"), SALIDA_MS);
-    return () => clearTimeout(t);
+    if (fase === "entra") {
+      const t = setTimeout(() => setFase("sale"), DURACION_MS);
+      return () => clearTimeout(t);
+    }
+    if (fase === "sale") {
+      try {
+        localStorage.setItem(CLAVE_APERTURA, hoyEnTucuman(new Date()));
+      } catch {
+        // sin almacenamiento: no se puede recordar el día
+      }
+      const t = setTimeout(() => setFase("no"), SALIDA_MS);
+      return () => clearTimeout(t);
+    }
   }, [fase]);
+
+  // Mientras se ve, el resto de la página queda inerte (sin Tab ni lector). La capa no puede serlo: recibe el toque.
+  const visible = fase !== "no";
+  useEffect(() => {
+    if (!visible) return;
+    const otros = Array.from(document.body.children).filter(
+      (el) => el instanceof HTMLElement && el.dataset.testid !== "apertura" && !el.inert,
+    ) as HTMLElement[];
+    otros.forEach((el) => (el.inert = true));
+    return () => otros.forEach((el) => (el.inert = false));
+  }, [visible]);
 
   if (fase === "no") return null;
 

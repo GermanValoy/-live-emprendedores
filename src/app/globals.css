@@ -559,3 +559,24 @@
     animation-delay: 1.31s;
   }
 }
+
+/* Mi puesto: el brillo que pasa por el botón "Salir en vivo" (solo transform/opacity). */
+@media (prefers-reduced-motion: no-preference) {
+  .salir-brillo {
+    animation: salir-brillo 2.6s ease-in-out infinite;
+  }
+  @keyframes salir-brillo {
+    0% {
+      transform: translateX(-120%) skewX(-20deg);
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    60%,
+    100% {
+      transform: translateX(260%) skewX(-20deg);
+      opacity: 0;
+    }
+  }
+}

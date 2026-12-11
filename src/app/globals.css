@@ -2,8 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* El modo oscuro sigue la preferencia del celular. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* La app es siempre oscura: la clase `dark` va fija en <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-sans: var(--font-bricolage);
@@ -30,6 +30,11 @@
   --color-codigo: var(--codigo);
   --color-codigo-fondo: var(--codigo-fondo);
   --color-exito: var(--exito);
+  --color-berenjena: var(--berenjena);
+  --color-berenjena-clara: var(--berenjena-clara);
+  --color-rosa: var(--rosa);
+  --color-limon: var(--limon);
+  --color-lapacho: var(--lapacho);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -58,55 +63,36 @@
   --duracion-festejo: 400ms; /* solo "¡Ganaste!" */
 }
 
-/* Paleta "Lapacho y limón": lapacho (flor de Tucumán) y limón (su fruto insignia). */
+/* Paleta "Vidriera en Berenjena": la app es siempre oscura (no hay modo claro). */
 :root {
   --radius: 0.875rem;
-  --background: #ffffff;
-  --foreground: #20131c;
-  --card: #ffffff;
-  --card-foreground: #20131c;
-  --popover: #ffffff;
-  --popover-foreground: #20131c;
-  --primary: #b0135f; /* lapacho: 6,8:1 con texto blanco */
-  --primary-foreground: #ffffff;
-  --secondary: #f7eef2;
-  --secondary-foreground: #20131c;
-  --muted: #f7eef2;
-  --muted-foreground: #6b5560;
-  --accent: #fce4ee;
-  --accent-foreground: #20131c;
-  --destructive: #b42318;
-  --border: #eadce3;
-  --input: #eadce3;
-  --ring: #b0135f;
-  --vivo: #d7261e; /* rojo del cartel EN VIVO: 5:1 con texto blanco */
-  --codigo: #f5d90a; /* limón: solo para los códigos en vivo */
-  --codigo-fondo: #20131c;
-  --exito: #2f7d32; /* hoja: confirmaciones y "Pagado" */
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #160d13;
-    --foreground: #f8eff4;
-    --card: #22141d;
-    --card-foreground: #f8eff4;
-    --popover: #22141d;
-    --popover-foreground: #f8eff4;
-    --primary: #c2186b; /* 5,7:1 con texto blanco */
-    --secondary: #2e1c27;
-    --secondary-foreground: #f8eff4;
-    --muted: #2e1c27;
-    --muted-foreground: #c9b3bf;
-    --accent: #3d1b2e;
-    --accent-foreground: #f8eff4;
-    --destructive: #f2685d;
-    --border: #3a2632;
-    --input: #3a2632;
-    --ring: #e0549a;
-    --codigo-fondo: #000000;
-    --exito: #5bbf60;
-  }
+  --background: #1e0820;
+  --foreground: #f8eff4;
+  --card: #3a0e3f;
+  --card-foreground: #f8eff4;
+  --popover: #3a0e3f;
+  --popover-foreground: #f8eff4;
+  --primary: #e0549a; /* rosa: lapacho legible sobre fondo oscuro */
+  --primary-foreground: #1e0820;
+  --secondary: #4a1550;
+  --secondary-foreground: #f8eff4;
+  --muted: #4a1550;
+  --muted-foreground: #cdb5c8;
+  --accent: #4a1550;
+  --accent-foreground: #f8eff4;
+  --destructive: #f2685d;
+  --border: #4a1550;
+  --input: #4a1550;
+  --ring: #e0549a;
+  --vivo: #ff3b30; /* punto y cartel EN VIVO */
+  --codigo: #f5d90a; /* limón: lo importante (códigos) */
+  --codigo-fondo: #1e0820;
+  --exito: #5bbf60; /* confirmaciones y "Pagado" */
+  --berenjena: #3a0e3f;
+  --berenjena-clara: #4a1550;
+  --rosa: #e0549a;
+  --limon: #f5d90a;
+  --lapacho: #b0135f;
 }
 
 @layer base {

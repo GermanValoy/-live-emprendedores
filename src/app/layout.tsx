@@ -17,17 +17,17 @@ export const metadata: Metadata = {
   title: "Tu Feria Live",
   description: "Vendé en vivo, sin que nadie te corte",
   applicationName: "Tu Feria Live",
-  appleWebApp: { capable: true, title: "Tu Feria Live", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Tu Feria Live", statusBarStyle: "black-translucent" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#b0135f",
+  themeColor: "#1E0820",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-AR" className={bricolage.variable}>
+    <html lang="es-AR" className={`${bricolage.variable} dark`}>
       <body>
         <AvisoSinConexion />
         <div className="pb-20">{children}</div>

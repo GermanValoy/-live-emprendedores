@@ -364,7 +364,8 @@ describe("chat", () => {
       expect(ajeno).toEqual([]);
       const [s] = await silenciosDe(caro.id);
       const falta = new Date(s.until).getTime() - Date.now();
-      expect(falta).toBeGreaterThan(590_000);
+      // Margen amplio: en GitHub, entre silenciar y medir pueden pasar varios segundos.
+      expect(falta).toBeGreaterThan(570_000);
       expect(falta).toBeLessThanOrEqual(610_000);
       await limpiarSilencios(caro.id);
     });

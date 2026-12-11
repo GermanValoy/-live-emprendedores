@@ -1,0 +1,13 @@
+# Geometría Festiva
+
+**Movimiento visual para la marca Tu Feria Live**
+
+La Geometría Festiva parte de una idea: la alegría también se puede medir. Toma lo más bullicioso de la vida cotidiana y lo pasa por el compás y la regla, hasta que una sola forma, trazada con una precisión obsesiva, guarda todo ese ruido sin perder su calor. Ese ruido es el color de un toldo, el giro de una sombrilla, el pétalo que cae en la vereda. Cada figura se construye, no se dibuja: nace de un centro, de un ángulo exacto y de un radio declarado. El resultado tiene que verse como el trabajo paciente de alguien en la cima de su oficio, que repasó cada curva cientos de veces hasta que dejó de notarse el esfuerzo.
+
+**El espacio** se organiza en simetría radial. Todo gira alrededor de un punto que irradia, como algo que late. Las formas son pocas y perfectas: arcos de un mismo radio, divisiones de 72 grados y pliegues que se repiten sin una sola desviación. El vacío alrededor de la figura es tan importante como la figura. Se lo respeta con márgenes generosos para que la forma respire y se pueda reconocer a dos metros o a dos milímetros.
+
+**El color** es escaso y decidido. Un rosa profundo, casi floral, lleva el peso. Una sombra del mismo rosa, más oscura, crea volumen sin recurrir a degradados: el pliegue se sugiere con dos planos limpios, como en el papel plegado. Un amarillo ácido y luminoso aparece una sola vez, en el centro, y concentra toda la mirada. Completan la paleta un tono noche para el texto y un papel cálido para el fondo. Nada más. Cada tono está calibrado con paciencia de laboratorio, para que funcione igual sobre claro, sobre oscuro y en el tamaño más chico de una pantalla.
+
+**La escala y el ritmo** surgen de la repetición. Cinco veces la misma pieza, girada, crea movimiento sin animación: la sombra siempre cae del mismo lado, y la figura parece rodar como una rueda de feria. La forma tiene que sostenerse entera cuando se la reduce a veinticuatro píxeles. Por eso se descarta todo detalle que no sobreviva a esa prueba. Es una ejecución de nivel maestro: menos piezas, mejor talladas.
+
+**La composición** se presenta como una lámina de estudio, igual que el registro de una especie nueva. La figura aparece grande, acompañada por sus líneas de construcción, sus ángulos y sus radios, anotados con una tipografía clínica y mínima. Debajo va su comportamiento en distintos tamaños y su paleta medida. El texto es apenas un susurro, con rótulos breves que nunca compiten con la forma. Todo tiene que parecer el producto de horas incontables de trabajo meticuloso, sin una sola superposición, sin un margen descuidado y sin un elemento de más.

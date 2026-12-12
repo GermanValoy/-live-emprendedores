@@ -191,9 +191,21 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 - `chat_silenced_attempts` no tiene limpieza periódica (sumarla a la que borra el chat viejo).
 - Los comprobantes subidos cuando "Ya pagué" falla quedan sueltos en Storage (misma limpieza periódica que las fotos).
 - La voz usa `ScriptProcessor` (está obsoleto, pero es lo que funcionó en el Android real); cambiar a `AudioWorklet` cuando haya tiempo.
-- Dos pruebas de pantalla fallan de vez en cuando por tiempos y pasan al repetirlas: `chat-estudio.spec.ts` ("la feriante lee y responde") y `mis-compras.spec.ts` ("sin sesión", al borrar el usuario de prueba). Hacerlas más estables.
+- Algunas pruebas de pantalla fallan de vez en cuando por tiempos y pasan al repetirlas: `chat-estudio.spec.ts` ("la feriante lee y responde" y "silenciar 10 minutos"), `mis-compras.spec.ts` ("sin sesión", al borrar el usuario de prueba) y `sala-vivo.spec.ts` ("cuenta como mirando", la primera vez con el servidor en frío). Hacerlas más estables.
 - Next.js 16.4.3 tiene un aviso de seguridad conocido: actualizarlo como tarea aparte.
 - Las pruebas de integración comparten la base con el cron `vencer_pedidos` de cada minuto: rara vez una falla por el momento justo; repetirla sola.
+- Rediseño visual (detalles anotados en la revisión, 2026-12-11):
+  - Para decidir el dueño: letras blancas sobre el rojo #FF3B30 se leen poco (contraste 3,5 a 1; propuesta: rojo #D7261E solo donde lleva letras blancas) y los textos de Pedidos ("No llegó" / "✓ Llegó el pago" del diseño).
+  - Para revisar en el celular: la barra de arriba del iPhone con la app instalada (hoy negra), los bordes de los campos al sol, la entrada del chat sobre video claro y los carteles de arriba a la izquierda del estudio cuando aparecen todos juntos.
+  - Para más adelante:
+    - cambiar los emojis que hacen de íconos (👁, 🎤, 🔇, ➤ y otros) por íconos dibujados;
+    - el indicador de carga al salir en vivo y al subir una foto;
+    - el micrófono con ondas en la voz;
+    - el aro rosa en los puestos en vivo fuera de la fila de seguidos;
+    - una sola foto de producto queda corrida a la izquierda;
+    - `BuscandoFoco` carga la foto grande;
+    - en Mi puesto, un error al contar pedidos se muestra como 0 (arreglarlo antes del piloto);
+    - en Pedidos, los pagos para revisar no dicen de qué vivo son y el total suma lo que falta pagar.
 - Dos textos de la voz para que apruebe el dueño: "La voz no responde ahora. Usá + Nuevo código." y "Este celular no deja escuchar la voz. Usá + Nuevo código.".
 
 - Si una compradora paga unos segundos después de que venció el plazo, la prenda ya pasó a otra y no tiene cómo avisar: decidir con las feriantes (por ejemplo, unos minutos de gracia o que le escriba por el chat).

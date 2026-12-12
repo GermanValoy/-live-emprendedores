@@ -36,7 +36,7 @@ test("crear un código a mano, verlo vender y anularlo", async ({ page, context 
   await page.goto("/mi-puesto/vivo");
   await expect(page.getByText("EN VIVO", { exact: true })).toBeVisible({ timeout: 30_000 });
 
-  await page.getByRole("button", { name: "+ Nuevo código" }).click();
+  await page.getByRole("button", { name: "+ Código", exact: true }).click();
   const lanzar = page.getByRole("button", { name: /^Lanzar código/ });
   await expect(lanzar).toBeDisabled();
   await page.getByLabel("Precio").fill("8000");
@@ -72,7 +72,7 @@ test("crear un código a mano, verlo vender y anularlo", async ({ page, context 
   await page.getByRole("button", { name: "Sí, anular código" }).click();
   await expect(page.getByRole("button", { name: "Opciones del código" })).toHaveCount(0, { timeout: 15_000 });
 
-  await page.getByRole("button", { name: "+ Nuevo código" }).click();
+  await page.getByRole("button", { name: "+ Código", exact: true }).click();
   await page.getByLabel("Precio").fill("5000");
   await page.getByLabel("Código", { exact: true }).fill("rojo");
   await page.getByRole("button", { name: /^Lanzar código/ }).click();
@@ -97,7 +97,7 @@ test("la voz arranca prendida al salir en vivo y se puede apagar y prender", asy
   await expect(voz).toHaveAttribute("aria-pressed", "false");
   await voz.click();
   await expect(voz).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "+ Nuevo código" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "+ Código", exact: true })).toBeVisible();
 });
 
 test("si el navegador no deja escuchar el micrófono, la voz se apaga y el vivo sigue", async ({ page, context }) => {
@@ -119,7 +119,7 @@ test("si el navegador no deja escuchar el micrófono, la voz se apaga y el vivo 
   await expect(page.getByText("Este celular no deja escuchar la voz. Usá + Nuevo código.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Escuchar códigos" })).toHaveAttribute("aria-pressed", "false");
 
-  await page.getByRole("button", { name: "+ Nuevo código" }).click();
+  await page.getByRole("button", { name: "+ Código", exact: true }).click();
   await expect(page.getByRole("button", { name: /^Lanzar código/ })).toBeVisible();
   await expect(page.getByText("EN VIVO", { exact: true })).toBeVisible();
 });

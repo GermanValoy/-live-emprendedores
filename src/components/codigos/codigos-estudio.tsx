@@ -193,15 +193,12 @@ export function CodigosEstudio({ vivoId, storeId, videoRef, inicial, productos, 
           onClick={() => void abrir()}
           className="h-11 min-w-0 rounded-2xl px-2 text-[15px] font-extrabold shadow-lg"
         >
-          {/* Se ve "+ Código"; el lector de pantalla (y las pruebas) leen "+ Nuevo código". */}
-          <span aria-hidden="true">+ Código</span>
-          <span className="sr-only">+ Nuevo código</span>
+          + Código
         </Button>
         {/* Con la moderación o la hoja de dar prenda abiertas ya está ese botón: no se repite. */}
         {!moderandoChat && !darA ? (
           <button
             type="button"
-            aria-label="Darle una prenda"
             onClick={() => toast("Tocá en el chat el mensaje de quien te pidió la prenda.")}
             className={BOTON_SECUNDARIO}
           >

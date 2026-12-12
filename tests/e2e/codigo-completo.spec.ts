@@ -65,7 +65,7 @@ test("de punta a punta: lanzar, ganar, pagar, confirmar y ver la dirección; y u
   const paginaCaro = await entrar(browser, tienda.handle, caro);
   const paginaLuz = await entrar(browser, tienda.handle, luz);
 
-  await page.getByRole("button", { name: "+ Nuevo código" }).click();
+  await page.getByRole("button", { name: "+ Código", exact: true }).click();
   await page.getByLabel("Precio").fill("8000");
   await page.getByLabel("Código", { exact: true }).fill("rojo");
   await page.getByRole("button", { name: /^Lanzar código/ }).click();

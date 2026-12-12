@@ -77,7 +77,7 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
         <ul
           ref={lista}
           aria-label="Chat del vivo"
-          className="pointer-events-none flex max-h-[30dvh] flex-col gap-1.5 overflow-hidden [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.3),black_1rem)]"
+          className="pointer-events-none flex max-h-[min(30dvh,9.5rem)] flex-col gap-1.5 overflow-hidden [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.3),black_1rem)]"
         >
           {visibles.map((m) => (
             <Burbuja

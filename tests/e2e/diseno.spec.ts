@@ -54,7 +54,7 @@ test("toda la app usa la letra Bricolage Grotesque", async ({ page }) => {
 });
 
 test("el punto de EN VIVO late, salvo con reducir movimiento", async ({ page }) => {
-  const punto = page.getByText("EN VIVO", { exact: true }).locator("span");
+  const punto = page.getByText("EN VIVO", { exact: true }).locator(".logo-rec");
   await page.goto("/diseno");
   expect(await punto.evaluate((el) => getComputedStyle(el).animationName)).not.toBe("none");
 

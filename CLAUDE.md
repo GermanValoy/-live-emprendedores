@@ -20,6 +20,9 @@ Plataforma de ventas en vivo para emprendedoras y feriantes de **Tucumán, Argen
 - **Eslogan (provisorio)**: "Vendé en vivo, sin que nadie te corte".
 - **Origen**: Tucumán, pero el nombre no menciona la provincia a propósito, para poder expandirse a otras regiones sin cambiar de marca.
 - **Dominio candidato**: `tuferia.live`.
+- **Logo "Visor TFL"** (elegido el 2026-12-11): las letras TFL dentro del visor de una cámara, con un punto rojo de "grabando" y rayas de toldo en lapacho y limón. Vive en `src/components/marca/logo-tfl.tsx`.
+- **Estilo "Vidriera"**: fondo berenjena oscuro, toldo de rayas, el limón y el rojo vivo solo para lo que importa (EN VIVO, códigos, precios).
+- **Paleta**: Fondo `#1E0820` · Berenjena `#3A0E3F` · Berenjena clara `#4A1550` · Texto `#F8EFF4` · Texto suave `#CDB5C8` · Lapacho `#B0135F` · Rosa `#E0549A` · Limón `#F5D90A` · Rojo vivo `#FF3B30` · Éxito `#5BBF60`. Los valores están en `src/app/globals.css` y `src/lib/marca/colores.ts`.
 
 ## 3. Modelo de negocio
 
@@ -33,7 +36,7 @@ Plataforma de ventas en vivo para emprendedoras y feriantes de **Tucumán, Argen
 | Capa | Tecnología |
 |---|---|
 | Framework | Next.js (App Router) + TypeScript estricto |
-| UI | Tailwind CSS + shadcn/ui · PWA instalable |
+| UI | Tailwind CSS + shadcn/ui · PWA instalable · la app es **siempre oscura** (no hay modo claro ni selector de tema) |
 | Backend | Route Handlers / Server Actions de Next.js |
 | Base de datos | PostgreSQL en Supabase (región São Paulo) + Drizzle ORM |
 | Auth | Supabase Auth: Google (Fase 0) + código por email (Fase 1). Sin SMS: el WhatsApp se pide como dato de contacto para las entregas, sin verificar |
@@ -177,7 +180,6 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 - Si se corta la conexión de la compradora, los mensajes que la feriante borró mientras tanto le siguen apareciendo hasta que recargue.
 - La portada y la sala reciben cada cambio de todos los vivos (optimizar cuando haya muchos).
 - Si la compradora entra a un vivo que ya perdió la señal, el aviso "se está reconectando" tarda hasta 40 s en aparecer.
-- Idea del dueño (2026-10-29): en "vuelve en un momento" y "se está reconectando", en vez de solo el cartel de texto, mostrar una animación o un indicador de carga con la portada o la foto del puesto.
 - Idea del dueño (2026-10-29): programar vivos (ya está en la Fase 2 como "vivos programados").
 - El chat usa los cambios de la tabla en tiempo real: cada mensaje se entrega a cada persona que mira. Con salas muy concurridas (por ejemplo 200 personas y 10 mensajes por segundo) puede pasarse del cupo de mensajes por segundo de Supabase según el plan; revisar el límite del plan antes del piloto y, si hace falta, pasar a un canal de difusión (Broadcast).
 
@@ -219,8 +221,8 @@ Next.js es "todo en uno": cada pantalla y las acciones del servidor que usa vive
 | Carpeta | Qué hay | Rol |
 |---|---|---|
 | `src/app/` | Una carpeta por dirección de la app. Adentro: `page.tsx` (la pantalla) y, si guarda datos, `acciones.ts` (Server Actions: el "backend" de esa pantalla) | Pantallas + servidor |
-| `src/components/` | Piezas visuales reutilizables, agrupadas por tema: `ui/` (shadcn), `marca/`, `navegacion/`, `fotos/`, `tiendas/`, `vivos/`, `chat/` (burbujas, chat de la sala y del estudio, panel para moderar), `codigos/` (crear y lanzar códigos, cartel y panel de pago, pedidos de la feriante, Mis compras, `panel-dar-prenda`: darle una prenda a quien preguntó por el chat) | Interfaz |
-| `src/lib/` | Lógica sin pantalla, por tema: `tiendas/` (validaciones, entregas, lecturas de datos, tipos), `vivos/` (Cloudflare Stream, transmitir y mirar con WebRTC, presencia, señal de vida, privacidad, reconexión y lecturas de datos), `chat/` (moderador, nombre corto, configuración y lecturas del chat), `fotos/` (compresión, subida, rutas), `format/` (plata y fechas), `auth/`, `supabase/` (conexiones), `codigos/` (reclamos, tipos, textos y lecturas de códigos y pedidos), `payments/` (módulo intercambiable de pagos: interfaz común y modo alias), `voz/` (detector de voz del micrófono, WAV y armado del código a partir de lo que se dijo), `red.ts` (errores de conexión) | Reglas del negocio |
+| `src/components/` | Piezas visuales reutilizables, agrupadas por tema: `ui/` (shadcn), `marca/` (logo, firma, EN VIVO, aro, cargando, esqueleto, `BuscandoFoco` —la foto del puesto con el visor buscando foco, para "vuelve en un momento" y "se está reconectando"— y la apertura), `navegacion/`, `fotos/`, `tiendas/`, `vivos/`, `chat/` (burbujas, chat de la sala y del estudio, panel para moderar), `codigos/` (crear y lanzar códigos, cartel y panel de pago, pedidos de la feriante, Mis compras, `panel-dar-prenda`: darle una prenda a quien preguntó por el chat) | Interfaz |
+| `src/lib/` | Lógica sin pantalla, por tema: `tiendas/` (validaciones, entregas, lecturas de datos, tipos), `vivos/` (Cloudflare Stream, transmitir y mirar con WebRTC, presencia, señal de vida, privacidad, reconexión y lecturas de datos), `chat/` (moderador, nombre corto, configuración y lecturas del chat), `fotos/` (compresión, subida, rutas), `format/` (plata y fechas), `auth/`, `supabase/` (conexiones), `codigos/` (reclamos, tipos, textos y lecturas de códigos y pedidos), `payments/` (módulo intercambiable de pagos: interfaz común y modo alias), `voz/` (detector de voz del micrófono, WAV y armado del código a partir de lo que se dijo), `marca/` (colores, apertura y carrusel de la marca), `red.ts` (errores de conexión) | Reglas del negocio |
 | `src/db/schema.ts` | Descripción de las tablas (Drizzle) | Base de datos |
 | `drizzle/` | Migraciones numeradas: las `seguridad_*.sql` tienen los permisos (RLS), funciones y reglas de Storage | Base de datos |
 | `src/proxy.ts` | Corre antes de cada página: renueva la sesión y protege `/cuenta` y `/mi-puesto` | Seguridad |
@@ -252,7 +254,8 @@ Next.js es "todo en uno": cada pantalla y las acciones del servidor que usa vive
 
 - **Un texto de una pantalla**: en el `page.tsx` o en el componente de `src/components/` que la dibuja.
 - **Un mensaje de error de un formulario**: en `src/lib/tiendas/validacion.ts` (formatos) o en el `acciones.ts` de esa pantalla.
-- **Colores, letra, animaciones**: `src/app/globals.css` (ver la sección 4 del diseño de la Fase 0).
+- **Colores, letra, animaciones**: `src/app/globals.css` (ver la sección 4 del diseño de la Fase 0) y `src/lib/marca/colores.ts`.
+- **El logo, el punto de EN VIVO, los indicadores de carga o la apertura**: `src/components/marca/`; la lógica de la apertura y del carrusel, en `src/lib/marca/`.
 - **Quién puede ver o editar un dato**: en la migración `seguridad_*.sql` correspondiente, con una migración nueva (nunca editando una ya aplicada).
 - **Una tabla o columna**: `src/db/schema.ts` + `npm run db:generate` + migración de seguridad + `npm run db:migrate`.
 

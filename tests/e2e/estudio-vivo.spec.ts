@@ -255,6 +255,15 @@ test("avisar por WhatsApp", async ({ page, context }) => {
   await context.addCookies(await cookiesDeSesion(mica.sesion));
   await context.route("https://wa.me/**", (r) => r.fulfill({ body: "ok" }));
   await page.goto("/mi-puesto");
+  // El saludo sube sobre la portada: tiene que quedar por encima de ella, no tapado.
+  const saludo = page.getByRole("heading", { name: /^Hola, / });
+  await expect(saludo).toBeVisible();
+  const tapado = await saludo.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const arriba = document.elementFromPoint(r.left + 4, r.top + r.height / 2);
+    return !(arriba && el.contains(arriba));
+  });
+  expect(tapado).toBe(false);
   const [whatsapp] = await Promise.all([
     context.waitForEvent("page"),
     page.getByRole("button", { name: "Avisar por WhatsApp" }).click(),

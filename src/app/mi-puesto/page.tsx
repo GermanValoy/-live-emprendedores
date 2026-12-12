@@ -61,8 +61,9 @@ async function ContenidoMiPuesto({ searchParams }: { searchParams: Promise<{ lis
             {tienda.name.charAt(0)}
           </div>
         )}
-        <div className="min-w-0">
-          <h1 className="truncate text-xl font-extrabold">Hola, {tienda.name}</h1>
+        {/* relative: sin esto la portada (que también es relative) se dibuja encima del saludo. */}
+        <div className="relative min-w-0">
+          <h1 className="truncate text-xl font-extrabold [text-shadow:0_1px_3px_rgba(0,0,0,0.55)]">Hola, {tienda.name}</h1>
           <p className="truncate text-sm text-muted-foreground">
             @{tienda.handle}
             {resumen?.seguidoras != null && ` · ${resumen.seguidoras} ${resumen.seguidoras === 1 ? "seguidora" : "seguidoras"}`}

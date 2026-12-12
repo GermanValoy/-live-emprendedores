@@ -56,7 +56,7 @@ export function CodigoActivo({ codigo, alCambiar }: { codigo: Codigo; alCambiar(
 
   return (
     <>
-      <div className="pointer-events-auto flex min-h-14 items-center gap-2.5 rounded-[18px] border-[1.5px] border-limon/55 bg-background/80 p-2 pr-1.5 backdrop-blur-lg animate-in fade-in duration-(--duracion-base)">
+      <div className="pointer-events-auto flex min-h-14 items-center gap-2.5 rounded-[18px] border-[1.5px] border-limon/55 bg-background/80 p-2 pr-1.5 backdrop-blur-lg motion-safe:animate-in motion-safe:fade-in duration-(--duracion-base)">
         {codigo.photo_path && (
           <Foto path={codigo.photo_path} tamano="chica" alt="" className="size-11 shrink-0 rounded-xl object-cover" />
         )}
@@ -94,7 +94,7 @@ export function CodigoActivo({ codigo, alCambiar }: { codigo: Codigo; alCambiar(
         <p
           key={aviso.vez}
           role="status"
-          className="pointer-events-none flex items-center gap-2 rounded-[14px] bg-exito px-3 py-2 text-[13px] font-extrabold text-background animate-in fade-in slide-in-from-bottom-2 duration-(--duracion-base)"
+          className="pointer-events-none flex items-center gap-2 rounded-[14px] bg-exito px-3 py-2 text-[13px] font-extrabold text-background motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-(--duracion-base)"
         >
           <PartyPopper aria-hidden="true" className="size-4 shrink-0" />
           <span className="min-w-0 truncate">{`${aviso.nombre} ganó ${codigo.label}`}</span>
@@ -108,7 +108,7 @@ export function CodigoActivo({ codigo, alCambiar }: { codigo: Codigo; alCambiar(
             role="dialog"
             aria-modal="true"
             aria-label={`Código ${codigo.label}`}
-            className="flex max-h-[85dvh] w-full flex-col gap-3 overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] animate-in slide-in-from-bottom duration-(--duracion-sheet) ease-out"
+            className="flex max-h-[85dvh] w-full flex-col gap-3 overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] motion-safe:animate-in motion-safe:slide-in-from-bottom duration-(--duracion-sheet) ease-out"
           >
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-extrabold">{`Código ${codigo.label}`}</h2>

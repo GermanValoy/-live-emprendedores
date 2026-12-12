@@ -8,7 +8,7 @@ export function TarjetaCodigo({ codigo }: { codigo: Codigo }) {
   return (
     <div
       key={codigo.id}
-      className="pointer-events-auto flex min-h-14 items-center gap-3 rounded-[18px] border-[1.5px] border-limon/50 bg-background/78 p-2.5 pr-4 backdrop-blur-lg animate-in fade-in duration-(--duracion-base)"
+      className="pointer-events-auto flex min-h-14 items-center gap-3 rounded-[18px] border-[1.5px] border-limon/50 bg-background/78 p-2.5 pr-4 backdrop-blur-lg motion-safe:animate-in motion-safe:fade-in duration-(--duracion-base)"
     >
       {codigo.photo_path && (
         <Foto path={codigo.photo_path} tamano="chica" alt="" className="size-12 shrink-0 rounded-xl object-cover" />

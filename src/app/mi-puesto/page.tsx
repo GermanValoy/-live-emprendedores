@@ -33,17 +33,18 @@ async function ContenidoMiPuesto({ searchParams }: { searchParams: Promise<{ lis
   }
   const { listo } = await searchParams;
   const completa = tienda.onboarding_step >= 5;
-  const vivoAbierto = completa ? await vivoAbiertoDe(supabase, tienda.id) : null;
-  const resumen = completa ? await resumenPuesto(supabase, tienda.id) : null;
-  let silenciadas: FilaSilenciada[] = [];
-  if (completa) {
-    const { data } = await supabase.rpc("silenciadas_de_mi_sala", { p_store: tienda.id });
-    silenciadas = ((data as { user_id: string; nombre: string; desde: string }[] | null) ?? []).map((s) => ({
-      userId: s.user_id,
-      nombre: s.nombre,
-      desde: formatFechaTucuman(s.desde),
-    }));
-  }
+  const [vivoAbierto, resumen, silenciadasRpc] = await Promise.all([
+    completa ? vivoAbiertoDe(supabase, tienda.id) : null,
+    completa ? resumenPuesto(supabase, tienda.id) : null,
+    completa ? supabase.rpc("silenciadas_de_mi_sala", { p_store: tienda.id }) : null,
+  ]);
+  const silenciadas: FilaSilenciada[] = (
+    (silenciadasRpc?.data as { user_id: string; nombre: string; desde: string }[] | null) ?? []
+  ).map((s) => ({
+    userId: s.user_id,
+    nombre: s.nombre,
+    desde: formatFechaTucuman(s.desde),
+  }));
   const itemMenu = "relative flex flex-col gap-2.5 rounded-2xl bg-card p-3.5 text-sm font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.98]";
   const icono = "grid size-9 place-items-center rounded-xl bg-secondary text-limon";
   return (

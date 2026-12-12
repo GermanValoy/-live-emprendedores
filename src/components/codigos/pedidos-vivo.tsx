@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Receipt } from "lucide-react";
+import { useEffect, useState } from "react";
 import { confirmarPago, darMasTiempo, ofrecerAOtra, rechazarPago, urlComprobante } from "@/app/mi-puesto/pedidos/acciones";
 import { Foto } from "@/components/fotos/foto";
+import { Button } from "@/components/ui/button";
+import { COLOR_ESTADO } from "@/lib/codigos/estados";
 import type { Pedido } from "@/lib/codigos/tipos";
 import { formatFechaTucuman } from "@/lib/format/fecha";
 import { formatARS } from "@/lib/format/plata";
@@ -21,6 +24,18 @@ const ESTADO: Record<Pedido["status"], string> = {
   anulado: "Anulado",
 };
 
+/** Minutos que le quedan a la compradora para pagar (0 si ya pasó el plazo), al día cada 30 segundos. */
+function useMinutosRestantes(deadline: string | null, activo: boolean): number | null {
+  const [ahora, setAhora] = useState(() => Date.now());
+  useEffect(() => {
+    if (!activo) return;
+    const id = setInterval(() => setAhora(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, [activo]);
+  if (!activo || !deadline) return null;
+  return Math.max(0, Math.ceil((new Date(deadline).getTime() - ahora) / 60_000));
+}
+
 /** El link para escribirle a la compradora: con 10 dígitos es un celular argentino sin el 54 9. */
 export function linkWhatsapp(numero: string): string {
   const digitos = numero.replace(/\D/g, "");
@@ -29,7 +44,7 @@ export function linkWhatsapp(numero: string): string {
 
 type Resultado = { ok: true } | { ok: false; error: string };
 
-function FilaPedido({ pedido, codigo }: { pedido: Pedido; codigo: CodigoDePedido | undefined }) {
+function FilaPedido({ pedido, codigo, aRevisar = false }: { pedido: Pedido; codigo: CodigoDePedido | undefined; aRevisar?: boolean }) {
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [masTiempo, setMasTiempo] = useState(false);
@@ -58,9 +73,10 @@ function FilaPedido({ pedido, codigo }: { pedido: Pedido; codigo: CodigoDePedido
   }
 
   const apagado = pedido.status === "vencido" || pedido.status === "anulado";
+  const minutos = useMinutosRestantes(pedido.deadline, pedido.status === "por_pagar");
   const puedeConfirmar = pedido.status === "pago_informado" || pedido.status === "en_revision";
   return (
-    <li data-estado={pedido.status} className={`flex flex-col gap-2 rounded-2xl border border-border p-3 ${apagado ? "bg-muted text-muted-foreground" : "bg-card text-card-foreground"}`}>
+    <li data-estado={pedido.status} className={`flex flex-col gap-2 rounded-2xl border p-3 ${aRevisar ? "border-limon border-2" : "border-border"} ${apagado ? "bg-muted text-muted-foreground" : "bg-card text-card-foreground"}`}>
       <div className="flex items-center gap-3">
         {codigo?.photo_path ? (
           <Foto path={codigo.photo_path} tamano="chica" alt="" className={`size-14 shrink-0 rounded-xl object-cover ${apagado ? "grayscale" : ""}`} />
@@ -70,29 +86,50 @@ function FilaPedido({ pedido, codigo }: { pedido: Pedido; codigo: CodigoDePedido
         <p className="min-w-0 flex-1 text-sm leading-tight">
           <b className="block truncate text-base">{codigo?.label ?? "Prenda"}</b>
           <span className="block">{pedido.delivery_kind ? ENTREGA[pedido.delivery_kind] : "Entrega sin elegir"}</span>
-          <b className="block">{ESTADO[pedido.status]}</b>
+          <span className="mt-1 flex flex-wrap items-center gap-2">
+            <b className={`rounded-full px-2.5 py-0.5 text-xs ${COLOR_ESTADO[pedido.status]}`}>{ESTADO[pedido.status]}</b>
+            {minutos !== null && <span className="text-xs font-semibold text-limon">{minutos > 0 ? `quedan ${minutos} min` : "se le acabó el tiempo"}</span>}
+          </span>
           {pedido.given_by_owner && <span className="block text-xs text-muted-foreground">Se la diste vos</span>}
         </p>
         <b className="text-lg tabular-nums">{formatARS(pedido.total_cents)}</b>
       </div>
 
       {pedido.reported_at && (
-        <button type="button" disabled={trabajando} onClick={() => void verComprobante()} className={`${BOTON} self-start bg-secondary text-secondary-foreground`}>
+        <button
+          type="button"
+          disabled={trabajando}
+          onClick={() => void verComprobante()}
+          className={`${BOTON} gap-2 bg-secondary text-secondary-foreground ${aRevisar ? "min-h-24 w-full rounded-2xl border border-dashed border-limon text-base" : "self-start"}`}
+        >
+          {aRevisar && <Receipt aria-hidden="true" className="size-6" />}
           Ver comprobante
         </button>
       )}
 
       {(puedeConfirmar || pedido.status === "por_pagar") && (
-        <div className="flex flex-wrap gap-2">
-          {puedeConfirmar && (
-            <button type="button" disabled={trabajando} onClick={() => void hacer(() => confirmarPago(pedido.id))} className={`${BOTON} bg-primary text-primary-foreground`}>
-              Confirmar pago
-            </button>
-          )}
+        <div className={aRevisar ? "grid grid-cols-2 gap-2" : "flex flex-wrap gap-2"}>
           {pedido.status === "pago_informado" && (
-            <button type="button" disabled={trabajando} onClick={() => void hacer(() => rechazarPago(pedido.id))} className={`${BOTON} bg-secondary text-secondary-foreground`}>
-              No me llegó el pago
-            </button>
+            aRevisar ? (
+              <Button type="button" variant="secondary" disabled={trabajando} onClick={() => void hacer(() => rechazarPago(pedido.id))} className="h-14 rounded-full text-base font-extrabold">
+                No me llegó el pago
+              </Button>
+            ) : (
+              <button type="button" disabled={trabajando} onClick={() => void hacer(() => rechazarPago(pedido.id))} className={`${BOTON} bg-secondary text-secondary-foreground`}>
+                No me llegó el pago
+              </button>
+            )
+          )}
+          {puedeConfirmar && (
+            aRevisar ? (
+              <Button type="button" variant="exito" disabled={trabajando} onClick={() => void hacer(() => confirmarPago(pedido.id))} className={`h-14 rounded-full text-base font-extrabold ${pedido.status === "pago_informado" ? "" : "col-span-2"}`}>
+                Confirmar pago
+              </Button>
+            ) : (
+              <button type="button" disabled={trabajando} onClick={() => void hacer(() => confirmarPago(pedido.id))} className={`${BOTON} bg-exito text-[#1E0820]`}>
+                Confirmar pago
+              </button>
+            )
           )}
           {pedido.status === "por_pagar" && (
             <button type="button" disabled={trabajando} aria-expanded={masTiempo} onClick={() => { setConfirmaOfrecer(false); setMasTiempo((v) => !v); }} className={`${BOTON} bg-secondary text-secondary-foreground`}>
@@ -134,7 +171,7 @@ function FilaPedido({ pedido, codigo }: { pedido: Pedido; codigo: CodigoDePedido
         <div role="dialog" aria-modal="true" aria-label="Comprobante" className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-black/85 p-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- link firmado de 60 segundos: no pasa por el optimizador de imágenes */}
           <img src={comprobante} alt="Comprobante de pago" className="max-h-[80dvh] max-w-full rounded-xl object-contain" />
-          <button type="button" autoFocus onClick={() => setComprobante(null)} className={`${BOTON} bg-white text-primary`}>
+          <button type="button" autoFocus onClick={() => setComprobante(null)} className={`${BOTON} bg-limon text-background`}>
             Cerrar
           </button>
         </div>
@@ -156,7 +193,7 @@ function agruparPorCompradora(pedidos: Pedido[]): Grupo[] {
   return [...grupos.values()];
 }
 
-function Compradoras({ pedidos, codigos }: { pedidos: Pedido[]; codigos: Record<string, CodigoDePedido> }) {
+function Compradoras({ pedidos, codigos, aRevisar = false }: { pedidos: Pedido[]; codigos: Record<string, CodigoDePedido>; aRevisar?: boolean }) {
   return (
     <ul className="flex flex-col gap-3">
       {agruparPorCompradora(pedidos).map((g) => (
@@ -164,13 +201,13 @@ function Compradoras({ pedidos, codigos }: { pedidos: Pedido[]; codigos: Record<
           <div className="flex items-center justify-between gap-2 px-1">
             <h3 className="min-w-0 truncate text-base font-extrabold">{g.nombre}</h3>
             {g.whatsapp && (
-              <a href={linkWhatsapp(g.whatsapp)} target="_blank" rel="noreferrer" className={`${BOTON} shrink-0 bg-exito text-white`}>
+              <a href={linkWhatsapp(g.whatsapp)} target="_blank" rel="noreferrer" className={`${BOTON} shrink-0 bg-exito text-[#1E0820]`}>
                 WhatsApp
               </a>
             )}
           </div>
           <ul className="flex flex-col gap-2">
-            {g.pedidos.map((p) => <FilaPedido key={p.id} pedido={p} codigo={codigos[p.code_id]} />)}
+            {g.pedidos.map((p) => <FilaPedido key={p.id} pedido={p} codigo={codigos[p.code_id]} aRevisar={aRevisar} />)}
           </ul>
         </li>
       ))}
@@ -189,6 +226,11 @@ type Props = {
 export function PedidosVivo({ storeId, vivoId, titulo }: Props) {
   const { pedidos, codigos, vivos, cargado } = usePedidosPuesto(storeId, vivoId);
 
+  // Pagos para revisar: arriba de todo (solo en Pedidos del puesto; en el estudio ya tienen su panel).
+  const estaPorRevisar = (p: Pedido) => p.status === "pago_informado" || p.status === "en_revision";
+  const aRevisar = vivoId ? [] : pedidos.filter(estaPorRevisar);
+  const resto = vivoId ? pedidos : pedidos.filter((p) => !estaPorRevisar(p));
+
   const porVivo = new Map<string, Pedido[]>();
   if (!vivoId) for (const p of pedidos) porVivo.set(p.live_session_id, [...(porVivo.get(p.live_session_id) ?? []), p]);
   const ordenados = [...porVivo.entries()].sort(([a], [b]) => (vivos[b]?.started_at ?? "").localeCompare(vivos[a]?.started_at ?? ""));
@@ -200,15 +242,38 @@ export function PedidosVivo({ storeId, vivoId, titulo }: Props) {
         Antes de confirmar, revisá en tu banco que la plata haya llegado. Las capturas se pueden falsificar.
       </p>
       {cargado && pedidos.length === 0 && <p className="rounded-2xl bg-background/60 p-4 text-sm text-foreground">Todavía no hay pedidos.</p>}
+      {aRevisar.length > 0 && (
+        <div className="flex flex-col gap-2" data-seccion="pagos-para-revisar">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold">
+            Pagos para revisar
+            <span className="grid min-w-6 place-items-center rounded-full bg-limon px-2 text-sm font-extrabold text-[#1E0820]">{aRevisar.length}</span>
+          </h2>
+          <Compradoras pedidos={aRevisar} codigos={codigos} aRevisar />
+        </div>
+      )}
       {vivoId ? (
         <Compradoras pedidos={pedidos} codigos={codigos} />
       ) : (
-        ordenados.map(([id, lista]) => (
-          <div key={id} className="flex flex-col gap-2" data-vivo={id}>
-            <h2 className="text-lg font-extrabold">{vivos[id] ? `Vivo del ${formatFechaTucuman(vivos[id].started_at)}` : "Vivo"}</h2>
-            <Compradoras pedidos={lista} codigos={codigos} />
-          </div>
-        ))
+        ordenados.map(([id, todos]) => {
+          const lista = resto.filter((p) => p.live_session_id === id);
+          if (lista.length === 0) return null;
+          // El resumen cuenta las prendas que siguen en pie (no las vencidas ni anuladas).
+          const vigentes = todos.filter((p) => p.status !== "vencido" && p.status !== "anulado");
+          const compradoras = new Set(vigentes.map((p) => p.buyer_id)).size;
+          const total = vigentes.reduce((suma, p) => suma + p.total_cents, 0);
+          return (
+            <div key={id} className="flex flex-col gap-2 rounded-3xl bg-berenjena p-2" data-vivo={id}>
+              <div className="flex flex-col gap-0.5 px-2 pt-1">
+                <h2 className="text-lg font-extrabold">{vivos[id] ? `Vivo del ${formatFechaTucuman(vivos[id].started_at)}` : "Vivo"}</h2>
+                <p className="text-sm text-muted-foreground">
+                  {`${vigentes.length} ${vigentes.length === 1 ? "prenda" : "prendas"} · ${compradoras} ${compradoras === 1 ? "compradora" : "compradoras"} · `}
+                  <b className="tabular-nums text-foreground">{formatARS(total)}</b>
+                </p>
+              </div>
+              <Compradoras pedidos={lista} codigos={codigos} />
+            </div>
+          );
+        })
       )}
     </section>
   );

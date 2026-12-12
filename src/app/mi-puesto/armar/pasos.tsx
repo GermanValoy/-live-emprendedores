@@ -25,10 +25,12 @@ export function Pasos({ tienda, privados, opciones }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
-        <div className="h-full bg-primary motion-safe:transition-[width]" style={{ width: `${(paso / 4) * 100}%` }} />
+      <div aria-hidden="true" className="flex gap-1.5">
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className={`h-2 flex-1 rounded-full motion-safe:transition-colors ${n <= paso ? "bg-limon" : "bg-berenjena-clara"}`} />
+        ))}
       </div>
-      <p className="text-sm font-semibold text-primary">Paso {paso} de 4</p>
+      <p className="text-sm font-semibold text-limon">Paso {paso} de 4</p>
       {paso === 2 && (
         <>
           <h1 className="text-2xl font-extrabold">Cómo cobrás</h1>

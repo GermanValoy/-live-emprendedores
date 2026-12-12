@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { PartyPopper } from "lucide-react";
+import { Foto } from "@/components/fotos/foto";
 import { anularCodigo, anularReclamo, cerrarCodigo } from "@/app/mi-puesto/vivo/acciones-codigos";
 import type { Codigo, Reclamo } from "@/lib/codigos/tipos";
 import { formatARS } from "@/lib/format/plata";
@@ -9,6 +11,9 @@ import { createClient } from "@/lib/supabase/client";
 
 type Vista = "cerrada" | "menu" | "anular" | "ganadoras";
 type Respuesta = { ok: true } | { ok: false; error: string };
+
+/** Cuánto queda en pantalla el aviso de quién ganó. */
+const AVISO_GANADORA_MS = 6000;
 
 const CAMPOS_RECLAMO = "id, code_id, user_id, buyer_name, message_id, message_body, claimed_at, status";
 
@@ -18,6 +23,20 @@ export function CodigoActivo({ codigo, alCambiar }: { codigo: Codigo; alCambiar(
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const agotado = codigo.sold >= codigo.quantity;
+  // Aviso verde unos segundos cuando alguien gana este código mientras la feriante lo mira.
+  const [ganadoraVista, setGanadoraVista] = useState(codigo.last_winner_at);
+  const [aviso, setAviso] = useState<{ nombre: string; vez: number } | null>(null);
+  if (codigo.last_winner_at !== ganadoraVista) {
+    setGanadoraVista(codigo.last_winner_at);
+    if (codigo.last_winner_at && codigo.last_winner_name) {
+      setAviso((a) => ({ nombre: codigo.last_winner_name ?? "", vez: (a?.vez ?? 0) + 1 }));
+    }
+  }
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(null), AVISO_GANADORA_MS);
+    return () => clearTimeout(t);
+  }, [aviso]);
 
   async function hacer(accion: () => Promise<Respuesta>, cerrar = true) {
     setTrabajando(true);
@@ -37,12 +56,27 @@ export function CodigoActivo({ codigo, alCambiar }: { codigo: Codigo; alCambiar(
 
   return (
     <>
-      <div className="pointer-events-auto flex min-h-14 items-center gap-2 rounded-2xl bg-black/65 py-1.5 pr-1.5 pl-3 backdrop-blur animate-in fade-in duration-(--duracion-base)">
-        <p className="min-w-0 flex-1 text-sm leading-tight">
-          <span className="block truncate font-extrabold">
-            {`Código ${codigo.label} · ${agotado ? "Agotado" : `${codigo.sold} de ${codigo.quantity} vendidos`}`}
+      <div className="pointer-events-auto flex min-h-14 items-center gap-2.5 rounded-[18px] border-[1.5px] border-limon/55 bg-background/80 p-2 pr-1.5 backdrop-blur-lg motion-safe:animate-in motion-safe:fade-in duration-(--duracion-base)">
+        {codigo.photo_path && (
+          <Foto path={codigo.photo_path} tamano="chica" alt="" className="size-11 shrink-0 rounded-xl object-cover" />
+        )}
+        {/* El texto de siempre queda para quien lee con lector de pantalla; lo que se ve es la tarjeta de abajo. */}
+        <span className="sr-only">{`Código ${codigo.label} · ${agotado ? "Agotado" : `${codigo.sold} de ${codigo.quantity} vendidos`}`}</span>
+        <p aria-hidden="true" className="flex min-w-0 flex-1 items-center gap-2 leading-tight">
+          <span className="min-w-0 flex-1">
+            <b className="block truncate text-lg font-extrabold tracking-wide text-limon">{codigo.label}</b>
+            <b className="block text-sm font-extrabold tabular-nums">{formatARS(codigo.price_cents)}</b>
           </span>
-          <span className="block text-xs font-semibold text-white/85">{formatARS(codigo.price_cents)}</span>
+          <span className="shrink-0 text-right text-base font-extrabold tabular-nums">
+            {agotado ? (
+              <small className="block text-[11px] font-semibold text-muted-foreground">Agotado</small>
+            ) : (
+              <>
+                {`${codigo.sold}/${codigo.quantity}`}
+                <small className="block text-[11px] font-semibold text-muted-foreground">vendidas</small>
+              </>
+            )}
+          </span>
         </p>
         <button
           type="button"
@@ -51,11 +85,21 @@ export function CodigoActivo({ codigo, alCambiar }: { codigo: Codigo; alCambiar(
             setVista("menu");
           }}
           aria-label="Opciones del código"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-xl font-bold outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-xl font-bold outline-none focus-visible:ring-3 focus-visible:ring-white/70"
         >
           <span aria-hidden="true">⋯</span>
         </button>
       </div>
+      {aviso && (
+        <p
+          key={aviso.vez}
+          role="status"
+          className="pointer-events-none flex items-center gap-2 rounded-[14px] bg-exito px-3 py-2 text-[13px] font-extrabold text-background motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-(--duracion-base)"
+        >
+          <PartyPopper aria-hidden="true" className="size-4 shrink-0" />
+          <span className="min-w-0 truncate">{`${aviso.nombre} ganó ${codigo.label}`}</span>
+        </p>
+      )}
 
       {/* Se dibuja aparte (en el body): la barra vive en un rincón de la pantalla y el menú tiene que tapar todo. */}
       {vista !== "cerrada" && createPortal(
@@ -64,7 +108,7 @@ export function CodigoActivo({ codigo, alCambiar }: { codigo: Codigo; alCambiar(
             role="dialog"
             aria-modal="true"
             aria-label={`Código ${codigo.label}`}
-            className="flex max-h-[85dvh] w-full flex-col gap-3 overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] animate-in slide-in-from-bottom duration-(--duracion-sheet) ease-out"
+            className="flex max-h-[85dvh] w-full flex-col gap-3 overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] motion-safe:animate-in motion-safe:slide-in-from-bottom duration-(--duracion-sheet) ease-out"
           >
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-extrabold">{`Código ${codigo.label}`}</h2>

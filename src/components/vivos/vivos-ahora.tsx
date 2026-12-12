@@ -7,6 +7,7 @@ import type { VivoEnPortada } from "@/lib/vivos/datos";
 import { estadoEnPortada, ordenarPortada } from "@/lib/vivos/portada";
 import { desfaseReloj } from "@/lib/vivos/sala";
 import type { ConfigVivo, Vivo } from "@/lib/vivos/tipos";
+import { CarruselVivos } from "./carrusel-vivos";
 import { TarjetaVivo } from "./tarjeta-vivo";
 
 /** Espera antes de pedir los datos de nuevo, para que varios avisos juntos hagan una sola recarga. */
@@ -115,15 +116,21 @@ export function VivosAhora({ iniciales, config }: { iniciales: VivoEnPortada[]; 
   // data-canal: avisa (a las pruebas) que los cambios ya llegan solos.
   return (
     <section data-canal={canalListo ? "listo" : "conectando"} aria-labelledby="en-vivo-ahora" className="flex flex-col gap-2">
-      <h2 id="en-vivo-ahora" className="text-lg font-bold">En vivo ahora</h2>
+      <div className="flex items-center gap-2">
+        {items.length > 0 && <span aria-hidden="true" className="logo-late size-2 rounded-full bg-vivo" />}
+        <h2 id="en-vivo-ahora" className="text-[17px] font-bold">En vivo ahora</h2>
+        {items.length > 0 && (
+          <small className="ml-auto text-[13px] font-semibold text-rosa">{items.length === 1 ? "1 puesto" : `${items.length} puestos`}</small>
+        )}
+      </div>
       {items.length === 0 ? (
-        <p className="rounded-xl bg-secondary p-3 text-sm">Ahora no hay nadie en vivo. Seguí a tus puestos favoritos.</p>
+        <p className="rounded-2xl bg-berenjena p-3 text-sm">Ahora no hay nadie en vivo. Seguí a tus puestos favoritos.</p>
       ) : (
-        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
-          {items.map((i) => (
+        <CarruselVivos
+          items={items.map((i) => (
             <TarjetaVivo key={i.vivo.id} item={i} volviendo={i.estado === "vuelve-pronto"} />
           ))}
-        </div>
+        />
       )}
     </section>
   );

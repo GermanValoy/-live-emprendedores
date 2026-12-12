@@ -1,7 +1,10 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Firma } from "@/components/marca/firma";
+import { Esqueleto } from "@/components/marca/esqueleto";
 import { entrarConGoogle } from "@/app/auth/acciones";
 import { EstadoVacio } from "@/components/estado-vacio";
+import { FilaSeguidos } from "@/components/tiendas/fila-seguidos";
 import { TarjetaPuesto } from "@/components/tiendas/tarjeta-puesto";
 import { Button } from "@/components/ui/button";
 import { VivosAhora } from "@/components/vivos/vivos-ahora";
@@ -35,6 +38,9 @@ async function Puestos() {
   ]);
   // En la lista de puestos, "EN VIVO" solo si está transmitiendo (no si la feriante salió o se le cortó la señal).
   const enVivo = puestosTransmitiendo(vivos, configVivo);
+  const seguidosFila = puestos
+    .filter((p) => seguidos.has(p.id))
+    .map((p) => ({ handle: p.handle, name: p.name, avatar_path: p.avatar_path, enVivo: enVivo.has(p.id) }));
   return (
     <>
       {!userId && (
@@ -42,8 +48,9 @@ async function Puestos() {
           <Button type="submit" size="lg" className="w-full">Entrar con Google</Button>
         </form>
       )}
+      <FilaSeguidos puestos={seguidosFila} />
       <VivosAhora iniciales={vivos} config={configVivo} />
-      <h2 className="text-lg font-bold">Puestos</h2>
+      <h2 className="text-[17px] font-bold">Puestos</h2>
       {puestos.length === 0 ? (
         <EstadoVacio texto="Pronto vas a ver acá los puestos de Tu Feria Live." />
       ) : (
@@ -61,13 +68,21 @@ export default function InicioPage({ searchParams }: Props) {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
       <header className="flex flex-col gap-1 pt-2">
-        <h1 className="text-3xl font-extrabold tracking-tight text-primary">Tu Feria Live</h1>
-        <p className="text-muted-foreground">Vendé en vivo, sin que nadie te corte</p>
+        <h1><Firma tamano="md" /></h1>
+        <p className="text-sm text-muted-foreground">Vendé en vivo, sin que nadie te corte</p>
       </header>
-      <Suspense>
+      <Suspense fallback={null}>
         <MensajeDeError searchParams={searchParams} />
       </Suspense>
-      <Suspense>
+      <Suspense
+        fallback={
+          <div className="flex flex-col gap-3">
+            <Esqueleto className="h-24" />
+            <Esqueleto className="h-24" />
+            <Esqueleto className="h-24" />
+          </div>
+        }
+      >
         <Puestos />
       </Suspense>
     </main>

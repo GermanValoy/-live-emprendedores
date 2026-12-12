@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#F5D90A"/><g transform="translate(62 70) scale(7.5) rotate(-9 60 62)">
+    <rect x="30" y="20" width="60" height="92" rx="13" fill="#20131C"/>
+    <rect x="36" y="56" width="48" height="49" rx="7" fill="#3A2230"/>
+    <clipPath id="toldo1"><path d="M28 12 H92 L104 44 H16 Z"/></clipPath>
+    <g clip-path="url(#toldo1)"><rect x="16" y="0" width="14.666666666666666" height="44" fill="#B0135F"/><rect x="30.666666666666664" y="0" width="14.666666666666666" height="44" fill="#FFFFFF"/><rect x="45.33333333333333" y="0" width="14.666666666666666" height="44" fill="#B0135F"/><rect x="60" y="0" width="14.666666666666666" height="44" fill="#FFFFFF"/><rect x="74.66666666666666" y="0" width="14.666666666666666" height="44" fill="#B0135F"/><rect x="89.33333333333333" y="0" width="14.666666666666666" height="44" fill="#FFFFFF"/></g><circle cx="23.333333333333332" cy="44" r="7.333333333333333" fill="#B0135F"/><circle cx="38" cy="44" r="7.333333333333333" fill="#FFFFFF"/><circle cx="52.666666666666664" cy="44" r="7.333333333333333" fill="#B0135F"/><circle cx="67.33333333333333" cy="44" r="7.333333333333333" fill="#FFFFFF"/><circle cx="81.99999999999999" cy="44" r="7.333333333333333" fill="#B0135F"/><circle cx="96.66666666666666" cy="44" r="7.333333333333333" fill="#FFFFFF"/>
+    <circle cx="60" cy="81" r="13" fill="#FF3B30" fill-opacity=".22"/>
+    <circle cx="60" cy="81" r="7.5" fill="#FF3B30"/>
+  </g></svg>

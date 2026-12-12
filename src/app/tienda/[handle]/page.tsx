@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Cargando } from "@/components/marca/cargando";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { Foto } from "@/components/fotos/foto";
 import { BotonSeguir } from "@/components/tiendas/boton-seguir";
@@ -36,14 +37,15 @@ async function Contenido({ params }: { params: Promise<{ handle: string }> }) {
 
   return (
     <>
-      <div className="relative -mx-4 -mt-4 h-28 bg-gradient-to-br from-accent to-primary">
+      <div className="relative -mx-4 -mt-4 h-40 overflow-hidden bg-gradient-to-br from-berenjena-clara to-lapacho">
         {tienda.cover_path && <Foto path={tienda.cover_path} tamano="grande" alt="" className="size-full object-cover" />}
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-40% to-background" />
       </div>
-      <div className="-mt-10 flex items-end justify-between gap-3">
+      <div className="-mt-8 flex items-end justify-between gap-3">
         {tienda.avatar_path ? (
-          <Foto path={tienda.avatar_path} tamano="chica" alt={`Foto de ${tienda.name}`} className="size-20 rounded-full border-4 border-background object-cover" />
+          <Foto path={tienda.avatar_path} tamano="chica" alt={`Foto de ${tienda.name}`} className="size-16 rounded-full border-4 border-background object-cover" />
         ) : (
-          <div aria-hidden="true" className="grid size-20 place-items-center rounded-full border-4 border-background bg-accent text-3xl font-extrabold text-primary">
+          <div aria-hidden="true" className="grid size-16 place-items-center rounded-full border-4 border-background bg-berenjena-clara text-2xl font-extrabold text-limon">
             {tienda.name.charAt(0)}
           </div>
         )}
@@ -61,18 +63,18 @@ async function Contenido({ params }: { params: Promise<{ handle: string }> }) {
       {vivo && (
         <Link
           href={`/@${tienda.handle}/vivo`}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-vivo px-4 py-3 text-center font-extrabold text-white"
+          className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-vivo px-4 py-3 text-center font-extrabold text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-white motion-safe:animate-pulse" />
           Está en vivo · Entrar a la sala
         </Link>
       )}
       {tienda.live_schedule_note && (
-        <p className="rounded-xl bg-codigo/30 p-3 text-sm">📅 Suele estar en vivo <b>{tienda.live_schedule_note}</b></p>
+        <p className="rounded-2xl bg-limon/15 p-3 text-sm">📅 Suele estar en vivo <b>{tienda.live_schedule_note}</b></p>
       )}
       <ul aria-label="Formas de entrega" className="flex flex-wrap gap-2">
         {resumenEntregas(opciones, tienda.zone).map((t) => (
-          <li key={t} className="rounded-full bg-secondary px-3 py-1 text-sm">{t}</li>
+          <li key={t} className="rounded-full bg-berenjena px-3 py-1 text-sm">{t}</li>
         ))}
       </ul>
       <h2 className="text-lg font-bold">Productos</h2>
@@ -82,14 +84,14 @@ async function Contenido({ params }: { params: Promise<{ handle: string }> }) {
         <ul className="grid grid-cols-2 gap-3">
           {visibles.map((p) => (
             <li key={p.id}>
-              <Link href={`/@${tienda.handle}/p/${p.id}`} className="flex flex-col overflow-hidden rounded-xl border">
+              <Link href={`/@${tienda.handle}/p/${p.id}`} className="flex flex-col gap-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-2xl">
                 {p.fotos[0] ? (
-                  <Foto path={p.fotos[0].path} tamano="chica" alt="" className="aspect-square w-full object-cover" />
+                  <Foto path={p.fotos[0].path} tamano="chica" alt="" className="aspect-square w-full rounded-2xl object-cover" />
                 ) : (
-                  <div className="aspect-square bg-muted" />
+                  <div className="aspect-square rounded-2xl bg-berenjena" />
                 )}
-                <span className="p-2 text-sm">
-                  <b className="block tabular-nums">{formatARS(p.price_cents)}</b>
+                <span className="px-1 text-sm">
+                  <b className="block tabular-nums text-limon">{formatARS(p.price_cents)}</b>
                   {p.name}
                 </span>
               </Link>
@@ -104,7 +106,7 @@ async function Contenido({ params }: { params: Promise<{ handle: string }> }) {
 export default function TiendaPage({ params }: PageProps<"/tienda/[handle]">) {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <Suspense>
+      <Suspense fallback={<Cargando />}>
         <Contenido params={params} />
       </Suspense>
     </main>

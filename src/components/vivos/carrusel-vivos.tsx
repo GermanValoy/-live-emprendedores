@@ -15,6 +15,7 @@ export function CarruselVivos({ items, automatico = true, claseItem = "" }: { it
   const [activo, setActivo] = useState(0);
   const tocado = useRef(false);
   const total = items.length;
+  const activoVisible = Math.min(activo, Math.max(total - 1, 0));
 
   const maximo = (el: HTMLElement) => el.scrollWidth - el.clientWidth;
 
@@ -66,7 +67,7 @@ export function CarruselVivos({ items, automatico = true, claseItem = "" }: { it
       </div>
       <div data-testid="carrusel-puntos" aria-hidden="true" className="flex justify-center gap-1.5">
         {items.map((_, i) => (
-          <i key={i} className={`h-1.5 rounded-[3px] transition-[width,background-color] ${i === activo ? "w-5 bg-limon" : "w-1.5 bg-berenjena-clara"}`} />
+          <i key={i} className={`h-1.5 rounded-[3px] transition-[width,background-color] motion-reduce:transition-none ${i === activoVisible ? "w-5 bg-limon" : "w-1.5 bg-berenjena-clara"}`} />
         ))}
       </div>
     </div>

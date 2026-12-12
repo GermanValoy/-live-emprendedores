@@ -180,6 +180,33 @@ function Estudio({
     };
   }, []);
 
+  // iPhone: la cámara de adelante cambia de tamaño (o de giro) después de los primeros cuadros y Safari
+  // no vuelve a calcular el "cubrir toda la pantalla" (object-fit): la imagen queda chica, con franjas.
+  // Recién se arreglaba al cambiar de cámara. Cada vez que el video avisa un tamaño nuevo, se le cambia
+  // el ajuste un instante ("fill") y en el cuadro siguiente se le devuelve el de siempre (el de la clase),
+  // así Safari lo recalcula. En los otros navegadores no se nota.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    let cuadro = 0;
+    const recalcular = () => {
+      cancelAnimationFrame(cuadro);
+      video.style.objectFit = "fill";
+      void video.offsetWidth; // fuerza a que el navegador lo acomode ya con "fill"
+      cuadro = requestAnimationFrame(() => {
+        video.style.objectFit = "";
+      });
+    };
+    video.addEventListener("loadedmetadata", recalcular);
+    video.addEventListener("resize", recalcular);
+    return () => {
+      cancelAnimationFrame(cuadro);
+      video.removeEventListener("loadedmetadata", recalcular);
+      video.removeEventListener("resize", recalcular);
+      video.style.objectFit = "";
+    };
+  }, []);
+
   useEffect(() => {
     if (fase !== "en-vivo") return;
     const reloj = setInterval(() => setAhora(Date.now()), 1000);

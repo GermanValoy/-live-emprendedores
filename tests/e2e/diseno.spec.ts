@@ -32,14 +32,14 @@ test("botones y campos tienen al menos 44 px de alto para tocarlos con el dedo",
   }
 });
 
-test("el fondo cambia en modo oscuro", async ({ page }) => {
+test("el fondo de la app es el berenjena oscuro", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/diseno");
   const fondo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(fondo).toBe("rgb(30, 8, 32)");
 });
 
-test("los botones usan el color lapacho", async ({ page }) => {
+test("los botones principales usan el color rosa de la marca", async ({ page }) => {
   await page.goto("/diseno");
   const fondo = await page
     .getByRole("button", { name: "Entrar con Google" })

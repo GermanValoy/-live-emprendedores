@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { LogoTfl } from "@/components/marca/logo-tfl";
 import { CLAVE_APERTURA, debeMostrarApertura, hoyEnTucuman } from "@/lib/marca/apertura";
 
-const DURACION_MS = 2000;
+const DURACION_MS = 1700;
 const SALIDA_MS = 200;
 
 /**
@@ -31,7 +31,7 @@ export function Apertura() {
     if (corresponde) setFase("entra");
   }, []);
 
-  // Cada fase tiene su propio temporizador, que se limpia al cambiar de fase (un toque cancela el de 2 s).
+  // Cada fase tiene su propio temporizador, que se limpia al cambiar de fase (un toque cancela el de 1,7 s).
   useEffect(() => {
     if (fase === "entra") {
       const t = setTimeout(() => setFase("sale"), DURACION_MS);

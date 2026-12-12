@@ -7,7 +7,7 @@ test("la apertura sale una vez por día y se saltea tocando", async ({ page }) =
   await expect(capa).toBeVisible();
   await capa.click();
   await expect(capa).toBeHidden();
-  // El temporizador de 2 s no debe volver a mostrarla después del toque.
+  // El temporizador de 1,7 s no debe volver a mostrarla después del toque.
   await page.waitForTimeout(2500);
   await expect(capa).toBeHidden();
   await page.reload();

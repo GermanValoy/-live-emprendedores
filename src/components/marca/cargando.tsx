@@ -9,7 +9,7 @@ export function Cargando({ texto }: { texto?: string }) {
       className="flex flex-col items-center gap-3 py-8"
     >
       <svg viewBox="0 -4 120 50" width={120} aria-hidden="true" className="h-auto w-[120px]">
-        <rect x="-2" y="-4" width="124" height="6" rx="3" fill={COLORES.fondo} />
+        <rect x="-2" y="-4" width="124" height="6" rx="3" fill={COLORES.berenjenaClara} />
         {[0, 1, 2, 3, 4].map((i) => {
           const color = i % 2 ? COLORES.limon : COLORES.lapacho;
           return (

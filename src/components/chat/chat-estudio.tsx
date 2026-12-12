@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { borrarMensaje, silenciarEnSala } from "@/app/mi-puesto/vivo/acciones";
 import { Burbuja } from "@/components/chat/burbuja";
@@ -42,16 +42,10 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
     setModerandoEstado(m);
     alModerar?.(m !== null);
   };
-  const lista = useRef<HTMLUListElement>(null);
   const maximo = config.largo_maximo;
   const largo = largoVisible(texto);
   // Solo los últimos (los propios que fallaron o se están enviando quedan siempre); el de arriba se desvanece con la máscara.
   const visibles = mensajesVisibles(mensajes, MENSAJES_VISIBLES);
-
-  useLayoutEffect(() => {
-    const el = lista.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [mensajes]);
 
   const alEnviar = (e: FormEvent) => {
     e.preventDefault();
@@ -74,10 +68,10 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
         data-chat={canalListo ? "listo" : "conectando"}
         className={`pointer-events-none absolute inset-x-0 z-10 flex flex-col gap-2 px-3 ${claseBase ?? ""}`}
       >
+        {/* justify-end: lo que no entra se corta arriba; el mensaje más nuevo queda entero abajo, aunque cambie el alto de la pantalla. */}
         <ul
-          ref={lista}
           aria-label="Chat del vivo"
-          className="pointer-events-none flex max-h-[min(30dvh,9.5rem)] flex-col gap-1.5 overflow-hidden [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.3),black_1rem)]"
+          className="pointer-events-none flex max-h-[min(30dvh,9.5rem)] flex-col justify-end gap-1.5 overflow-hidden [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.3),black_1rem)]"
         >
           {visibles.map((m) => (
             <Burbuja

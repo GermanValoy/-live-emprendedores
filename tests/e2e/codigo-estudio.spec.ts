@@ -65,6 +65,9 @@ test("crear un código a mano, verlo vender y anularlo", async ({ page, context 
   expect(campo).not.toBeNull();
   expect((lista?.y ?? 0) + (lista?.height ?? 0)).toBeLessThanOrEqual(tarjeta?.y ?? 0);
   expect((tarjeta?.y ?? 0) + (tarjeta?.height ?? 0)).toBeLessThanOrEqual(campo?.y ?? 0);
+  // El mensaje más nuevo se ve entero (lo que no entra se corta arriba, no abajo).
+  const ultimo = await page.getByText(largos[2] as string).boundingBox();
+  expect((ultimo?.y ?? 0) + (ultimo?.height ?? 0)).toBeLessThanOrEqual((lista?.y ?? 0) + (lista?.height ?? 0) + 1);
   const abajoDe = async (caja: { y: number; height: number } | null) => {
     expect(caja).not.toBeNull();
     expect(lista?.y ?? 0).toBeGreaterThanOrEqual((caja?.y ?? 0) + (caja?.height ?? 0));

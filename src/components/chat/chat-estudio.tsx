@@ -8,6 +8,7 @@ import { PanelModerar } from "@/components/chat/panel-moderar";
 import type { Destinataria } from "@/components/codigos/panel-dar-prenda";
 import { useChat } from "@/components/chat/use-chat";
 import { largoVisible } from "@/lib/chat/moderar";
+import { mensajesVisibles } from "@/lib/chat/visibles";
 import type { ConfigChat, MensajeChat } from "@/lib/chat/tipos";
 import { alServidor } from "@/lib/red";
 
@@ -44,8 +45,8 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
   const lista = useRef<HTMLUListElement>(null);
   const maximo = config.largo_maximo;
   const largo = largoVisible(texto);
-  // Solo los últimos: los más viejos se van (el de arriba se desvanece con la máscara de la lista).
-  const visibles = mensajes.slice(-MENSAJES_VISIBLES);
+  // Solo los últimos (los propios que fallaron o se están enviando quedan siempre); el de arriba se desvanece con la máscara.
+  const visibles = mensajesVisibles(mensajes, MENSAJES_VISIBLES);
 
   useLayoutEffect(() => {
     const el = lista.current;

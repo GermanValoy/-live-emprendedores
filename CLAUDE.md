@@ -254,7 +254,7 @@ Next.js es "todo en uno": cada pantalla y las acciones del servidor que usa vive
 
 - **Un texto de una pantalla**: en el `page.tsx` o en el componente de `src/components/` que la dibuja.
 - **Un mensaje de error de un formulario**: en `src/lib/tiendas/validacion.ts` (formatos) o en el `acciones.ts` de esa pantalla.
-- **Colores, letra, animaciones**: `src/app/globals.css` (ver la sección 4 del diseño de la Fase 0) y `src/lib/marca/colores.ts`.
+- **Colores, letra, animaciones**: `src/app/globals.css` (ver la sección 5 de `docs/superpowers/specs/2026-12-11-rediseno-visual-design.md`) y `src/lib/marca/colores.ts`.
 - **El logo, el punto de EN VIVO, los indicadores de carga o la apertura**: `src/components/marca/`; la lógica de la apertura y del carrusel, en `src/lib/marca/`.
 - **Quién puede ver o editar un dato**: en la migración `seguridad_*.sql` correspondiente, con una migración nueva (nunca editando una ya aplicada).
 - **Una tabla o columna**: `src/db/schema.ts` + `npm run db:generate` + migración de seguridad + `npm run db:migrate`.

@@ -1,6 +1,6 @@
 # Rediseño visual de Tu Feria Live — Diseño
 
-**Fecha:** 2026-12-11 · **Estado:** para aprobar por el dueño
+**Fecha:** 2026-12-11 · **Estado:** aprobado por el dueño (2026-12-11) e implementado en la rama rediseno-visual
 **Maquetas:** `docs/superpowers/specs/rediseno-visual/` (abrir los `.html` en el navegador) · **Marca:** `docs/marca/`
 
 ## 1. Para qué

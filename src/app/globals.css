@@ -268,11 +268,11 @@
 }
 @keyframes ganaste-revela {
   0% {
-    transform: scale(0.9) rotate(0);
+    transform: scale(0.9);
     opacity: 0;
   }
   100% {
-    transform: rotate(-4deg);
+    transform: none;
     opacity: 1;
   }
 }

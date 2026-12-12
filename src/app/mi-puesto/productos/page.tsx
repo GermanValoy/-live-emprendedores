@@ -23,11 +23,11 @@ async function ListaProductos() {
     <ul className="grid grid-cols-2 gap-3">
       {productos.map((p) => (
         <li key={p.id}>
-          <Link href={`/mi-puesto/productos/${p.id}`} className="flex flex-col overflow-hidden rounded-xl border">
+          <Link href={`/mi-puesto/productos/${p.id}`} className="flex flex-col overflow-hidden rounded-2xl border border-berenjena-clara bg-berenjena">
             {p.fotos[0] ? (
               <Foto path={p.fotos[0].path} tamano="chica" alt={p.name} className="aspect-square w-full object-cover" />
             ) : (
-              <div className="grid aspect-square place-items-center bg-muted text-sm text-muted-foreground">Sin foto</div>
+              <div className="grid aspect-square place-items-center bg-berenjena-clara text-sm text-muted-foreground">Sin foto</div>
             )}
             <div className="flex flex-col p-2 text-sm">
               <span className="font-bold tabular-nums">{formatARS(p.price_cents)}</span>

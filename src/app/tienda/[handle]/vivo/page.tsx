@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { Cargando } from "@/components/marca/cargando";
 import { cache, Suspense } from "react";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { buttonVariants } from "@/components/ui/button";
@@ -88,7 +89,7 @@ async function Contenido({ params }: { params: Promise<{ handle: string }> }) {
 
 export default function SalaVivoPage({ params }: PageProps<"/tienda/[handle]/vivo">) {
   return (
-    <Suspense>
+    <Suspense fallback={<Cargando />}>
       <Contenido params={params} />
     </Suspense>
   );

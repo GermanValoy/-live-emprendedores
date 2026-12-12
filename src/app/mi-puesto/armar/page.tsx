@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { Cargando } from "@/components/marca/cargando";
 import { Suspense } from "react";
 import { obtenerUsuarioId } from "@/lib/auth/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +21,7 @@ async function Contenido() {
 export default function ArmarPuestoPage() {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <Suspense>
+      <Suspense fallback={<Cargando />}>
         <Contenido />
       </Suspense>
     </main>

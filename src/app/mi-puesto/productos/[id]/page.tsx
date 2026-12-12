@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
+import { Cargando } from "@/components/marca/cargando";
 import { Suspense } from "react";
 import { obtenerUsuarioId } from "@/lib/auth/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -22,7 +23,7 @@ export default function EditarProductoPage({ params }: PageProps<"/mi-puesto/pro
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
       <h1 className="text-2xl font-extrabold">Editar producto</h1>
-      <Suspense>
+      <Suspense fallback={<Cargando />}>
         <Contenido params={params} />
       </Suspense>
     </main>

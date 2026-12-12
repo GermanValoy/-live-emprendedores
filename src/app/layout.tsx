@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: "Tu Feria Live",
   description: "Vendé en vivo, sin que nadie te corte",
   applicationName: "Tu Feria Live",
-  appleWebApp: { capable: true, title: "Tu Feria Live", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Tu Feria Live", statusBarStyle: "black" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 

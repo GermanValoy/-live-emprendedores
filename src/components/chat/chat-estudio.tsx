@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useLayoutEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { borrarMensaje, silenciarEnSala } from "@/app/mi-puesto/vivo/acciones";
 import { Burbuja } from "@/components/chat/burbuja";
@@ -24,12 +24,16 @@ type Props = {
   codigoActivo?: string | null;
   /** Avisa cuando se abre o se cierra el panel de moderar. */
   alModerar?(abierta: boolean): void;
+  /** Lo que va entre los mensajes y el campo de escribir (la tarjeta del código activo). */
+  encimaDelCampo?: ReactNode;
 };
 
 const AVISAR_DESDE_QUEDAN = 20;
+/** Cuántos mensajes se ven sobre la cámara: pocos, para que la prenda quede a la vista. */
+const MENSAJES_VISIBLES = 3;
 
 /** Chat de la feriante sobre su cámara. Tocar el mensaje de otra persona abre la moderación. */
-export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPrenda, codigoActivo, alModerar }: Props) {
+export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPrenda, codigoActivo, alModerar, encimaDelCampo }: Props) {
   const { mensajes, enviar, reintentar, silencio, aviso, canalListo } = useChat(vivo, inicial, null, userId);
   const [texto, setTexto] = useState("");
   const [moderando, setModerandoEstado] = useState<{ id: string; userId: string; nombre: string } | null>(null);
@@ -40,6 +44,8 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
   const lista = useRef<HTMLUListElement>(null);
   const maximo = config.largo_maximo;
   const largo = largoVisible(texto);
+  // Solo los últimos: los más viejos se van (el de arriba se desvanece con la máscara de la lista).
+  const visibles = mensajes.slice(-MENSAJES_VISIBLES);
 
   useLayoutEffect(() => {
     const el = lista.current;
@@ -70,9 +76,9 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
         <ul
           ref={lista}
           aria-label="Chat del vivo"
-          className="pointer-events-none flex max-h-[20dvh] flex-col gap-1.5 overflow-y-auto pt-8 [mask-image:linear-gradient(to_bottom,transparent,black_2rem)]"
+          className="pointer-events-none flex max-h-[30dvh] flex-col gap-1.5 overflow-hidden [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.3),black_1rem)]"
         >
-          {mensajes.map((m) => (
+          {visibles.map((m) => (
             <Burbuja
               key={m.id}
               variante="estudio"
@@ -96,6 +102,8 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
             {aviso}
           </p>
         )}
+
+        {encimaDelCampo}
 
         {silencio ? (
           <p role="status" className="pointer-events-auto flex min-h-11 items-center rounded-full bg-background/75 px-4 text-sm font-bold backdrop-blur">

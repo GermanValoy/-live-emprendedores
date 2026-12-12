@@ -1,56 +1,62 @@
 "use client";
 
+import { Mic, MicOff } from "lucide-react";
 import type { EstadoVoz } from "./use-voz";
 
-type Props = {
+/**
+ * El micrófono chico de la fila de arriba: prende o apaga "escuchar códigos" con un toque.
+ * Mientras oye una frase, las barritas limón suben y bajan.
+ */
+export function ChipVoz({ estado, alCambiar }: { estado: EstadoVoz; alCambiar(prender: boolean): void }) {
+  const prendida = estado !== "apagada";
+  const oyendo = estado === "escuchando";
+  return (
+    <button
+      type="button"
+      aria-pressed={prendida}
+      aria-label="Escuchar códigos"
+      onClick={() => alCambiar(!prendida)}
+      // Se ve chico como las otras píldoras, pero el área para tocar es de 44 px (el ::after).
+      className={`relative flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 backdrop-blur outline-none transition-[scale] duration-(--duracion-instant) ease-out after:absolute after:-inset-2 focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-95 ${
+        prendida ? "bg-background/60 text-limon" : "bg-background/60 text-white/60"
+      }`}
+    >
+      {prendida ? <Mic aria-hidden="true" className="size-3.5" /> : <MicOff aria-hidden="true" className="size-3.5" />}
+      {prendida && (
+        <span aria-hidden="true" className="flex h-3 items-center gap-0.5">
+          {oyendo ? (
+            <>
+              <i className="voz-barra" />
+              <i className="voz-barra" />
+              <i className="voz-barra" />
+            </>
+          ) : (
+            <>
+              <i className="block h-1 w-[3px] rounded-sm bg-white/45" />
+              <i className="block h-1.5 w-[3px] rounded-sm bg-white/45" />
+              <i className="block h-1 w-[3px] rounded-sm bg-white/45" />
+            </>
+          )}
+        </span>
+      )}
+    </button>
+  );
+}
+
+type PropsAvisos = {
   estado: EstadoVoz;
   /** Por qué está apagada sin que ella la haya apagado (límite del día, celular sin audio). */
   aviso: string | null;
   /** Lo último que entendió la voz. */
   escuche?: string | null;
-  alCambiar(prender: boolean): void;
 };
 
-/** "🎤 Escuchando códigos" con su interruptor. Mientras oye una frase, las barritas limón suben y bajan. */
-export function IndicadorVoz({ estado, aviso, escuche = null, alCambiar }: Props) {
-  const prendida = estado !== "apagada";
-  const oyendo = estado === "escuchando";
+/** Debajo de la fila de arriba: "Escuché: «…»" y los avisos de por qué la voz no anda. */
+export function AvisosVoz({ estado, aviso, escuche = null }: PropsAvisos) {
   const mensaje = estado === "sin-servicio" ? "La voz no responde ahora. Usá + Nuevo código." : aviso;
+  if (!escuche && !mensaje) return null;
   return (
-    <div className="flex flex-col items-start gap-1.5">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={prendida}
-        onClick={() => alCambiar(!prendida)}
-        className="pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-full whitespace-nowrap bg-background/75 py-1 pr-1.5 pl-3 text-sm font-bold text-white backdrop-blur outline-none focus-visible:ring-3 focus-visible:ring-white/70"
-      >
-        <span
-          aria-hidden="true"
-          className={`size-2.5 shrink-0 rounded-full transition-colors duration-(--duracion-instant) ${
-            oyendo ? "bg-vivo motion-safe:animate-pulse" : prendida ? "bg-white/70" : "bg-white/25"
-          }`}
-        />
-        <span className={`min-w-0 truncate ${prendida ? "" : "opacity-60"}`}>🎤 Escuchando códigos</span>
-        {oyendo && (
-          <span aria-hidden="true" className="flex h-4 shrink-0 items-center gap-0.5">
-            <i className="voz-barra" />
-            <i className="voz-barra" />
-            <i className="voz-barra" />
-            <i className="voz-barra" />
-          </span>
-        )}
-        <span
-          aria-hidden="true"
-          className={`flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors duration-(--duracion-instant) ${prendida ? "bg-limon" : "bg-white/25"}`}
-        >
-          <span
-            className={`size-5 rounded-full transition-transform duration-(--duracion-instant) ease-out ${
-              prendida ? "translate-x-4 bg-background" : "translate-x-0 bg-white"
-            }`}
-          />
-        </span>
-      </button>
+    <div className="flex max-w-full flex-col items-start gap-1.5">
       {escuche && (
         <p aria-live="polite" className="line-clamp-2 max-w-full rounded-2xl bg-background/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
           Escuché: «{escuche}»

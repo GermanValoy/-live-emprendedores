@@ -44,6 +44,8 @@ type Fin =
 type Fase = "vista-previa" | "saliendo" | "en-vivo" | "fin";
 
 const ERROR_RED = "No se pudo completar. Revisá tu conexión y probá de nuevo.";
+/** Hasta cuándo "Avisar por WhatsApp" se ve arriba en el vivo (después queda dentro de Pedidos). */
+const AVISAR_ARRIBA_MS = 2 * 60_000;
 
 /** Pantalla completa para salir en vivo: vista previa → en vivo → resumen. */
 export function EstudioVivo(props: Props) {
@@ -101,6 +103,9 @@ function Estudio({
   const [error, setError] = useState<string | null>(null);
   const [consejo, setConsejo] = useState(false);
   const [darA, setDarA] = useState<Destinataria | null>(null);
+  // Lugares de la pantalla donde los códigos dibujan lo suyo: el micrófono en la fila de arriba y los avisos debajo.
+  const [ranuraVoz, setRanuraVoz] = useState<HTMLSpanElement | null>(null);
+  const [ranuraAvisos, setRanuraAvisos] = useState<HTMLDivElement | null>(null);
 
   // El consejo de no salir de la pantalla se ve también al arrancar el vivo, unos segundos.
   useEffect(() => {
@@ -353,7 +358,7 @@ function Estudio({
         <>
           {/* Sombras arriba y abajo para que los textos se lean sobre cualquier imagen. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-linear-to-b from-black/60 to-transparent" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-linear-to-t from-black/75 to-transparent" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-60 bg-linear-to-t from-black/75 to-transparent" />
         </>
       )}
 
@@ -361,22 +366,17 @@ function Estudio({
         <header className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 px-3 pt-[max(env(safe-area-inset-top),0.75rem)]">
           {enVivo && vivo ? (
             <>
-              <div className="flex min-w-0 items-center gap-2">
+              {/* Una fila: EN VIVO, el tiempo, cuántas miran y el micrófono chico de la voz. */}
+              <div className="flex min-w-0 items-center gap-1.5">
                 <EnVivo />
-                <span className="rounded-full bg-background/60 px-3 py-1 text-xs font-bold tabular-nums backdrop-blur" aria-label="Tiempo en vivo">
+                <span className="rounded-full bg-background/60 px-2.5 py-1 text-xs font-bold tabular-nums backdrop-blur" aria-label="Tiempo en vivo">
                   {reloj(duracionVivoMs(vivo, ahora))}
                 </span>
-                <span className="rounded-full bg-background/60 px-3 py-1 text-xs font-bold tabular-nums backdrop-blur" aria-label={`${mirando} mirando`}>
+                <span className="rounded-full bg-background/60 px-2.5 py-1 text-xs font-bold tabular-nums whitespace-nowrap backdrop-blur" aria-label={`${mirando} mirando`}>
                   {`👁 ${mirando}`}
                 </span>
+                <span ref={setRanuraVoz} className="contents" />
               </div>
-              <button
-                type="button"
-                onClick={() => setConfirmando(true)}
-                className="min-h-11 shrink-0 rounded-full border-[1.5px] border-white/30 bg-background/60 px-4 text-sm font-bold text-white outline-none backdrop-blur focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
-              >
-                Terminar
-              </button>
             </>
           ) : (
             <>
@@ -403,10 +403,23 @@ function Estudio({
         </header>
       )}
 
-      {silenciada && fase !== "fin" && (
+      {silenciada && fase !== "fin" && !enVivo && (
         <p className="absolute top-[calc(max(env(safe-area-inset-top),0.75rem)+3.25rem)] left-3 rounded-full bg-limon px-4 py-1.5 text-sm font-extrabold text-background shadow-lg">
           🔇 Silenciada
         </p>
+      )}
+
+      {enVivo && (
+        // Arriba a la izquierda, debajo de la fila: "Silenciada" y los avisos de los códigos y la voz.
+        // A la derecha queda lugar para Terminar y los botones redondos.
+        <div className="pointer-events-none absolute top-[calc(max(env(safe-area-inset-top),0.75rem)+2.75rem)] right-[7.5rem] left-3 z-10 flex flex-col items-start gap-1.5">
+          {silenciada && (
+            <p className="rounded-full bg-limon px-4 py-1.5 text-sm font-extrabold text-background shadow-lg">
+              🔇 Silenciada
+            </p>
+          )}
+          <div ref={setRanuraAvisos} className="flex max-w-full flex-col items-start gap-1.5 [&_button]:pointer-events-auto" />
+        </div>
       )}
 
       {enVivo && (estadoTx === "reconectando" || estadoTx === "conectando") && (
@@ -478,14 +491,26 @@ function Estudio({
           configVoz={codigos.voz}
           darA={darA}
           alTerminarDarA={() => setDarA(null)}
-          avisarWhatsapp={<BotonAvisarWhatsapp handle={tienda.handle} momento="durante" className="min-h-9 px-3 text-xs text-[#1E0820]" />}
-          renderChat={({ codigoActivo, alModerar }) => (
+          ranuraVoz={ranuraVoz}
+          ranuraAvisos={ranuraAvisos}
+          // Avisar por WhatsApp sirve al empezar: los primeros 2 minutos va arriba; después, dentro de Pedidos.
+          avisarArriba={duracionVivoMs(vivo, ahora) < AVISAR_ARRIBA_MS}
+          avisarWhatsapp={(lugar) => (
+            <BotonAvisarWhatsapp
+              handle={tienda.handle}
+              momento="durante"
+              className={lugar === "arriba" ? "min-h-9 px-3 text-xs text-[#1E0820]" : "w-full text-[#1E0820]"}
+            />
+          )}
+          renderChat={({ codigoActivo, alModerar, tarjetaCodigo }) => (
             <ChatEstudio
               vivo={{ id: vivo.id, storeId: tienda.id }}
               inicial={chat.mensajes}
               config={chat.config}
               userId={chat.userId}
-              claseBase="bottom-[calc(max(env(safe-area-inset-bottom),1rem)+7.5rem)]"
+              // Justo encima de la fila de botones de abajo (44 px + el espacio entre los dos).
+              claseBase="bottom-[calc(max(env(safe-area-inset-bottom),1rem)+3.25rem)]"
+              encimaDelCampo={tarjetaCodigo && <div className="flex flex-col gap-1.5">{tarjetaCodigo}</div>}
               alDarPrenda={setDarA}
               codigoActivo={codigoActivo}
               alModerar={alModerar}
@@ -495,10 +520,19 @@ function Estudio({
       )}
 
       {enVivo && (
-        // Botones de cámara y sonido: redondos y translúcidos, a la derecha debajo del encabezado.
-        <div className="absolute right-3 top-[calc(max(env(safe-area-inset-top),0.75rem)+3.5rem)] z-10 flex flex-col items-center gap-3">
-          <BotonRedondo icono={silenciada ? <MicOff /> : <Mic />} texto={silenciada ? "Activar sonido" : "Silenciar"} onClick={cambiarSilencio} />
-          <BotonRedondo icono={<SwitchCamera />} texto="Cámara" etiqueta="Cambiar cámara" onClick={() => void cambiarCamara()} disabled={!camaraLista} />
+        // A la derecha, debajo de la fila de arriba: Terminar y, debajo, los botones redondos de sonido y cámara.
+        <div className="absolute right-3 top-[calc(max(env(safe-area-inset-top),0.75rem)+2.5rem)] z-10 flex flex-col items-end gap-2">
+          <button
+            type="button"
+            onClick={() => setConfirmando(true)}
+            className="min-h-10 shrink-0 rounded-full border-[1.5px] border-white/30 bg-background/60 px-4 text-[13px] font-bold text-white outline-none backdrop-blur focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
+          >
+            Terminar
+          </button>
+          <div className="flex flex-col items-center gap-2">
+            <BotonRedondo icono={silenciada ? <MicOff /> : <Mic />} texto={silenciada ? "Activar sonido" : "Silenciar"} sinTexto onClick={cambiarSilencio} />
+            <BotonRedondo icono={<SwitchCamera />} texto="Cámara" etiqueta="Cambiar cámara" sinTexto onClick={() => void cambiarCamara()} disabled={!camaraLista} />
+          </div>
         </div>
       )}
 
@@ -543,21 +577,22 @@ function ConsejoNoSalir() {
   );
 }
 
+/** Botón redondo translúcido. Con `sinTexto` (en vivo) no se ve el texto, pero el lector de pantalla lo lee igual. */
 function BotonRedondo({
-  icono, texto, etiqueta, onClick, disabled,
-}: { icono: ReactNode; texto: string; etiqueta?: string; onClick(): void; disabled?: boolean }) {
+  icono, texto, etiqueta, onClick, disabled, sinTexto = false,
+}: { icono: ReactNode; texto: string; etiqueta?: string; onClick(): void; disabled?: boolean; sinTexto?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={etiqueta}
+      aria-label={sinTexto ? (etiqueta ?? texto) : etiqueta}
       className="group flex min-w-14 flex-col items-center gap-1 outline-none disabled:opacity-50 [&:focus-visible>span:first-child]:ring-3 [&:focus-visible>span:first-child]:ring-white/70"
     >
       <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-full bg-background/60 backdrop-blur transition-[scale] duration-(--duracion-instant) ease-out motion-safe:group-active:scale-95 [&_svg]:size-5">
         {icono}
       </span>
-      <span className="text-[11px] font-semibold leading-none drop-shadow">{texto}</span>
+      {!sinTexto && <span className="text-[11px] font-semibold leading-none drop-shadow">{texto}</span>}
     </button>
   );
 }

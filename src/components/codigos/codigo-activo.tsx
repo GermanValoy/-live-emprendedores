@@ -56,26 +56,29 @@ export function CodigoActivo({ codigo, alCambiar }: { codigo: Codigo; alCambiar(
 
   return (
     <>
-      <div className="pointer-events-auto flex min-h-14 items-center gap-2.5 rounded-[18px] border-[1.5px] border-limon/55 bg-background/80 p-2 pr-1.5 backdrop-blur-lg motion-safe:animate-in motion-safe:fade-in duration-(--duracion-base)">
+      {/* El aviso de quién ganó va justo arriba de la tarjeta. */}
+      {aviso && (
+        <p
+          key={aviso.vez}
+          role="status"
+          className="pointer-events-none flex w-fit max-w-full items-center gap-2 rounded-[14px] bg-exito px-3 py-1.5 text-[13px] font-extrabold text-background motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-(--duracion-base)"
+        >
+          <PartyPopper aria-hidden="true" className="size-4 shrink-0" />
+          <span className="min-w-0 truncate">{`${aviso.nombre} ganó ${codigo.label}`}</span>
+        </p>
+      )}
+      {/* Una sola fila, a todo el ancho y abajo: foto, PALABRA, precio, vendidas y ⋯ (la prenda queda a la vista). */}
+      <div className="pointer-events-auto flex min-h-12 items-center gap-2.5 rounded-[18px] border-[1.5px] border-limon/55 bg-background/80 py-1 pr-0.5 pl-1.5 backdrop-blur-lg motion-safe:animate-in motion-safe:fade-in duration-(--duracion-base)">
         {codigo.photo_path && (
-          <Foto path={codigo.photo_path} tamano="chica" alt="" className="size-11 shrink-0 rounded-xl object-cover" />
+          <Foto path={codigo.photo_path} tamano="chica" alt="" className="size-[34px] shrink-0 rounded-[10px] object-cover" />
         )}
-        {/* El texto de siempre queda para quien lee con lector de pantalla; lo que se ve es la tarjeta de abajo. */}
+        {/* El texto de siempre queda para quien lee con lector de pantalla; lo que se ve es la fila de abajo. */}
         <span className="sr-only">{`Código ${codigo.label} · ${agotado ? "Agotado" : `${codigo.sold} de ${codigo.quantity} vendidos`}`}</span>
-        <p aria-hidden="true" className="flex min-w-0 flex-1 items-center gap-2 leading-tight">
-          <span className="min-w-0 flex-1">
-            <b className="block truncate text-lg font-extrabold tracking-wide text-limon">{codigo.label}</b>
-            <b className="block text-sm font-extrabold tabular-nums">{formatARS(codigo.price_cents)}</b>
-          </span>
-          <span className="shrink-0 text-right text-base font-extrabold tabular-nums">
-            {agotado ? (
-              <small className="block text-[11px] font-semibold text-muted-foreground">Agotado</small>
-            ) : (
-              <>
-                {`${codigo.sold}/${codigo.quantity}`}
-                <small className="block text-[11px] font-semibold text-muted-foreground">vendidas</small>
-              </>
-            )}
+        <p aria-hidden="true" className="flex min-w-0 flex-1 items-baseline gap-2.5 leading-none">
+          <b className="min-w-0 truncate text-base font-extrabold tracking-wide text-limon">{codigo.label}</b>
+          <b className="shrink-0 text-[13px] font-extrabold tabular-nums">{formatARS(codigo.price_cents)}</b>
+          <span className="ml-auto shrink-0 text-[13px] font-extrabold tabular-nums">
+            {agotado ? <span className="text-muted-foreground">Agotado</span> : `${codigo.sold}/${codigo.quantity}`}
           </span>
         </p>
         <button
@@ -85,21 +88,12 @@ export function CodigoActivo({ codigo, alCambiar }: { codigo: Codigo; alCambiar(
             setVista("menu");
           }}
           aria-label="Opciones del código"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-xl font-bold outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+          // Se ve un círculo de 28 px, pero se toca un área de 44 px.
+          className="group flex size-11 shrink-0 items-center justify-center rounded-full outline-none"
         >
-          <span aria-hidden="true">⋯</span>
+          <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-white/10 text-base font-bold group-focus-visible:ring-3 group-focus-visible:ring-white/70">⋯</span>
         </button>
       </div>
-      {aviso && (
-        <p
-          key={aviso.vez}
-          role="status"
-          className="pointer-events-none flex items-center gap-2 rounded-[14px] bg-exito px-3 py-2 text-[13px] font-extrabold text-background motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-(--duracion-base)"
-        >
-          <PartyPopper aria-hidden="true" className="size-4 shrink-0" />
-          <span className="min-w-0 truncate">{`${aviso.nombre} ganó ${codigo.label}`}</span>
-        </p>
-      )}
 
       {/* Se dibuja aparte (en el body): la barra vive en un rincón de la pantalla y el menú tiene que tapar todo. */}
       {vista !== "cerrada" && createPortal(

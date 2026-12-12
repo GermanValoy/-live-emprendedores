@@ -3,6 +3,7 @@ import { borrarChatDeTienda, borrarCodigosDeTienda, borrarFotosDeTienda, borrarV
 import { borrarUsuarioPrueba, clienteAdmin, crearUsuarioPrueba, type UsuarioPrueba } from "../helpers/usuario-prueba";
 import { elegirFoto } from "./fotos";
 import { cookiesDeSesion } from "./sesion";
+import { ocultarAvisosDeNext } from "./next-dev";
 import { responderVozVacia } from "./voz";
 
 // Recorrido completo del código en vivo (CLAUDE.md §12). La transmisión apunta a cloudflare.invalid:
@@ -15,6 +16,7 @@ const FOTO = "tests/e2e/fixtures/foto-de-costado.jpg";
 
 test.beforeEach(async ({ context }) => {
   await responderVozVacia(context);
+  await ocultarAvisosDeNext(context);
 });
 
 test.afterAll(async () => {

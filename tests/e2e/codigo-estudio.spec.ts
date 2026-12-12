@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { borrarCodigosDeTienda, borrarFotosDeTienda, borrarVivosDeTienda, crearTiendaPrueba, crearTransmisionPrueba, reclamarPrueba } from "../helpers/tiendas-prueba";
 import { borrarUsuarioPrueba, clienteAdmin, crearUsuarioPrueba, type UsuarioPrueba } from "../helpers/usuario-prueba";
 import { cookiesDeSesion } from "./sesion";
+import { ocultarAvisosDeNext } from "./next-dev";
 import { responderVozVacia } from "./voz";
 
 // Cámara falsa de Playwright; la transmisión apunta a cloudflare.invalid (no conecta, no hace falta).
@@ -11,6 +12,7 @@ const tiendas: string[] = [];
 
 test.beforeEach(async ({ context }) => {
   await responderVozVacia(context);
+  await ocultarAvisosDeNext(context);
 });
 
 test.afterAll(async () => {
@@ -42,15 +44,16 @@ test("crear un código a mano, verlo vender y anularlo", async ({ page, context 
   await lanzar.click();
   await expect(page.getByText("Código ROJO · 0 de 1 vendidos")).toBeVisible({ timeout: 15_000 });
 
-  // En un celular chico (360×640) el chat, aun lleno, no puede quedar debajo de la tarjeta del código.
+  // En un celular chico (360×640): de arriba hacia abajo, el chat, la tarjeta del código y el campo de escribir, sin pisarse.
   await page.setViewportSize({ width: 360, height: 640 });
   const tarjeta = await page.getByRole("button", { name: "Opciones del código" }).locator("..").boundingBox();
   const lista = await page.getByRole("list", { name: "Chat del vivo" }).boundingBox();
+  const campo = await page.getByRole("textbox", { name: "Mensaje" }).boundingBox();
   expect(tarjeta).not.toBeNull();
   expect(lista).not.toBeNull();
-  // La lista crece hacia arriba hasta 20 dvh como máximo (el campo de escribir queda debajo de ella).
-  const techoDelChat = (lista?.y ?? 0) + (lista?.height ?? 0) - 0.2 * 640;
-  expect(techoDelChat).toBeGreaterThanOrEqual((tarjeta?.y ?? 0) + (tarjeta?.height ?? 0));
+  expect(campo).not.toBeNull();
+  expect((lista?.y ?? 0) + (lista?.height ?? 0)).toBeLessThanOrEqual(tarjeta?.y ?? 0);
+  expect((tarjeta?.y ?? 0) + (tarjeta?.height ?? 0)).toBeLessThanOrEqual(campo?.y ?? 0);
 
   const { data } = await clienteAdmin().from("live_codes").select("id, photo_path").eq("store_id", tienda.id);
   expect(data).toHaveLength(1);
@@ -87,13 +90,13 @@ test("la voz arranca prendida al salir en vivo y se puede apagar y prender", asy
   await page.goto("/mi-puesto/vivo");
   await expect(page.getByText("EN VIVO", { exact: true })).toBeVisible({ timeout: 30_000 });
 
-  const voz = page.getByRole("switch", { name: "🎤 Escuchando códigos" });
+  const voz = page.getByRole("button", { name: "Escuchar códigos" });
   await expect(voz).toBeVisible();
-  await expect(voz).toHaveAttribute("aria-checked", "true");
+  await expect(voz).toHaveAttribute("aria-pressed", "true");
   await voz.click();
-  await expect(voz).toHaveAttribute("aria-checked", "false");
+  await expect(voz).toHaveAttribute("aria-pressed", "false");
   await voz.click();
-  await expect(voz).toHaveAttribute("aria-checked", "true");
+  await expect(voz).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "+ Nuevo código" })).toBeVisible();
 });
 
@@ -114,7 +117,7 @@ test("si el navegador no deja escuchar el micrófono, la voz se apaga y el vivo 
   await page.goto("/mi-puesto/vivo");
   await expect(page.getByText("EN VIVO", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Este celular no deja escuchar la voz. Usá + Nuevo código.")).toBeVisible();
-  await expect(page.getByRole("switch", { name: "🎤 Escuchando códigos" })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("button", { name: "Escuchar códigos" })).toHaveAttribute("aria-pressed", "false");
 
   await page.getByRole("button", { name: "+ Nuevo código" }).click();
   await expect(page.getByRole("button", { name: /^Lanzar código/ })).toBeVisible();

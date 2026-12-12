@@ -412,7 +412,12 @@ function Estudio({
       {enVivo && (
         // Arriba a la izquierda, debajo de la fila: "Silenciada" y los avisos de los códigos y la voz.
         // A la derecha queda lugar para Terminar y los botones redondos.
-        <div className="pointer-events-none absolute top-[calc(max(env(safe-area-inset-top),0.75rem)+2.75rem)] right-[7.5rem] left-3 z-10 flex flex-col items-start gap-1.5">
+        <div data-testid="avisos-estudio" className="pointer-events-none absolute top-[calc(max(env(safe-area-inset-top),0.75rem)+2.75rem)] right-[7.5rem] left-3 z-10 flex flex-col items-start gap-1.5">
+          {error && (
+            <p role="alert" className="rounded-2xl border border-vivo bg-berenjena px-4 py-3 text-sm font-semibold text-white shadow-lg">
+              {error}
+            </p>
+          )}
           {silenciada && (
             <p className="rounded-full bg-limon px-4 py-1.5 text-sm font-extrabold text-background shadow-lg">
               🔇 Silenciada
@@ -447,7 +452,8 @@ function Estudio({
 
       {sinCamaraEnPrevia && <PermisoCamara alProbar={() => void transmisorRef.current?.volverATransmitir()} />}
 
-      {error && fase !== "fin" && (
+      {/* En vivo el error va en la columna de avisos de la izquierda, para no tapar Terminar. */}
+      {error && fase !== "fin" && !enVivo && (
         <p role="alert" className="absolute inset-x-4 top-[calc(max(env(safe-area-inset-top),0.75rem)+3.25rem)] z-20 rounded-2xl border border-vivo bg-berenjena px-4 py-3 text-sm font-semibold text-white shadow-lg">
           {error}
         </p>
@@ -499,7 +505,7 @@ function Estudio({
             <BotonAvisarWhatsapp
               handle={tienda.handle}
               momento="durante"
-              className={lugar === "arriba" ? "min-h-9 px-3 text-xs text-[#1E0820]" : "w-full text-[#1E0820]"}
+              className={lugar === "arriba" ? "min-h-9 px-3 text-xs text-background" : "w-full text-background"}
             />
           )}
           renderChat={({ codigoActivo, alModerar, tarjetaCodigo }) => (

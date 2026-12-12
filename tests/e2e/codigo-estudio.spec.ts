@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { borrarCodigosDeTienda, borrarFotosDeTienda, borrarVivosDeTienda, crearTiendaPrueba, crearTransmisionPrueba, reclamarPrueba } from "../helpers/tiendas-prueba";
+import { borrarChatDeTienda, borrarCodigosDeTienda, borrarFotosDeTienda, borrarVivosDeTienda, crearTiendaPrueba, crearTransmisionPrueba, publicarPrueba, reclamarPrueba } from "../helpers/tiendas-prueba";
 import { borrarUsuarioPrueba, clienteAdmin, crearUsuarioPrueba, type UsuarioPrueba } from "../helpers/usuario-prueba";
 import { cookiesDeSesion } from "./sesion";
 import { ocultarAvisosDeNext } from "./next-dev";
@@ -18,6 +18,7 @@ test.beforeEach(async ({ context }) => {
 test.afterAll(async () => {
   for (const tiendaId of tiendas) {
     await borrarCodigosDeTienda(tiendaId);
+    await borrarChatDeTienda(tiendaId);
     await borrarVivosDeTienda(tiendaId);
     await borrarFotosDeTienda(tiendaId);
   }
@@ -44,7 +45,17 @@ test("crear un código a mano, verlo vender y anularlo", async ({ page, context 
   await lanzar.click();
   await expect(page.getByText("Código ROJO · 0 de 1 vendidos")).toBeVisible({ timeout: 15_000 });
 
-  // En un celular chico (360×640): de arriba hacia abajo, el chat, la tarjeta del código y el campo de escribir, sin pisarse.
+  // En un celular chico (360×640), con 3 mensajes largos: de arriba hacia abajo, los botones y avisos de arriba,
+  // el chat, la tarjeta del código y el campo de escribir, sin pisarse.
+  const { data: vivo, error: errorVivo } = await clienteAdmin().from("live_sessions").select("id").eq("store_id", tienda.id).is("ended_at", null).single();
+  if (errorVivo) throw errorVivo;
+  const largos = [
+    "Hola Mica, ¿esa remera gris viene también en talle L o XL? La quiero para mi hermana que cumple años el sábado y necesito saber si llega a tiempo con el envío a Yerba Buena, gracias",
+    "Yo también quiero saber los talles, y si se puede retirar por tu casa a la tarde después de las seis porque trabajo todo el día en el centro y no llego antes de esa hora, besos",
+    "Qué lindos colores tenés hoy, ¿después vas a mostrar las camperas de abrigo que subiste ayer? Me interesa la verde con capucha, la del bolsillo grande adelante, si queda alguna",
+  ];
+  for (const texto of largos) await publicarPrueba(caro.id, vivo.id as string, texto);
+  await expect(page.getByText(largos[2] as string)).toBeVisible({ timeout: 15_000 });
   await page.setViewportSize({ width: 360, height: 640 });
   const tarjeta = await page.getByRole("button", { name: "Opciones del código" }).locator("..").boundingBox();
   const lista = await page.getByRole("list", { name: "Chat del vivo" }).boundingBox();
@@ -54,6 +65,14 @@ test("crear un código a mano, verlo vender y anularlo", async ({ page, context 
   expect(campo).not.toBeNull();
   expect((lista?.y ?? 0) + (lista?.height ?? 0)).toBeLessThanOrEqual(tarjeta?.y ?? 0);
   expect((tarjeta?.y ?? 0) + (tarjeta?.height ?? 0)).toBeLessThanOrEqual(campo?.y ?? 0);
+  const abajoDe = async (caja: { y: number; height: number } | null) => {
+    expect(caja).not.toBeNull();
+    expect(lista?.y ?? 0).toBeGreaterThanOrEqual((caja?.y ?? 0) + (caja?.height ?? 0));
+  };
+  await abajoDe(await page.getByRole("button", { name: "Cambiar cámara" }).boundingBox());
+  await abajoDe(await page.getByTestId("avisos-estudio").boundingBox());
+  const reconectando = page.getByRole("status").filter({ hasText: /^(Conectando|Reconectando)…$/ });
+  if (await reconectando.count()) await abajoDe(await reconectando.boundingBox());
 
   const { data } = await clienteAdmin().from("live_codes").select("id, photo_path").eq("store_id", tienda.id);
   expect(data).toHaveLength(1);

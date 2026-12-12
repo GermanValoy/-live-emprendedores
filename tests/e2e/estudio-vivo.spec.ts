@@ -255,6 +255,19 @@ test("avisar por WhatsApp", async ({ page, context }) => {
   await context.addCookies(await cookiesDeSesion(mica.sesion));
   await context.route("https://wa.me/**", (r) => r.fulfill({ body: "ok" }));
   await page.goto("/mi-puesto");
+  const [whatsapp] = await Promise.all([
+    context.waitForEvent("page"),
+    page.getByRole("button", { name: "Avisar por WhatsApp" }).click(),
+  ]);
+  await whatsapp.waitForURL(/^https:\/\/wa\.me\//);
+  expect(whatsapp.url().startsWith("https://wa.me/?text=")).toBe(true);
+  expect(whatsapp.url()).toContain(encodeURIComponent(`/@${tienda.handle}/vivo`));
+});
+
+test("Mi puesto: el saludo queda por encima de la portada", async ({ page, context }) => {
+  const { mica } = await nuevaMica();
+  await context.addCookies(await cookiesDeSesion(mica.sesion));
+  await page.goto("/mi-puesto");
   // El saludo sube sobre la portada: tiene que quedar por encima de ella, no tapado.
   const saludo = page.getByRole("heading", { name: /^Hola, / });
   await expect(saludo).toBeVisible();
@@ -264,11 +277,24 @@ test("avisar por WhatsApp", async ({ page, context }) => {
     return !(arriba && el.contains(arriba));
   });
   expect(tapado).toBe(false);
-  const [whatsapp] = await Promise.all([
-    context.waitForEvent("page"),
-    page.getByRole("button", { name: "Avisar por WhatsApp" }).click(),
-  ]);
-  await whatsapp.waitForURL(/^https:\/\/wa\.me\//);
-  expect(whatsapp.url().startsWith("https://wa.me/?text=")).toBe(true);
-  expect(whatsapp.url()).toContain(encodeURIComponent(`/@${tienda.handle}/vivo`));
+});
+
+test("Avisar por WhatsApp va arriba los primeros 2 minutos y después dentro de Pedidos", async ({ page, context }) => {
+  const { mica, tienda } = await nuevaMica();
+  await context.addCookies(await cookiesDeSesion(mica.sesion));
+  await entrarYSalirEnVivo(page);
+  await expect(page.getByRole("button", { name: "Avisar por WhatsApp" })).toBeVisible();
+
+  // El vivo empezó hace 3 minutos: al volver a la pantalla sigue el mismo vivo.
+  const { error } = await clienteAdmin().from("live_sessions")
+    .update({ started_at: new Date(Date.now() - 3 * 60_000).toISOString() }).eq("store_id", tienda.id).is("ended_at", null);
+  if (error) throw error;
+  await page.reload();
+  await expect(page.getByText("EN VIVO", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByLabel("Tiempo en vivo")).toHaveText(/^0[3-9]:/, { timeout: 15_000 });
+  await expect(page.getByRole("button", { name: "Avisar por WhatsApp" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Pedidos/ }).click();
+  const hoja = page.getByRole("dialog", { name: "Pagos para revisar" });
+  await expect(hoja.getByRole("button").first()).toHaveAccessibleName("Avisar por WhatsApp");
 });

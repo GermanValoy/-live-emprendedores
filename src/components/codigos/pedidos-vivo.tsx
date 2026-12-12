@@ -171,7 +171,7 @@ function FilaPedido({ pedido, codigo, aRevisar = false }: { pedido: Pedido; codi
         <div role="dialog" aria-modal="true" aria-label="Comprobante" className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-black/85 p-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- link firmado de 60 segundos: no pasa por el optimizador de imágenes */}
           <img src={comprobante} alt="Comprobante de pago" className="max-h-[80dvh] max-w-full rounded-xl object-contain" />
-          <button type="button" autoFocus onClick={() => setComprobante(null)} className={`${BOTON} bg-white text-primary`}>
+          <button type="button" autoFocus onClick={() => setComprobante(null)} className={`${BOTON} bg-limon text-background`}>
             Cerrar
           </button>
         </div>
@@ -201,7 +201,7 @@ function Compradoras({ pedidos, codigos, aRevisar = false }: { pedidos: Pedido[]
           <div className="flex items-center justify-between gap-2 px-1">
             <h3 className="min-w-0 truncate text-base font-extrabold">{g.nombre}</h3>
             {g.whatsapp && (
-              <a href={linkWhatsapp(g.whatsapp)} target="_blank" rel="noreferrer" className={`${BOTON} shrink-0 bg-exito text-white`}>
+              <a href={linkWhatsapp(g.whatsapp)} target="_blank" rel="noreferrer" className={`${BOTON} shrink-0 bg-exito text-[#1E0820]`}>
                 WhatsApp
               </a>
             )}

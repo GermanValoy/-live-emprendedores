@@ -451,7 +451,7 @@ function Estudio({
           configVoz={codigos.voz}
           darA={darA}
           alTerminarDarA={() => setDarA(null)}
-          avisarWhatsapp={<BotonAvisarWhatsapp handle={tienda.handle} momento="durante" className="min-h-9 px-3 text-xs" />}
+          avisarWhatsapp={<BotonAvisarWhatsapp handle={tienda.handle} momento="durante" className="min-h-9 px-3 text-xs text-[#1E0820]" />}
           renderChat={({ codigoActivo, alModerar }) => (
             <ChatEstudio
               vivo={{ id: vivo.id, storeId: tienda.id }}

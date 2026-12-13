@@ -28,14 +28,14 @@ export function FormularioPlazo({ inicial, general, alGuardar }: { inicial: numb
         <legend className="font-semibold">Plazo para pagar</legend>
         <p className="text-sm text-muted-foreground">Cuánto tiempo tiene quien gana un código para pagarte. Si no paga, pasa a la siguiente.</p>
         <div className="flex flex-wrap gap-2">
-          <label className="flex min-h-11 cursor-pointer items-center rounded-full border border-border px-4 text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+          <label className="flex min-h-11 cursor-pointer items-center rounded-full border border-berenjena-clara bg-berenjena px-4 text-sm font-semibold has-checked:border-limon has-checked:bg-limon has-checked:text-background has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
             <input type="radio" name="plazo" value="general" checked={minutos === null} onChange={() => setMinutos(null)} className="sr-only" />
             {`Plazo general (${general} min)`}
           </label>
           {PLAZOS_DE_PAGO.map((m) => (
             <label
               key={m}
-              className="flex min-h-11 cursor-pointer items-center rounded-full border border-border px-4 text-sm font-semibold has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+              className="flex min-h-11 cursor-pointer items-center rounded-full border border-berenjena-clara bg-berenjena px-4 text-sm font-semibold has-checked:border-limon has-checked:bg-limon has-checked:text-background has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
             >
               <input type="radio" name="plazo" value={m} checked={minutos === m} onChange={() => setMinutos(m)} className="sr-only" />
               {TEXTO_PLAZO[m]}

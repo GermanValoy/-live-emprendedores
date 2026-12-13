@@ -156,7 +156,7 @@ export function PanelCodigo({ inicial, productos, alLanzar, alCerrar }: Props) {
           type="button"
           onClick={() => void lanzar()}
           disabled={!listo}
-          className="h-14 w-full rounded-full bg-vivo text-base font-extrabold text-white outline-none transition-[scale,opacity] duration-(--duracion-instant) ease-out focus-visible:ring-3 focus-visible:ring-vivo/40 disabled:opacity-50 motion-safe:active:scale-[0.98]"
+          className="h-14 w-full rounded-full bg-vivo-fuerte text-base font-extrabold text-white outline-none transition-[scale,opacity] duration-(--duracion-instant) ease-out focus-visible:ring-3 focus-visible:ring-vivo/40 disabled:opacity-50 motion-safe:active:scale-[0.98]"
         >
           {enviando ? "Lanzando…" : `Lanzar código ${palabra.trim().toUpperCase()}${centavos !== null ? ` · ${formatARS(centavos)}` : ""}`}
         </button>

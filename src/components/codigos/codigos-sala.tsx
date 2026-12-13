@@ -18,7 +18,7 @@ const claveGanadora = (c: Codigo | null) => (c?.last_winner_at ? `${c.id}:${c.la
 export function CodigosSala({
   codigos: { iniciales, cartelSegundos, entregas, tienda },
   ...chat
-}: Omit<PropsChat, "hayCodigoActivo"> & {
+}: Omit<PropsChat, "hayCodigoActivo" | "codigoActivo"> & {
   codigos: { iniciales: Codigo[]; cartelSegundos: number; entregas: OpcionEntrega[]; tienda: { name: string; zone: string } };
 }) {
   const { activo, codigos } = useCodigosVivo(chat.vivo.id, iniciales);
@@ -35,6 +35,7 @@ export function CodigosSala({
       <ChatSala
         {...chat}
         hayCodigoActivo={Boolean(activo)}
+        codigoActivo={activo?.label ?? null}
         entreMedio={(ultimoReclamo) => (
           <>
             <ZonaCodigo ultimoReclamo={ultimoReclamo} activo={activo} codigos={codigos} />

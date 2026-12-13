@@ -113,3 +113,40 @@ export async function idsSeguidos(supabase: SupabaseClient, userId: string): Pro
   const { data } = await supabase.from("follows").select("store_id").eq("user_id", userId);
   return new Set(((data as { store_id: string }[] | null) ?? []).map((f) => f.store_id));
 }
+
+export type ResumenPuesto = {
+  /** null si no se pudo contar (la pantalla no lo muestra). */
+  seguidoras: number | null;
+  vendidas: number;
+  pagosParaRevisar: number;
+  productos: number;
+};
+
+/**
+ * Los números de "Mi puesto". Solo lee, con el cliente de la dueña.
+ * Pedidos y productos se cuentan directo (la política de RLS deja a la dueña ver los de su puesto).
+ * Las seguidoras NO se pueden contar directo: la política de `follows` solo deja ver
+ * las filas propias, así que un count daría 0 sin error (engañoso). Se usa la función
+ * ya existente `contar_seguidores`; si falla, devuelve null.
+ */
+export async function resumenPuesto(supabase: SupabaseClient, storeId: string): Promise<ResumenPuesto> {
+  const contar = async (consulta: PromiseLike<{ count: number | null; error: unknown }>) => {
+    const { count, error } = await consulta;
+    return error ? 0 : (count ?? 0);
+  };
+  const [vendidas, pagosParaRevisar, productos, seguidoras] = await Promise.all([
+    contar(supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", storeId).eq("status", "pagado")),
+    contar(
+      supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", storeId)
+        .in("status", ["pago_informado", "en_revision"]),
+    ),
+    contar(supabase.from("products").select("id", { count: "exact", head: true }).eq("store_id", storeId)),
+    supabase.rpc("contar_seguidores", { p_store: storeId }),
+  ]);
+  return {
+    seguidoras: seguidoras.error || typeof seguidoras.data !== "number" ? null : seguidoras.data,
+    vendidas,
+    pagosParaRevisar,
+    productos,
+  };
+}

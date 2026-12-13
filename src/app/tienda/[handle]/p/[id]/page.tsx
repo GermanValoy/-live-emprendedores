@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Cargando } from "@/components/marca/cargando";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { Foto } from "@/components/fotos/foto";
 import { buttonVariants } from "@/components/ui/button";
+import { CarruselVivos } from "@/components/vivos/carrusel-vivos";
 import { formatARS } from "@/lib/format/plata";
 import { createClient } from "@/lib/supabase/server";
 import { obtenerProducto, obtenerTiendaPorHandle } from "@/lib/tiendas/datos";
@@ -21,20 +23,22 @@ async function Contenido({ params }: { params: Promise<{ handle: string; id: str
   }
   return (
     <>
-      <div className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4">
-        {producto.fotos.length ? (
-          producto.fotos.map((f, i) => (
-            <Foto key={f.id} path={f.path} tamano="grande" alt={`${producto.name}, foto ${i + 1}`} className="aspect-[3/4] w-[85%] shrink-0 snap-center rounded-2xl object-cover" />
-          ))
-        ) : (
-          <div className="aspect-[3/4] w-full rounded-2xl bg-muted" />
-        )}
-      </div>
+      {producto.fotos.length ? (
+        <CarruselVivos
+          automatico={false}
+          claseItem="w-[85%]"
+          items={producto.fotos.map((f, i) => (
+            <Foto key={f.id} path={f.path} tamano="grande" alt={`${producto.name}, foto ${i + 1}`} className="aspect-square w-full rounded-2xl object-cover" />
+          ))}
+        />
+      ) : (
+        <div className="aspect-square w-full rounded-2xl bg-berenjena" />
+      )}
       <h1 className="text-2xl font-extrabold">{producto.name}</h1>
-      <p className="text-2xl font-extrabold tabular-nums">{formatARS(producto.price_cents)}</p>
+      <p className="text-2xl font-extrabold tabular-nums text-limon">{formatARS(producto.price_cents)}</p>
       {producto.description && <p>{producto.description}</p>}
       <p className="text-sm text-muted-foreground">{producto.quantity > 0 ? `Quedan ${producto.quantity}` : "Agotado"}</p>
-      <p className="rounded-xl bg-accent p-3 text-sm">Se compra en los vivos de {tienda.name}, con el código que dice en el momento.</p>
+      <p className="rounded-2xl bg-berenjena p-3 text-sm">Se compra en los vivos de {tienda.name}, con el código que dice en el momento.</p>
       <Link href={`/@${tienda.handle}`} className={buttonVariants({ variant: "secondary" })}>Ver el puesto</Link>
     </>
   );
@@ -43,7 +47,7 @@ async function Contenido({ params }: { params: Promise<{ handle: string; id: str
 export default function ProductoPage({ params }: PageProps<"/tienda/[handle]/p/[id]">) {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <Suspense>
+      <Suspense fallback={<Cargando />}>
         <Contenido params={params} />
       </Suspense>
     </main>

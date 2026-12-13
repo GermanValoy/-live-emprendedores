@@ -61,7 +61,7 @@ test("la feriante revisa un pago, lo rechaza y ofrece la prenda a la siguiente",
   await expect(page.getByRole("dialog", { name: "Comprobante" })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Cerrar" }).first().click();
 
-  await panel.getByRole("button", { name: "No me llegó el pago" }).click();
+  await panel.getByRole("button", { name: "No llegó", exact: true }).click();
   await expect(panel.getByText("En revisión")).toBeVisible({ timeout: 15_000 });
   await panel.getByRole("button", { name: "Cerrar", exact: true }).click();
   await expect(page.getByRole("button", { name: /^Pagos para revisar/ })).toHaveCount(0);

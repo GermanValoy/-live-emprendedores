@@ -54,3 +54,4 @@ next-env.d.ts
 
 # Permisos personales de Claude Code
 .claude/settings.local.json
+docs/marca/lamina*.html

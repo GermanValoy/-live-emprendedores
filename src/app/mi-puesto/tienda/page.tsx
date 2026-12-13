@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { Cargando } from "@/components/marca/cargando";
 import { Suspense } from "react";
 import { obtenerConfigCodigo } from "@/lib/codigos/config";
 import { obtenerUsuarioId } from "@/lib/auth/sesion";
@@ -26,7 +27,7 @@ export default function MiTiendaPage() {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-6 p-4">
       <h1 className="text-2xl font-extrabold">Mi tienda</h1>
-      <Suspense>
+      <Suspense fallback={<Cargando />}>
         <Contenido />
       </Suspense>
     </main>

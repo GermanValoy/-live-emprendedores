@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { Cargando } from "@/components/marca/cargando";
 import { Suspense } from "react";
 import { obtenerUsuarioId } from "@/lib/auth/sesion";
 import { formatFechaTucuman } from "@/lib/format/fecha";
@@ -86,7 +87,7 @@ async function ContenidoAdmin() {
 export default function AdminPage() {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <Suspense>
+      <Suspense fallback={<Cargando />}>
         <ContenidoAdmin />
       </Suspense>
     </main>

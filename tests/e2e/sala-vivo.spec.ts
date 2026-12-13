@@ -196,6 +196,25 @@ test("nombre largo en un celular angosto", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
+test("nombre del largo máximo (60 letras) con el vivo abierto: sin desborde horizontal", async ({ page }) => {
+  const { mica, tienda } = await nuevaMica();
+  const nombre = `Mica ${"a".repeat(55)}`;
+  expect(nombre).toHaveLength(60);
+  const { error } = await clienteAdmin().from("stores").update({ name: nombre }).eq("id", tienda.id);
+  if (error) throw error;
+  await abrirVivo(mica, tienda);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(`/@${tienda.handle}/vivo`);
+  await expect(page.getByText("EN VIVO", EN_VIVO)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("link", { name: "Cerrar la sala" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  // El borde derecho del botón de cerrar (se reintenta: la sala puede redibujarse al conectar).
+  await expect.poll(async () => {
+    const caja = await page.getByRole("link", { name: "Cerrar la sala" }).boundingBox();
+    return caja ? caja.x + caja.width : null;
+  }).toBeLessThanOrEqual(360);
+});
+
 test("handle con mayúsculas", async ({ page }) => {
   const { tienda } = await nuevaMica();
   await page.goto(`/@${tienda.handle.toUpperCase()}/vivo`);

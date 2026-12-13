@@ -1,6 +1,9 @@
 "use client";
 
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { lanzarCodigo } from "@/app/mi-puesto/vivo/acciones-codigos";
 import { fotoDelVideo } from "@/lib/codigos/foto-video";
 import { normalizarCodigo } from "@/lib/codigos/reclamo";
@@ -11,7 +14,7 @@ import type { Transmisor } from "@/lib/vivos/transmisor";
 import type { ConfigDetector } from "@/lib/voz/detector";
 import { PanelDarPrenda, type Destinataria } from "./panel-dar-prenda";
 import { CodigoActivo } from "./codigo-activo";
-import { IndicadorVoz } from "./indicador-voz";
+import { AvisosVoz, ChipVoz } from "./indicador-voz";
 import { PedidosVivo } from "./pedidos-vivo";
 import { usePedidosPuesto } from "./use-pedidos-puesto";
 import { type Borrador, PanelCodigo, type ProductoResumen } from "./panel-codigo";
@@ -31,7 +34,20 @@ type Props = {
   /** A quién se le está dando una prenda (la feriante tocó su mensaje), o null. */
   darA: Destinataria | null;
   alTerminarDarA(): void;
+  /** El botón de avisar por WhatsApp: arriba (los primeros minutos del vivo) o al principio de la hoja de Pedidos. */
+  avisarWhatsapp?(lugar: "arriba" | "hoja"): ReactNode;
+  /** Si el botón de WhatsApp todavía va arriba (los primeros 2 minutos del vivo). */
+  avisarArriba?: boolean;
+  /** Dónde va el micrófono chico de la voz: en la fila de arriba del estudio (EN VIVO, tiempo, mirando). */
+  ranuraVoz?: HTMLElement | null;
+  /** Dónde van los avisos de arriba a la izquierda (pagos para revisar, WhatsApp, lo que escuchó la voz). */
+  ranuraAvisos?: HTMLElement | null;
+  /** El chat del estudio: se dibuja acá para saber cuál es el código activo y si hay una moderación abierta. La tarjeta del código va entre los mensajes y el campo de escribir. */
+  renderChat?(datos: { codigoActivo: string | null; alModerar(abierta: boolean): void; tarjetaCodigo: ReactNode }): ReactNode;
 };
+
+const BOTON_SECUNDARIO =
+  "flex min-h-11 min-w-0 items-center justify-center rounded-2xl border-[1.5px] border-white/30 bg-background/75 px-2 text-[13px] font-extrabold whitespace-nowrap text-white outline-none backdrop-blur focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]";
 
 /** Cuánto queda en pantalla el aviso de "ya lo usaste". */
 const AVISO_REPETIDA_MS = 4500;
@@ -40,7 +56,8 @@ const AVISO_REPETIDA_MS = 4500;
 type Panel = { datos: Borrador; id: number };
 
 /** Lo de los códigos en el estudio: el botón para crear uno, el cartel para lanzarlo y la barra del código activo. */
-export function CodigosEstudio({ vivoId, storeId, videoRef, inicial, productos, transmisor, configVoz, darA, alTerminarDarA }: Props) {
+export function CodigosEstudio({ vivoId, storeId, videoRef, inicial, productos, transmisor, configVoz, darA, alTerminarDarA, avisarWhatsapp, avisarArriba = false, ranuraVoz = null, ranuraAvisos = null, renderChat }: Props) {
+  const [moderandoChat, setModerandoChat] = useState(false);
   const { activo, codigos, releer } = useCodigosVivo(vivoId, inicial);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [revisando, setRevisando] = useState(false);
@@ -130,33 +147,76 @@ export function CodigosEstudio({ vivoId, storeId, videoRef, inicial, productos, 
 
   return (
     <>
-      <div className="pointer-events-none absolute top-[calc(max(env(safe-area-inset-top),0.75rem)+3.25rem)] right-3 z-10 flex w-[62%] flex-col items-end gap-2">
-        <IndicadorVoz
+      {renderChat?.({
+        codigoActivo: activo?.word ?? null,
+        alModerar: setModerandoChat,
+        tarjetaCodigo: activo ? <CodigoActivo key={activo.id} codigo={activo} alCambiar={releer} /> : null,
+      })}
+      {/* El micrófono chico va en la fila de arriba, junto a EN VIVO. */}
+      {ranuraVoz && createPortal(
+        <ChipVoz
           estado={voz.estado}
-          aviso={voz.aviso}
-          escuche={voz.escuche}
           alCambiar={(prender) => {
             setVozActiva(prender);
             if (prender) voz.reintentar();
           }}
-        />
-        {activo && <div className="w-full"><CodigoActivo key={activo.id} codigo={activo} alCambiar={releer} /></div>}
-        <button
+        />,
+        ranuraVoz,
+      )}
+      {/* Arriba a la izquierda, debajo de la fila: los pagos para revisar, WhatsApp (al empezar) y lo que escuchó la voz. */}
+      {ranuraAvisos && createPortal(
+        <>
+          {(porRevisar > 0 || (avisarArriba && avisarWhatsapp)) && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {porRevisar > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setRevisando(true)}
+                  className="min-h-9 rounded-full bg-limon px-3 text-xs font-extrabold text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
+                >
+                  {`Pagos para revisar (${porRevisar})`}
+                </button>
+              )}
+              {avisarArriba && avisarWhatsapp?.("arriba")}
+            </div>
+          )}
+          <AvisosVoz estado={voz.estado} aviso={voz.aviso} escuche={voz.escuche} />
+        </>,
+        ranuraAvisos,
+      )}
+
+      {/* Abajo, una sola fila: "+ Código" (más ancho), "Dar prenda" y "Pedidos". */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 grid grid-cols-[1.25fr_1fr_1fr] gap-1.5 px-3 pb-[max(env(safe-area-inset-bottom),1rem)] [&>*]:pointer-events-auto">
+        <Button
           type="button"
+          variant="limon"
           onClick={() => void abrir()}
-          className="pointer-events-auto min-h-11 rounded-full bg-white px-4 text-sm font-extrabold text-primary shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
+          className="h-11 min-w-0 rounded-2xl px-2 text-[15px] font-extrabold shadow-lg"
         >
-          + Nuevo código
-        </button>
-        {porRevisar > 0 && (
+          + Código
+        </Button>
+        {/* Con la moderación o la hoja de dar prenda abiertas ya está ese botón: no se repite. */}
+        {!moderandoChat && !darA ? (
           <button
             type="button"
-            onClick={() => setRevisando(true)}
-            className="pointer-events-auto min-h-11 rounded-full bg-vivo px-4 text-sm font-extrabold text-white shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
+            onClick={() => toast("Tocá en el chat el mensaje de quien te pidió la prenda.")}
+            className={BOTON_SECUNDARIO}
           >
-            {`Pagos para revisar (${porRevisar})`}
+            Dar prenda
           </button>
+        ) : (
+          <span aria-hidden="true" />
         )}
+        <button type="button" onClick={() => setRevisando(true)} className={`${BOTON_SECUNDARIO} gap-1.5`}>
+          Pedidos
+          {pedidos.length > 0 && (
+            <em
+              className={`min-w-5 rounded-full px-1.5 text-center text-xs font-extrabold not-italic tabular-nums ${porRevisar > 0 ? "bg-limon text-background" : "bg-white/20 text-white"}`}
+            >
+              {pedidos.length}
+            </em>
+          )}
+        </button>
       </div>
       {revisando && (
         <div
@@ -169,6 +229,8 @@ export function CodigosEstudio({ vivoId, storeId, videoRef, inicial, productos, 
             aria-label="Pagos para revisar"
             className="flex max-h-[92dvh] w-full flex-col gap-3 overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-foreground motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-(--duracion-sheet)"
           >
+            {/* Pasados los primeros minutos, avisar por WhatsApp queda acá, arriba de todo. */}
+            {!avisarArriba && avisarWhatsapp?.("hoja")}
             <PedidosVivo storeId={storeId} vivoId={vivoId} titulo="Pedidos de este vivo" />
             <button type="button" onClick={() => setRevisando(false)} className="flex min-h-11 items-center justify-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground">
               Cerrar
@@ -181,11 +243,11 @@ export function CodigosEstudio({ vivoId, storeId, videoRef, inicial, productos, 
           <p
             key={repetida.vez}
             role="alert"
-            className="max-w-sm rounded-3xl bg-white px-6 py-5 text-center text-foreground shadow-2xl motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in motion-safe:duration-(--duracion-base)"
+            className="max-w-sm rounded-3xl border-2 border-limon bg-berenjena px-6 py-5 text-center text-white shadow-2xl motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in motion-safe:duration-(--duracion-base)"
           >
-            <b className="block text-3xl font-extrabold tracking-wide text-primary">{repetida.palabra}</b>
+            <b className="block text-3xl font-extrabold tracking-wide text-limon">{repetida.palabra}</b>
             <span className="mt-1 block text-lg font-bold text-pretty">ya lo usaste en este vivo.</span>
-            <span className="block text-base font-semibold text-muted-foreground">Decí otra palabra.</span>
+            <span className="block text-base font-semibold text-white/80">Decí otra palabra.</span>
           </p>
         </div>
       )}

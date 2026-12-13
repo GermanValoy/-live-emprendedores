@@ -13,7 +13,7 @@ type Props = {
 };
 
 const OPCION =
-  "flex min-h-14 w-full flex-col items-start justify-center rounded-2xl bg-secondary px-4 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "flex min-h-14 w-full flex-col items-start justify-center rounded-2xl bg-berenjena px-4 py-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** Lo que puede hacer la feriante al tocar el mensaje de otra persona. Sube desde abajo; sin confirmación extra. */
 export function PanelModerar({ nombre, alDarPrenda, alBorrar, alSilenciarTemporal, alSilenciarSala, alCerrar }: Props) {
@@ -26,7 +26,7 @@ export function PanelModerar({ nombre, alDarPrenda, alBorrar, alSilenciarTempora
   }, [alCerrar]);
 
   return (
-    <div className="absolute inset-0 z-20 flex items-end bg-black/60" onClick={alCerrar}>
+    <div className="absolute inset-0 z-20 flex items-end bg-black/60 text-foreground" onClick={alCerrar}>
       <div
         role="dialog"
         aria-modal="true"

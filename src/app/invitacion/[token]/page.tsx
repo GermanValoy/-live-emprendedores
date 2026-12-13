@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
+import { Cargando } from "@/components/marca/cargando";
 import { entrarConGoogle } from "@/app/auth/acciones";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { obtenerUsuarioId } from "@/lib/auth/sesion";
@@ -16,8 +17,8 @@ const MENSAJES: Record<string, string> = {
 
 function Mensaje({ texto, children }: { texto: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
-      <p className="text-lg font-bold">{texto}</p>
+    <div className="flex flex-col items-center gap-4 rounded-3xl bg-berenjena p-6 text-center">
+      <p className="text-lg font-bold text-balance">{texto}</p>
       {children}
     </div>
   );
@@ -54,7 +55,7 @@ async function Contenido({ params }: { params: Promise<{ token: string }> }) {
 export default function InvitacionPage({ params }: PageProps<"/invitacion/[token]">) {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <Suspense>
+      <Suspense fallback={<Cargando />}>
         <Contenido params={params} />
       </Suspense>
     </main>

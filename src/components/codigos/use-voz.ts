@@ -11,8 +11,8 @@ import type { Borrador } from "./panel-codigo";
 
 export type EstadoVoz = "apagada" | "esperando" | "escuchando" | "sin-servicio";
 
-export const AVISO_LIMITE_VOZ = "Llegaste al límite de voz de hoy. Usá + Nuevo código.";
-const AVISO_SIN_AUDIO = "Este celular no deja escuchar la voz. Usá + Nuevo código.";
+export const AVISO_LIMITE_VOZ = "Llegaste al límite de voz de hoy. Usá + Código.";
+const AVISO_SIN_AUDIO = "Este celular no deja escuchar la voz. Usá + Código.";
 /** Errores seguidos de la ruta de la voz antes de darla por caída. */
 const ERRORES_PARA_CORTAR = 3;
 

@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import type { ProductoResumen } from "@/components/codigos/panel-codigo";
 import { EstadoVacio } from "@/components/estado-vacio";
+import { Cargando } from "@/components/marca/cargando";
 import { buttonVariants } from "@/components/ui/button";
 import { EstudioVivo } from "@/components/vivos/estudio-vivo";
 import { obtenerUsuarioId } from "@/lib/auth/sesion";
@@ -106,7 +107,7 @@ async function ContenidoVivo() {
 export default function VivoPage() {
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <Suspense>
+      <Suspense fallback={<Cargando />}>
         <ContenidoVivo />
       </Suspense>
     </main>

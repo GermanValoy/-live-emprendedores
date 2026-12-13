@@ -24,11 +24,11 @@ export function PersonasSilenciadas({ storeId, filas }: { storeId: string; filas
     <section aria-labelledby="titulo-silenciadas" className="flex flex-col gap-2">
       <h2 id="titulo-silenciadas" className="text-lg font-bold">Personas silenciadas</h2>
       {filas.length === 0 ? (
-        <p className="rounded-xl border p-3 text-sm text-muted-foreground">No silenciaste a nadie.</p>
+        <p className="rounded-2xl bg-card p-3 text-sm text-muted-foreground">No silenciaste a nadie.</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {filas.map((f) => (
-            <li key={f.userId} className="flex items-center justify-between gap-2 rounded-xl border p-3">
+            <li key={f.userId} className="flex items-center justify-between gap-2 rounded-2xl bg-card p-3">
               <div className="min-w-0">
                 <p className="break-words font-semibold">{f.nombre}</p>
                 <p className="text-xs text-muted-foreground">desde {f.desde}</p>

@@ -26,7 +26,7 @@ function SubirFotoTienda({ tienda, tipo }: { tienda: Tienda; tipo: "avatar" | "c
       {actual ? (
         <Foto path={actual} tamano="chica" alt={etiqueta} className={tipo === "avatar" ? "size-16 rounded-full object-cover" : "h-16 w-28 rounded-xl object-cover"} />
       ) : (
-        <div className={tipo === "avatar" ? "size-16 rounded-full bg-muted" : "h-16 w-28 rounded-xl bg-muted"} />
+        <div className={tipo === "avatar" ? "size-16 rounded-full bg-berenjena-clara" : "h-16 w-28 rounded-xl bg-berenjena-clara"} />
       )}
       <label htmlFor={id} className="font-semibold">{etiqueta}</label>
       <input

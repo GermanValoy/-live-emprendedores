@@ -48,7 +48,7 @@ export function FormularioEntregas({ zona, opciones, privados, avanzarA, textoBo
         });
       }}
     >
-      <fieldset className="flex flex-col gap-2 rounded-xl border p-3">
+      <fieldset className="flex flex-col gap-2 rounded-2xl border border-berenjena-clara bg-berenjena/50 p-3">
         <label className="flex min-h-11 items-center gap-2 font-semibold">
           <input type="checkbox" className="size-5" checked={entrada.pickup.enabled} onChange={(e) => cambiar("pickup", { enabled: e.target.checked })} />
           Retiro en mi domicilio
@@ -64,7 +64,7 @@ export function FormularioEntregas({ zona, opciones, privados, avanzarA, textoBo
         )}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-2 rounded-xl border p-3">
+      <fieldset className="flex flex-col gap-2 rounded-2xl border border-berenjena-clara bg-berenjena/50 p-3">
         <label className="flex min-h-11 items-center gap-2 font-semibold">
           <input type="checkbox" className="size-5" checked={entrada.shipping.enabled} onChange={(e) => cambiar("shipping", { enabled: e.target.checked })} />
           Envío
@@ -95,7 +95,7 @@ export function FormularioEntregas({ zona, opciones, privados, avanzarA, textoBo
         )}
       </fieldset>
 
-      <fieldset className="flex flex-col gap-2 rounded-xl border p-3">
+      <fieldset className="flex flex-col gap-2 rounded-2xl border border-berenjena-clara bg-berenjena/50 p-3">
         <label className="flex min-h-11 items-center gap-2 font-semibold">
           <input type="checkbox" className="size-5" checked={entrada.meetup.enabled} onChange={(e) => cambiar("meetup", { enabled: e.target.checked })} />
           Punto de encuentro

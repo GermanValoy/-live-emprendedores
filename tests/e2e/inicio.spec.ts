@@ -121,6 +121,29 @@ test.describe("con un vivo", () => {
     await expect(tarjeta.getByText("Vuelve en un momento")).toBeVisible({ timeout: 15_000 });
   });
 
+  test("con un solo vivo no hay carrusel", async ({ page }) => {
+    const { error } = await mica.cliente.rpc("abrir_vivo", { p_store: tienda.id, p_device: crypto.randomUUID() });
+    if (error) throw error;
+    // La base se comparte: solo se comprueba si el de Mica es el único vivo abierto.
+    const { data: abiertos, error: e2 } = await clienteAdmin().from("live_sessions").select("id").is("ended_at", null);
+    if (e2) throw e2;
+    test.skip((abiertos ?? []).length !== 1, "Hay otros vivos abiertos en la base compartida: habría carrusel.");
+    await page.goto("/");
+    await expect(page.locator(`a[href="/@${tienda.handle}/vivo"]`).first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("carrusel-puntos")).toHaveCount(0);
+  });
+
+  test("un nombre de puesto larguísimo no desborda", async ({ page }) => {
+    const { error } = await clienteAdmin().from("stores").update({ name: "Mica " + "Portada".repeat(7) }).eq("id", tienda.id);
+    if (error) throw error;
+    const { error: e2 } = await mica.cliente.rpc("abrir_vivo", { p_store: tienda.id, p_device: crypto.randomUUID() });
+    if (e2) throw e2;
+    await page.goto("/");
+    await expect(page.locator(`a[href="/@${tienda.handle}/vivo"]`).first()).toBeVisible({ timeout: 30_000 });
+    const desborda = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(desborda).toBe(false);
+  });
+
   test("el puesto en vivo se indica en la lista de puestos", async ({ page }) => {
     const { error } = await mica.cliente.rpc("abrir_vivo", { p_store: tienda.id, p_device: crypto.randomUUID() });
     if (error) throw error;

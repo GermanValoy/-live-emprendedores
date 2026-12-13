@@ -1,0 +1,168 @@
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+  .an { font-family:"Bricolage Grotesque",system-ui,sans-serif; display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:22px; margin-top:16px; }
+  .tarjeta { border-radius:24px; overflow:hidden; background:#fff; color:#20131c; box-shadow:0 20px 40px -26px rgba(32,19,28,.5); display:flex; flex-direction:column; }
+  .escenario { height:340px; display:grid; place-items:center; position:relative; overflow:hidden; }
+  .oscuro { background:#20131c; color:#f8eff4; }
+  .lapacho { background:#b0135f; color:#f8eff4; }
+  .claro { background:#fbf6f8; }
+  .info { padding:14px 16px 16px; }
+  .info h3 { margin:0 0 4px; font-size:18px; }
+  .info p { margin:0 0 10px; font-size:14px; opacity:.8; }
+  .repetir { font:inherit; font-weight:700; font-size:14px; border:0; border-radius:999px; padding:8px 16px; background:#20131c; color:#fff; cursor:pointer; }
+  .repetir:active { transform:scale(.97); }
+  svg.tfl { display:block; overflow:visible; }
+  .x { transform-box:fill-box; }
+
+  /* ===== 1. Apertura de la app ===== */
+  .apertura svg { width:170px; height:170px; }
+  .apertura .palabra { margin-top:14px; font-weight:800; font-size:30px; letter-spacing:-.03em; display:flex; gap:.25em; justify-content:center; }
+  .apertura .palabra span { display:inline-block; }
+  .apertura .palabra b { color:#f5d90a; }
+  .juega.apertura .fondo { animation: aparece .35s var(--sale) both; transform-origin:center; }
+  .juega.apertura .esq { animation: enfoque .5s var(--sale) .1s both; }
+  .juega.apertura .esq1 { transform-origin: 0 0; }
+  .juega.apertura .esq2 { transform-origin: 0 100%; }
+  .juega.apertura .raya { animation: cae .5s cubic-bezier(.34,1.56,.64,1) both; transform-origin: 50% 0; }
+  .juega.apertura .palo { animation: crece .3s var(--sale) both; transform-origin: 50% 0; }
+  .juega.apertura .brazo { animation: estira .28s var(--sale) both; transform-origin: 0 50%; }
+  .juega.apertura .ele { stroke-dasharray: 90; animation: traza .4s var(--sale) 1.05s both; }
+  .juega.apertura .rec { animation: pop .4s cubic-bezier(.34,1.56,.64,1) 1.4s both, late 1.2s ease-in-out 1.9s infinite; transform-origin:center; }
+  .juega.apertura .rec-onda { animation: onda 1.2s ease-out 1.9s infinite; transform-origin:center; opacity:0; }
+  .juega.apertura .palabra span { animation: sube .4s var(--sale) both; }
+  :root { --sale: cubic-bezier(.23,1,.32,1); }
+  @keyframes aparece { from { transform:scale(.6); opacity:0 } }
+  @keyframes enfoque { from { transform:scale(1.8); opacity:0 } }
+  @keyframes cae { from { transform:translateY(-14px) scaleY(.2); opacity:0 } }
+  @keyframes crece { from { transform:scaleY(0) } }
+  @keyframes estira { from { transform:scaleX(0) } }
+  @keyframes traza { from { stroke-dashoffset:90 } to { stroke-dashoffset:0 } }
+  @keyframes pop { from { transform:scale(0) } }
+  @keyframes late { 50% { transform:scale(.7) } }
+  @keyframes onda { from { transform:scale(.6); opacity:.9 } to { transform:scale(1.7); opacity:0 } }
+  @keyframes sube { from { transform:translateY(12px); opacity:0 } }
+
+  /* ===== 2. Cargando: el toldo ===== */
+  .cargando .toldo { width:120px; height:auto; }
+  .cargando .ola circle, .cargando .ola rect { transform-box: fill-box; }
+  .cargando .ola g { animation: ola 1.1s ease-in-out infinite; }
+  .cargando .ola g:nth-child(2) { animation-delay:.09s } .cargando .ola g:nth-child(3) { animation-delay:.18s }
+  .cargando .ola g:nth-child(4) { animation-delay:.27s } .cargando .ola g:nth-child(5) { animation-delay:.36s }
+  @keyframes ola { 0%,60%,100% { transform:translateY(0) } 30% { transform:translateY(5px) } }
+  .cargando p.t { margin:14px 0 0; font-size:15px; opacity:.85; text-align:center; }
+
+  /* ===== 3. Buscando foco (reconectando) ===== */
+  .foco .marco { width:200px; height:250px; position:relative; }
+  .foco .foto { position:absolute; inset:18px; border-radius:14px; background: linear-gradient(150deg,#e0549a,#7a0c42); display:grid; place-items:center; color:#fff; font-weight:800; font-size:15px; text-align:center; padding:10px; animation: desenfoque 2.4s ease-in-out infinite; }
+  .foco .c { position:absolute; width:34px; height:34px; border:0 solid #f8eff4; animation: busca 2.4s ease-in-out infinite; }
+  .foco .c1 { top:0; left:0; border-top-width:5px; border-left-width:5px; border-top-left-radius:8px; --dx:10px; --dy:10px; }
+  .foco .c2 { top:0; right:0; border-top-width:5px; border-right-width:5px; border-top-right-radius:8px; --dx:-10px; --dy:10px; }
+  .foco .c3 { bottom:0; left:0; border-bottom-width:5px; border-left-width:5px; border-bottom-left-radius:8px; --dx:10px; --dy:-10px; }
+  .foco .c4 { bottom:0; right:0; border-bottom-width:5px; border-right-width:5px; border-bottom-right-radius:8px; border-color:#f5d90a; --dx:-10px; --dy:-10px; }
+  @keyframes busca { 0%,100% { transform:none } 45%,55% { transform:translate(var(--dx),var(--dy)) } }
+  @keyframes desenfoque { 0%,100% { filter:blur(0) } 50% { filter:blur(3px) } }
+  .foco .rec { position:absolute; top:-6px; right:-6px; width:14px; height:14px; border-radius:50%; background:#8a7a83; animation: titila 1.2s steps(1) infinite; }
+  @keyframes titila { 50% { background:#ff3b30 } }
+
+  /* ===== 4. ¡Ganaste! (la foto) ===== */
+  .gano .cuadro { width:210px; height:250px; position:relative; }
+  .gano .prenda { position:absolute; inset:16px; border-radius:16px; background:linear-gradient(150deg,#f5d90a,#e48a1b); display:grid; place-items:center; }
+  .gano .prenda svg { width:46%; }
+  .gano .c { position:absolute; width:36px; height:36px; border:0 solid #20131c; }
+  .gano .c1 { top:0; left:0; border-top-width:5px; border-left-width:5px; border-top-left-radius:8px; --dx:-14px; --dy:-14px; }
+  .gano .c2 { top:0; right:0; border-top-width:5px; border-right-width:5px; border-top-right-radius:8px; --dx:14px; --dy:-14px; }
+  .gano .c3 { bottom:0; left:0; border-bottom-width:5px; border-left-width:5px; border-bottom-left-radius:8px; --dx:-14px; --dy:14px; }
+  .gano .c4 { bottom:0; right:0; border-bottom-width:5px; border-right-width:5px; border-bottom-right-radius:8px; border-color:#b0135f; --dx:14px; --dy:14px; }
+  .gano .flash { position:absolute; inset:0; background:#fff; opacity:0; border-radius:16px; }
+  .gano .cartel { position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); background:#20131c; color:#f5d90a; font-weight:800; font-size:22px; padding:8px 16px; border-radius:12px; white-space:nowrap; opacity:0; }
+  .juega.gano .c { animation: cierra .22s cubic-bezier(.77,0,.175,1) .15s both; }
+  .juega.gano .flash { animation: flash .4s ease-out .36s both; }
+  .juega.gano .prenda { animation: captura .4s var(--sale) .36s both; }
+  .juega.gano .cartel { animation: festejo .4s cubic-bezier(.34,1.56,.64,1) .6s both; }
+  @keyframes cierra { 0% { transform:translate(var(--dx),var(--dy)) } 100% { transform:none } }
+  @keyframes flash { 0% { opacity:.95 } 100% { opacity:0 } }
+  @keyframes captura { 0% { transform:scale(.94) } }
+  @keyframes festejo { from { transform:translateX(-50%) scale(.6) rotate(-6deg); opacity:0 } to { transform:translateX(-50%) rotate(-3deg); opacity:1 } }
+
+  /* ===== 5. EN VIVO ===== */
+  .envivo .pila { display:flex; flex-direction:column; gap:16px; align-items:center; }
+  .envivo .chip { display:flex; align-items:center; gap:10px; background:#20131c; color:#fff; border-radius:999px; padding:6px 16px 6px 6px; font-weight:800; font-size:16px; }
+  .envivo .chip svg { width:40px; height:40px; }
+  .envivo .chip .rec { animation: late 1.2s ease-in-out infinite; transform-origin:center; }
+  .envivo .chip .rec-onda { animation: onda 1.2s ease-out infinite; transform-origin:center; }
+  .envivo .avatar { width:76px; height:76px; border-radius:50%; position:relative; background:linear-gradient(150deg,#e0549a,#7a0c42); }
+  .envivo .avatar::before { content:""; position:absolute; inset:-7px; border-radius:50%; border:4px solid transparent; border-top-color:#f5d90a; border-right-color:#b0135f; border-bottom-color:#f5d90a; border-left-color:#b0135f; animation: gira 2.4s linear infinite; }
+  .envivo .avatar span { position:absolute; bottom:-8px; left:50%; transform:translateX(-50%); background:#ff3b30; color:#fff; font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; white-space:nowrap; }
+  @keyframes gira { to { transform:rotate(360deg) } }
+
+  @media (prefers-reduced-motion: reduce) { .an *, .an *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+</style>
+
+<h2>Animaciones a partir del Visor TFL</h2>
+<p class="subtitle">Cinco momentos de la app con su propia animación, todas salidas del logo. Tocá "Repetir" para volver a verlas. Las que no tienen botón se repiten solas porque acompañan una espera.</p>
+
+<div class="an">
+  <div class="tarjeta">
+    <div class="escenario oscuro"><div class="apertura juega" id="a1"><div id="logoApertura"></div>
+      <div class="palabra"><span style="animation-delay:1.55s">tu</span><span style="animation-delay:1.63s">feria</span><span style="animation-delay:1.71s"><b>live</b></span></div></div></div>
+    <div class="info"><h3>1 · Al abrir la app</h3><p>El visor hace foco, el toldo se despliega raya por raya, se escriben la T y la F, la L cierra el cuadro y se prende el punto de "grabando". Dura menos de 2 segundos y solo se ve al abrir.</p><button class="repetir" onclick="repetir('a1')">Repetir</button></div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="escenario claro"><div class="cargando"><div id="toldoCarga"></div><p class="t">Buscando puestos en vivo…</p></div></div>
+    <div class="info"><h3>2 · Cargando</h3><p>El toldo de la T hace una ola, como cuando le pega el viento. Reemplaza al círculo que gira de siempre en toda la app.</p></div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="escenario oscuro"><div class="foco"><div class="marco"><div class="foto">El placard de Romi<br>vuelve en un momento</div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><i class="rec"></i></div></div></div>
+    <div class="info"><h3>3 · Se está reconectando</h3><p>Las esquinas del visor buscan foco sobre la foto del puesto y el punto de grabar titila. Es la idea que anotaste para "vuelve en un momento".</p></div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="escenario claro"><div class="gano juega" id="a4"><div class="cuadro"><div class="prenda"><svg viewBox="0 0 64 64"><path fill="#fff" d="M24 6h16l-2 12 10 38H16l10-38z"/></svg></div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><div class="flash"></div><div class="cartel">¡Ganaste!</div></div></div></div>
+    <div class="info"><h3>4 · ¡Ganaste el código!</h3><p>El visor se cierra sobre la prenda, hace "flash" como una foto y aparece el cartel. Ganar es "capturar" la prenda.</p><button class="repetir" onclick="repetir('a4')">Repetir</button></div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="escenario lapacho"><div class="envivo"><div class="pila"><div class="chip" id="chipVivo"></div><div class="avatar"><span>EN VIVO</span></div></div></div></div>
+    <div class="info"><h3>5 · EN VIVO</h3><p>El cartel de "en vivo" lleva el logo con el punto que late, y la foto de quien transmite tiene un aro lapacho y limón que gira.</p></div>
+  </div>
+</div>
+
+<script>
+  function logo(opciones) {
+    const o = Object.assign({ fondo: '#20131c', letras: '#f8eff4' }, opciones || {});
+    let rayas = '';
+    for (let i = 0; i < 5; i++) {
+      const x = 21 + i * 6.4, c = i % 2 ? '#f5d90a' : '#b0135f';
+      rayas += `<g class="raya x" style="animation-delay:${0.3 + i * 0.07}s"><rect x="${x}" y="33" width="6.6" height="10" fill="${c}"/><circle cx="${x + 3.2}" cy="43" r="3.2" fill="${c}"/></g>`;
+    }
+    return `<svg class="tfl" viewBox="0 0 120 120">
+      <rect class="fondo x" width="120" height="120" rx="27" fill="${o.fondo}"/>
+      <path class="esq esq1 x" d="M14 26V14H26" fill="none" stroke="${o.letras}" stroke-opacity=".5" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="esq esq2 x" d="M14 92V104H26" fill="none" stroke="${o.letras}" stroke-opacity=".5" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect class="palo x" style="animation-delay:.55s" x="32.5" y="37" width="9" height="67" rx="1.5" fill="${o.letras}"/>
+      ${rayas}
+      <rect class="palo x" style="animation-delay:.7s" x="58" y="33" width="9" height="71" rx="1.5" fill="${o.letras}"/>
+      <rect class="brazo x" style="animation-delay:.85s" x="58" y="33" width="22" height="9" rx="1.5" fill="${o.letras}"/>
+      <rect class="brazo x" style="animation-delay:.95s" x="58" y="63" width="17" height="8.5" rx="1.5" fill="${o.letras}"/>
+      <path class="ele" d="M90 38V99H106" fill="none" stroke="#f5d90a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="rec-onda x" cx="104" cy="16" r="8" fill="#ff3b30" fill-opacity=".35"/>
+      <circle class="rec x" cx="104" cy="16" r="4.6" fill="#ff3b30"/>
+    </svg>`;
+  }
+  document.getElementById('logoApertura').innerHTML = logo();
+  document.getElementById('chipVivo').innerHTML = logo() + 'EN VIVO';
+
+  let ola = '';
+  for (let i = 0; i < 5; i++) {
+    const x = i * 24, c = i % 2 ? '#f5d90a' : '#b0135f';
+    ola += `<g><rect x="${x}" y="0" width="24.5" height="30" fill="${c}"/><circle cx="${x + 12}" cy="30" r="12" fill="${c}"/></g>`;
+  }
+  document.getElementById('toldoCarga').innerHTML = `<svg class="toldo" viewBox="0 -4 120 50"><rect x="-2" y="-4" width="124" height="6" rx="3" fill="#20131c"/><g class="ola">${ola}</g></svg>`;
+
+  function repetir(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('juega'); void el.offsetWidth; el.classList.add('juega');
+  }
+</script>

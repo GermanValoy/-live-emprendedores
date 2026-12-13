@@ -25,7 +25,7 @@ export type VivoEnPortada = {
   vivo: Vivo;
   puesto: { id: string; handle: string; name: string; zone: string; avatar_path: string | null; cover_path: string | null };
   /** El código que está vendiendo ahora (el más nuevo que sigue activo), si hay. */
-  codigo: { label: string; price_cents: number } | null;
+  codigo: { label: string; price_cents: number; photo_path: string | null } | null;
 };
 
 type FilaPortada = Vivo & { stores: VivoEnPortada["puesto"] | VivoEnPortada["puesto"][] | null };
@@ -40,18 +40,18 @@ export async function listarVivosAbiertos(supabase: SupabaseClient): Promise<Viv
   if (error) throw error;
   const filas = (data as FilaPortada[] | null) ?? [];
   const ids = filas.map((f) => f.id);
-  const codigos = new Map<string, { label: string; price_cents: number }>();
+  const codigos = new Map<string, NonNullable<VivoEnPortada["codigo"]>>();
   if (ids.length) {
     const { data: activos, error: errorCodigos } = await supabase
       .from("live_codes")
-      .select("live_session_id, label, price_cents")
+      .select("live_session_id, label, price_cents, photo_path")
       .in("live_session_id", ids)
       .eq("status", "activo")
       .order("created_at");
     if (errorCodigos) throw errorCodigos;
     // Ordenados del más viejo al más nuevo: el último de cada vivo es el que vale.
-    for (const c of (activos as { live_session_id: string; label: string; price_cents: number }[] | null) ?? []) {
-      codigos.set(c.live_session_id, { label: c.label, price_cents: c.price_cents });
+    for (const c of (activos as { live_session_id: string; label: string; price_cents: number; photo_path: string | null }[] | null) ?? []) {
+      codigos.set(c.live_session_id, { label: c.label, price_cents: c.price_cents, photo_path: c.photo_path });
     }
   }
   return filas.flatMap(({ stores, ...vivo }) => {

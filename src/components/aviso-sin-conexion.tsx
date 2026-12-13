@@ -21,7 +21,7 @@ export function AvisoSinConexion() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 top-0 z-50 bg-foreground px-4 py-2 text-center text-sm font-semibold text-background"
+      className="fixed inset-x-0 top-0 z-50 bg-limon px-4 py-2 text-center text-sm font-extrabold text-[#1E0820]"
     >
       Sin conexión, revisá tu internet
     </div>

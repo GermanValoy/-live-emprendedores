@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Sin el botoncito "N" de Next (solo en desarrollo): tapaba el "+ Código" del estudio, abajo a la izquierda.
+  devIndicators: false,
   images: {
     remotePatterns: [{ protocol: "https", hostname: "lh3.googleusercontent.com" }],
   },

@@ -6,6 +6,7 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { CodigosSala } from "@/components/codigos/codigos-sala";
 import { PagosTerminado } from "@/components/codigos/pagos-terminado";
 import { Foto } from "@/components/fotos/foto";
+import { BuscandoFoco } from "@/components/marca/buscando-foco";
 import { EnVivo } from "@/components/marca/en-vivo";
 import { BotonSeguir } from "@/components/tiendas/boton-seguir";
 import { EsperaFeria } from "@/components/vivos/espera-feria";
@@ -17,7 +18,7 @@ import type { OpcionEntrega } from "@/lib/tiendas/tipos";
 import type { ConfigVivo, Vivo } from "@/lib/vivos/tipos";
 
 type Props = {
-  tienda: { id: string; handle: string; name: string; zone: string; avatar_path: string | null; live_schedule_note: string | null };
+  tienda: { id: string; handle: string; name: string; zone: string; avatar_path: string | null; cover_path: string | null; live_schedule_note: string | null };
   /** Hasta 3 productos visibles, con su primera foto. */
   productos: { id: string; price_cents: number; foto: string | null }[];
   vivoInicial: Vivo | null;
@@ -109,7 +110,7 @@ function Sala({ tienda, productos, vivoInicial, config, siguiendo, esMia, conSes
             {estado === "terminado" && (
               <Link
                 href={linkTienda}
-                className="flex h-14 w-full items-center justify-center rounded-full bg-white text-base font-extrabold text-primary outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+                className="flex h-14 w-full items-center justify-center rounded-full bg-limon text-base font-extrabold text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70"
               >
                 Ver su tienda
               </Link>
@@ -118,16 +119,7 @@ function Sala({ tienda, productos, vivoInicial, config, siguiendo, esMia, conSes
         </div>
       )}
 
-      <Cabecera tienda={tienda} siguiendo={siguiendo} esMia={esMia} conSesion={conSesion} linkTienda={linkTienda}>
-        {abierto && (
-          <div className="flex items-center gap-2">
-            <EnVivo />
-            <span className="rounded-full bg-black/55 px-3 py-1 text-sm font-bold tabular-nums backdrop-blur" aria-label={`${mirando} mirando`}>
-              {`👁 ${mirando}`}
-            </span>
-          </div>
-        )}
-      </Cabecera>
+      <Cabecera tienda={tienda} siguiendo={siguiendo} esMia={esMia} conSesion={conSesion} linkTienda={linkTienda} abierto={abierto} mirando={mirando} />
 
       {estado === "en-vivo" && vivo?.muted && (
         <p role="status" className="absolute top-[calc(max(env(safe-area-inset-top),0.5rem)+6.5rem)] left-1/2 -translate-x-1/2 rounded-full bg-black/65 px-4 py-1.5 text-sm font-bold whitespace-nowrap backdrop-blur">
@@ -136,15 +128,15 @@ function Sala({ tienda, productos, vivoInicial, config, siguiendo, esMia, conSes
       )}
 
       {estado === "en-vivo" && reproduccion === "reconectando" && <Cartel>Reconectando…</Cartel>}
-      {estado === "vuelve-pronto" && <Cartel>{tienda.name} vuelve en un momento</Cartel>}
-      {estado === "reconectando-feriante" && <Cartel>{tienda.name} se está reconectando</Cartel>}
+      {estado === "vuelve-pronto" && <BuscandoFoco texto={`${tienda.name} vuelve en un momento`} fotoPath={tienda.cover_path ?? tienda.avatar_path} />}
+      {estado === "reconectando-feriante" && <BuscandoFoco texto={`${tienda.name} se está reconectando`} fotoPath={tienda.cover_path ?? tienda.avatar_path} />}
 
       {/* Con la feriante silenciada no hay sonido para activar: el botón aparece cuando ella vuelve a hablar. */}
       {abierto && sinSonido && !vivo?.muted && (
         <button
           type="button"
           onClick={activarSonido}
-          className="absolute bottom-[calc(max(env(safe-area-inset-bottom),1rem)+33dvh+5rem)] left-1/2 min-h-12 -translate-x-1/2 rounded-full bg-white px-6 text-base font-extrabold whitespace-nowrap text-primary shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
+          className="absolute bottom-[calc(max(env(safe-area-inset-bottom),1rem)+33dvh+5rem)] left-1/2 min-h-12 -translate-x-1/2 rounded-full bg-limon px-6 text-base font-extrabold whitespace-nowrap text-background shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-white/70 motion-safe:active:scale-[0.97]"
         >
           <span aria-hidden="true">🔊 </span>Tocá para activar el sonido
         </button>
@@ -168,31 +160,38 @@ function Sala({ tienda, productos, vivoInicial, config, siguiendo, esMia, conSes
 }
 
 function Cabecera({
-  tienda, siguiendo, esMia, conSesion, linkTienda, children,
-}: Pick<Props, "tienda" | "siguiendo" | "esMia" | "conSesion"> & { linkTienda: string; children: ReactNode }) {
+  tienda, siguiendo, esMia, conSesion, linkTienda, abierto, mirando,
+}: Pick<Props, "tienda" | "siguiendo" | "esMia" | "conSesion"> & { linkTienda: string; abierto: boolean; mirando: number }) {
   return (
-    <header className="absolute inset-x-0 top-0 z-10 flex flex-col gap-2 bg-black/45 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 backdrop-blur">
+    <header className="absolute inset-x-0 top-0 z-10 bg-linear-to-b from-background/80 to-transparent px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-4">
       <div className="flex items-center gap-2">
         {tienda.avatar_path ? (
-          <Foto path={tienda.avatar_path} tamano="chica" alt="" className="size-10 shrink-0 rounded-full object-cover" />
+          <Foto path={tienda.avatar_path} tamano="chica" alt="" className="size-10 shrink-0 rounded-full border-2 border-limon object-cover" />
         ) : (
-          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent font-extrabold text-primary">
+          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-limon bg-accent font-extrabold text-primary">
             {tienda.name.charAt(0)}
           </span>
         )}
-        <p className="min-w-0 flex-1 truncate font-bold">{tienda.name}</p>
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate text-sm font-bold">{tienda.name}</p>
+          {abierto && (
+            <span className="block text-[11px] text-muted-foreground tabular-nums" aria-label={`${mirando} mirando`}>
+              {`👁 ${mirando}`}
+            </span>
+          )}
+        </div>
+        {abierto && <EnVivo chico />}
         {!esMia && (
           <BotonSeguir storeId={tienda.id} handle={tienda.handle} siguiendo={siguiendo} conSesion={conSesion} volverA={`${linkTienda}/vivo`} />
         )}
         <Link
           href={linkTienda}
           aria-label="Cerrar la sala"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-black/55 text-xl outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-background/55 text-xl outline-none backdrop-blur focus-visible:ring-3 focus-visible:ring-white/70"
         >
           <span aria-hidden="true">✕</span>
         </Link>
       </div>
-      {children}
     </header>
   );
 }
@@ -200,7 +199,7 @@ function Cabecera({
 /** Cartel centrado sobre la imagen (sin taparla de negro). Los nombres largos se cortan en renglones. */
 function Cartel({ children }: { children: ReactNode }) {
   return (
-    <p role="status" className="absolute inset-x-6 top-1/3 mx-auto max-w-sm rounded-2xl bg-black/65 px-5 py-4 text-center text-lg leading-snug font-bold text-balance wrap-anywhere backdrop-blur">
+    <p role="status" className="absolute inset-x-6 top-1/3 mx-auto max-w-sm rounded-2xl border border-berenjena-clara/60 bg-background/80 px-5 py-4 text-center text-lg leading-snug font-bold text-balance wrap-anywhere backdrop-blur">
       {children}
     </p>
   );

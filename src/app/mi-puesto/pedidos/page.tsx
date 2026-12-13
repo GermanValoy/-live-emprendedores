@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Cargando } from "@/components/marca/cargando";
 import { PedidosVivo } from "@/components/codigos/pedidos-vivo";
 import { obtenerUsuarioId } from "@/lib/auth/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -21,7 +22,9 @@ export default function PedidosPage() {
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
       <Link href="/mi-puesto" className="flex min-h-11 items-center font-semibold text-primary">← Mi puesto</Link>
       <h1 className="text-2xl font-extrabold">Pedidos</h1>
-      <Suspense>
+      <Suspense
+        fallback={<Cargando />}
+      >
         <Contenido />
       </Suspense>
     </main>

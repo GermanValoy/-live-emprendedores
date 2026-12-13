@@ -3,6 +3,7 @@ import { borrarChatDeTienda, borrarCodigosDeTienda, borrarFotosDeTienda, borrarV
 import { borrarUsuarioPrueba, clienteAdmin, crearUsuarioPrueba, type UsuarioPrueba } from "../helpers/usuario-prueba";
 import { elegirFoto } from "./fotos";
 import { cookiesDeSesion } from "./sesion";
+import { ocultarAvisosDeNext } from "./next-dev";
 import { responderVozVacia } from "./voz";
 
 // Recorrido completo del código en vivo (CLAUDE.md §12). La transmisión apunta a cloudflare.invalid:
@@ -15,6 +16,7 @@ const FOTO = "tests/e2e/fixtures/foto-de-costado.jpg";
 
 test.beforeEach(async ({ context }) => {
   await responderVozVacia(context);
+  await ocultarAvisosDeNext(context);
 });
 
 test.afterAll(async () => {
@@ -63,7 +65,7 @@ test("de punta a punta: lanzar, ganar, pagar, confirmar y ver la dirección; y u
   const paginaCaro = await entrar(browser, tienda.handle, caro);
   const paginaLuz = await entrar(browser, tienda.handle, luz);
 
-  await page.getByRole("button", { name: "+ Nuevo código" }).click();
+  await page.getByRole("button", { name: "+ Código", exact: true }).click();
   await page.getByLabel("Precio").fill("8000");
   await page.getByLabel("Código", { exact: true }).fill("rojo");
   await page.getByRole("button", { name: /^Lanzar código/ }).click();
@@ -91,7 +93,7 @@ test("de punta a punta: lanzar, ganar, pagar, confirmar y ver la dirección; y u
   await page.getByRole("button", { name: "Terminar" }).click();
   await page.getByRole("button", { name: "Sí, terminar" }).click();
   await expect(page.getByRole("heading", { name: "Pedidos de este vivo" })).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: "Confirmar pago" }).click();
+  await page.getByRole("button", { name: "✓ Llegó el pago" }).click();
   await expect(page.locator('[data-estado="pagado"]')).toHaveCount(1, { timeout: 15_000 });
 
   // Caro ve la dirección en Mis compras.

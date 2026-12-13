@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useLayoutEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { borrarMensaje, silenciarEnSala } from "@/app/mi-puesto/vivo/acciones";
 import { Burbuja } from "@/components/chat/burbuja";
@@ -8,6 +8,7 @@ import { PanelModerar } from "@/components/chat/panel-moderar";
 import type { Destinataria } from "@/components/codigos/panel-dar-prenda";
 import { useChat } from "@/components/chat/use-chat";
 import { largoVisible } from "@/lib/chat/moderar";
+import { mensajesVisibles } from "@/lib/chat/visibles";
 import type { ConfigChat, MensajeChat } from "@/lib/chat/tipos";
 import { alServidor } from "@/lib/red";
 
@@ -20,23 +21,31 @@ type Props = {
   claseBase?: string;
   /** Si está, el panel de moderar ofrece darle una prenda a quien escribió el mensaje. */
   alDarPrenda?(destinataria: Destinataria): void;
+  /** La palabra del código activo: quien la escribe en el chat se ve resaltada, como en la sala. */
+  codigoActivo?: string | null;
+  /** Avisa cuando se abre o se cierra el panel de moderar. */
+  alModerar?(abierta: boolean): void;
+  /** Lo que va entre los mensajes y el campo de escribir (la tarjeta del código activo). */
+  encimaDelCampo?: ReactNode;
 };
 
 const AVISAR_DESDE_QUEDAN = 20;
+/** Cuántos mensajes se ven sobre la cámara: pocos, para que la prenda quede a la vista. */
+const MENSAJES_VISIBLES = 3;
 
 /** Chat de la feriante sobre su cámara. Tocar el mensaje de otra persona abre la moderación. */
-export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPrenda }: Props) {
+export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPrenda, codigoActivo, alModerar, encimaDelCampo }: Props) {
   const { mensajes, enviar, reintentar, silencio, aviso, canalListo } = useChat(vivo, inicial, null, userId);
   const [texto, setTexto] = useState("");
-  const [moderando, setModerando] = useState<{ id: string; userId: string; nombre: string } | null>(null);
-  const lista = useRef<HTMLUListElement>(null);
+  const [moderando, setModerandoEstado] = useState<{ id: string; userId: string; nombre: string } | null>(null);
+  const setModerando = (m: { id: string; userId: string; nombre: string } | null) => {
+    setModerandoEstado(m);
+    alModerar?.(m !== null);
+  };
   const maximo = config.largo_maximo;
   const largo = largoVisible(texto);
-
-  useLayoutEffect(() => {
-    const el = lista.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [mensajes]);
+  // Solo los últimos (los propios que fallaron o se están enviando quedan siempre); el de arriba se desvanece con la máscara.
+  const visibles = mensajesVisibles(mensajes, MENSAJES_VISIBLES);
 
   const alEnviar = (e: FormEvent) => {
     e.preventDefault();
@@ -57,16 +66,18 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
     <>
       <div
         data-chat={canalListo ? "listo" : "conectando"}
-        className={`pointer-events-none absolute inset-x-0 z-10 flex flex-col gap-2 pr-24 pl-3 ${claseBase ?? ""}`}
+        className={`pointer-events-none absolute inset-x-0 z-10 flex flex-col gap-2 px-3 ${claseBase ?? ""}`}
       >
+        {/* justify-end: lo que no entra se corta arriba; el mensaje más nuevo queda entero abajo, aunque cambie el alto de la pantalla. */}
         <ul
-          ref={lista}
           aria-label="Chat del vivo"
-          className="pointer-events-none flex max-h-[25dvh] flex-col gap-1.5 overflow-y-auto pt-8 [mask-image:linear-gradient(to_bottom,transparent,black_2rem)]"
+          className="pointer-events-none flex max-h-[min(30dvh,9.5rem)] flex-col justify-end gap-1.5 overflow-hidden [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.3),black_1rem)]"
         >
-          {mensajes.map((m) => (
+          {visibles.map((m) => (
             <Burbuja
               key={m.id}
+              variante="estudio"
+              codigoActivo={codigoActivo}
               mensaje={m}
               pendiente={m.estado === "pendiente"}
               error={m.estado === "error"}
@@ -82,13 +93,15 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
         </ul>
 
         {aviso && (
-          <p role="status" className="pointer-events-auto w-fit rounded-full bg-black/65 px-4 py-2 text-sm font-bold backdrop-blur">
+          <p role="status" className="pointer-events-auto w-fit rounded-full bg-background/75 px-4 py-2 text-sm font-bold backdrop-blur">
             {aviso}
           </p>
         )}
 
+        {encimaDelCampo}
+
         {silencio ? (
-          <p role="status" className="pointer-events-auto flex min-h-11 items-center rounded-full bg-black/55 px-4 text-sm font-bold backdrop-blur">
+          <p role="status" className="pointer-events-auto flex min-h-11 items-center rounded-full bg-background/75 px-4 text-sm font-bold backdrop-blur">
             No podés escribir en esta sala.
           </p>
         ) : (
@@ -101,7 +114,7 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
                 aria-label="Mensaje"
                 autoComplete="off"
                 enterKeyHint="send"
-                className="h-11 w-full rounded-full bg-black/55 px-4 text-base text-white outline-none backdrop-blur placeholder:text-white/70 focus-visible:ring-3 focus-visible:ring-white/70"
+                className="h-11 w-full rounded-full bg-background/75 px-4 text-base text-white outline-none backdrop-blur placeholder:text-white/70 focus-visible:ring-3 focus-visible:ring-white/70"
               />
               {largo >= maximo - AVISAR_DESDE_QUEDAN && (
                 <span aria-live="polite" className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-xs font-bold tabular-nums text-white/80">
@@ -109,7 +122,7 @@ export function ChatEstudio({ vivo, inicial, config, userId, claseBase, alDarPre
                 </span>
               )}
             </div>
-            <button type="submit" aria-label="Enviar" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-xl text-primary outline-none focus-visible:ring-3 focus-visible:ring-white/70">
+            <button type="submit" aria-label="Enviar" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-limon text-xl text-background outline-none focus-visible:ring-3 focus-visible:ring-white/70">
               <span aria-hidden="true">➤</span>
             </button>
           </form>

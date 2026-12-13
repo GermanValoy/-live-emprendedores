@@ -35,7 +35,7 @@ export function FormularioCobro({ inicial, avanzarA, textoBoton, alGuardar }: Pr
         });
       }}
     >
-      <p className="rounded-xl bg-accent p-3 text-sm">🔒 Solo lo ve quien te compra.</p>
+      <p className="rounded-2xl border border-berenjena-clara bg-berenjena p-3 text-sm">🔒 Solo lo ve quien te compra.</p>
       <div className="flex flex-col gap-1">
         <label htmlFor="payment_alias" className="font-semibold">Alias</label>
         <Input id="payment_alias" name="payment_alias" required autoCapitalize="none" defaultValue={inicial?.payment_alias ?? ""} placeholder="mica.ropa.yb" />

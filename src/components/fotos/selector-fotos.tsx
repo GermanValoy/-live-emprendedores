@@ -40,7 +40,7 @@ export function SelectorFotos({
       <label htmlFor="fotos" className="font-semibold">{etiqueta}</label>
       <div className="grid grid-cols-4 gap-2">
         {items.map((item, i) => (
-          <div key={item.tipo === "existente" ? item.path : item.vista} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
+          <div key={item.tipo === "existente" ? item.path : item.vista} className="relative aspect-square overflow-hidden rounded-2xl bg-berenjena">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={item.tipo === "existente" ? urlFoto(item.path, "chica") : item.vista} alt={`Foto ${i + 1}`} className="size-full object-cover" />
             <button type="button" aria-label={`Quitar foto ${i + 1}`} onClick={() => setItems((a) => a.filter((_, j) => j !== i))}
@@ -57,7 +57,7 @@ export function SelectorFotos({
         ))}
         {items.length < maximo && (
           <button type="button" aria-label="Agregar foto" disabled={!montado} onClick={() => input.current?.click()}
-            className="grid aspect-square min-h-11 place-items-center rounded-xl border-2 border-dashed text-2xl text-muted-foreground">
+            className="grid aspect-square min-h-11 place-items-center rounded-2xl border-2 border-dashed border-rosa/60 bg-berenjena text-2xl text-rosa transition-colors hover:bg-berenjena-clara">
             ＋
           </button>
         )}

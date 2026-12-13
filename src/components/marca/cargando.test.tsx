@@ -15,6 +15,15 @@ describe("Cargando", () => {
     expect(screen.getByRole("status", { name: "Cargando" })).toBeTruthy();
   });
 
+  it("tapa toda la pantalla, por encima de las barras (salvo en la muestra de /diseno)", () => {
+    const { container, rerender } = render(<Cargando />);
+    const capa = container.firstElementChild as HTMLElement;
+    expect(capa.className).toContain("fixed inset-0 z-[90]");
+    expect(capa.className).toContain("bg-background");
+    rerender(<Cargando enLinea />);
+    expect((container.firstElementChild as HTMLElement).className).not.toContain("fixed");
+  });
+
   it("usa la misma animación de la apertura: el logo TFL y la marca", () => {
     const { container } = render(<Cargando />);
     expect(container.querySelector("svg.apertura-logo")).toBeTruthy();

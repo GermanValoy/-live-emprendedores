@@ -98,7 +98,7 @@ export default function DisenoPage() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-bold">Cargando</h2>
-        <Cargando texto="Cargando…" />
+        <Cargando texto="Cargando…" enLinea />
         <div className="flex flex-col gap-2">
           <Esqueleto className="h-16" />
           <Esqueleto className="h-16" />

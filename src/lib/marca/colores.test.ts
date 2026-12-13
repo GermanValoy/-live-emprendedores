@@ -13,4 +13,7 @@ describe("colores de la marca", () => {
   ] as const)("%s sobre %s se lee (≥ 4,5)", (t, f) => {
     expect(contraste(COLORES[t], COLORES[f])).toBeGreaterThanOrEqual(4.5);
   });
+  it("las letras blancas sobre el rojo fuerte se leen (≥ 4,5)", () => {
+    expect(contraste("#FFFFFF", COLORES.vivoFuerte)).toBeGreaterThanOrEqual(4.5);
+  });
 });

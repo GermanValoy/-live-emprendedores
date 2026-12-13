@@ -195,7 +195,7 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 - Next.js 16.4.3 tiene un aviso de seguridad conocido: actualizarlo como tarea aparte.
 - Las pruebas de integración comparten la base con el cron `vencer_pedidos` de cada minuto: rara vez una falla por el momento justo; repetirla sola.
 - Rediseño visual (detalles anotados en la revisión, 2026-12-11):
-  - Para decidir el dueño: letras blancas sobre el rojo #FF3B30 se leen poco (contraste 3,5 a 1; propuesta: rojo #D7261E solo donde lleva letras blancas) y los textos de Pedidos ("No llegó" / "✓ Llegó el pago" del diseño).
+  - Decidido por el dueño (2026-12-13): rojo #D7261E (`vivo-fuerte`) donde lleva letras blancas, "No llegó" / "✓ Llegó el pago" en Pedidos, "Usá + Código." en los avisos de la voz, y toda carga usa la animación de la apertura (el logo TFL se arma; `Cargando` y `src/app/loading.tsx`).
   - Para revisar en el celular: la barra de arriba del iPhone con la app instalada (hoy negra), los bordes de los campos al sol, la entrada del chat sobre video claro y los carteles de arriba a la izquierda del estudio cuando aparecen todos juntos.
   - Para más adelante:
     - cambiar los emojis que hacen de íconos (👁, 🎤, 🔇, ➤ y otros) por íconos dibujados;
@@ -206,7 +206,6 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
     - `BuscandoFoco` carga la foto grande;
     - en Mi puesto, un error al contar pedidos se muestra como 0 (arreglarlo antes del piloto);
     - en Pedidos, los pagos para revisar no dicen de qué vivo son y el total suma lo que falta pagar.
-- Dos textos de la voz para que apruebe el dueño: "La voz no responde ahora. Usá + Nuevo código." y "Este celular no deja escuchar la voz. Usá + Nuevo código.".
 
 - Si una compradora paga unos segundos después de que venció el plazo, la prenda ya pasó a otra y no tiene cómo avisar: decidir con las feriantes (por ejemplo, unos minutos de gracia o que le escriba por el chat).
 

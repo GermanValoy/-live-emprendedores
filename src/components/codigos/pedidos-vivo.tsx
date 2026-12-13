@@ -112,22 +112,22 @@ function FilaPedido({ pedido, codigo, aRevisar = false }: { pedido: Pedido; codi
           {pedido.status === "pago_informado" && (
             aRevisar ? (
               <Button type="button" variant="secondary" disabled={trabajando} onClick={() => void hacer(() => rechazarPago(pedido.id))} className="h-14 rounded-full text-base font-extrabold">
-                No me llegó el pago
+                No llegó
               </Button>
             ) : (
               <button type="button" disabled={trabajando} onClick={() => void hacer(() => rechazarPago(pedido.id))} className={`${BOTON} bg-secondary text-secondary-foreground`}>
-                No me llegó el pago
+                No llegó
               </button>
             )
           )}
           {puedeConfirmar && (
             aRevisar ? (
               <Button type="button" variant="exito" disabled={trabajando} onClick={() => void hacer(() => confirmarPago(pedido.id))} className={`h-14 rounded-full text-base font-extrabold ${pedido.status === "pago_informado" ? "" : "col-span-2"}`}>
-                Confirmar pago
+                ✓ Llegó el pago
               </Button>
             ) : (
               <button type="button" disabled={trabajando} onClick={() => void hacer(() => confirmarPago(pedido.id))} className={`${BOTON} bg-exito text-[#1E0820]`}>
-                Confirmar pago
+                ✓ Llegó el pago
               </button>
             )
           )}

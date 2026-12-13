@@ -93,7 +93,7 @@ test("de punta a punta: lanzar, ganar, pagar, confirmar y ver la dirección; y u
   await page.getByRole("button", { name: "Terminar" }).click();
   await page.getByRole("button", { name: "Sí, terminar" }).click();
   await expect(page.getByRole("heading", { name: "Pedidos de este vivo" })).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: "Confirmar pago" }).click();
+  await page.getByRole("button", { name: "✓ Llegó el pago" }).click();
   await expect(page.locator('[data-estado="pagado"]')).toHaveCount(1, { timeout: 15_000 });
 
   // Caro ve la dirección en Mis compras.

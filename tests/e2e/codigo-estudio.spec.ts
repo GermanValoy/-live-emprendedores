@@ -138,7 +138,7 @@ test("si el navegador no deja escuchar el micrófono, la voz se apaga y el vivo 
 
   await page.goto("/mi-puesto/vivo");
   await expect(page.getByText("EN VIVO", { exact: true })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText("Este celular no deja escuchar la voz. Usá + Nuevo código.")).toBeVisible();
+  await expect(page.getByText("Este celular no deja escuchar la voz. Usá + Código.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Escuchar códigos" })).toHaveAttribute("aria-pressed", "false");
 
   await page.getByRole("button", { name: "+ Código", exact: true }).click();

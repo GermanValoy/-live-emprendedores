@@ -9,6 +9,8 @@ export const COLORES = {
   rosa: "#E0549A",
   limon: "#F5D90A",
   vivo: "#FF3B30",
+  /** Rojo para fondos con letras blancas (contraste 5 a 1). */
+  vivoFuerte: "#D7261E",
   exito: "#5BBF60",
 } as const;
 

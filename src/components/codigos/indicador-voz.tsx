@@ -53,7 +53,7 @@ type PropsAvisos = {
 
 /** Debajo de la fila de arriba: "Escuché: «…»" y los avisos de por qué la voz no anda. */
 export function AvisosVoz({ estado, aviso, escuche = null }: PropsAvisos) {
-  const mensaje = estado === "sin-servicio" ? "La voz no responde ahora. Usá + Nuevo código." : aviso;
+  const mensaje = estado === "sin-servicio" ? "La voz no responde ahora. Usá + Código." : aviso;
   if (!escuche && !mensaje) return null;
   return (
     <div className="flex max-w-full flex-col items-start gap-1.5">

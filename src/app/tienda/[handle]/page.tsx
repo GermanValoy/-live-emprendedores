@@ -63,7 +63,7 @@ async function Contenido({ params }: { params: Promise<{ handle: string }> }) {
       {vivo && (
         <Link
           href={`/@${tienda.handle}/vivo`}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-vivo px-4 py-3 text-center font-extrabold text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-vivo-fuerte px-4 py-3 text-center font-extrabold text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-white motion-safe:animate-pulse" />
           Está en vivo · Entrar a la sala

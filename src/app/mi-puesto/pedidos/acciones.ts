@@ -37,7 +37,7 @@ export async function confirmarPago(pedido: string): Promise<ResultadoAccion> {
   return llamar("confirmar_pago", pedido);
 }
 
-/** "No me llegó el pago": el pedido queda en revisión. */
+/** "No llegó": el pedido queda en revisión. */
 export async function rechazarPago(pedido: string): Promise<ResultadoAccion> {
   return llamar("rechazar_pago", pedido);
 }

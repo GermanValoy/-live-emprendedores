@@ -9,12 +9,16 @@ export function Cargando({ texto, chico = false }: { texto?: string; chico?: boo
     <div
       role="status"
       aria-label={texto ? undefined : "Cargando"}
-      className={`flex flex-col items-center ${chico ? "gap-1 py-3" : "gap-2 py-10"}`}
+      className={`flex flex-col items-center ${chico ? "gap-1 py-3" : "gap-4 py-12"}`}
     >
-      <LogoTfl tamano={chico ? 56 : 96} conFondo={false} className="apertura-logo" />
+      <LogoTfl
+        tamano={chico ? 56 : 288}
+        conFondo={false}
+        className={chico ? "apertura-logo" : "apertura-logo h-auto w-[min(288px,78vw)]"}
+      />
       <div
         aria-hidden="true"
-        className={`apertura-palabra flex gap-[.25em] font-extrabold tracking-tight text-foreground ${chico ? "text-base" : "text-xl"}`}
+        className={`apertura-palabra flex gap-[.25em] font-extrabold tracking-tight text-foreground ${chico ? "text-base" : "text-[min(3.75rem,15vw)] leading-none"}`}
       >
         <span>tu</span>
         <span>feria</span>

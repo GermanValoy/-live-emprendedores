@@ -8,6 +8,7 @@ import { type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useRef, use
 import { salirEnVivo, terminarVivo } from "@/app/mi-puesto/vivo/acciones";
 import { entrarConGoogle } from "@/app/auth/acciones";
 import { EnVivo } from "@/components/marca/en-vivo";
+import { LogoTfl } from "@/components/marca/logo-tfl";
 import { ChatEstudio } from "@/components/chat/chat-estudio";
 import { CodigosEstudio } from "@/components/codigos/codigos-estudio";
 import type { Destinataria } from "@/components/codigos/panel-dar-prenda";
@@ -428,7 +429,8 @@ function Estudio({
       )}
 
       {enVivo && (estadoTx === "reconectando" || estadoTx === "conectando") && (
-        <p role="status" className="absolute top-1/3 left-1/2 -translate-x-1/2 rounded-2xl bg-black/65 px-5 py-3 text-base font-bold backdrop-blur">
+        <p role="status" className="absolute top-1/3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-2xl bg-black/65 px-5 py-3 text-base font-bold backdrop-blur">
+          <LogoTfl tamano={24} conFondo={false} className="apertura-logo" />
           {estadoTx === "conectando" ? "Conectando…" : "Reconectando…"}
         </p>
       )}
@@ -473,7 +475,7 @@ function Estudio({
             type="button"
             onClick={() => void salir()}
             disabled={estadoTx !== "vista-previa" || fase === "saliendo"}
-            className="h-16 w-full rounded-full bg-vivo text-lg font-extrabold text-white shadow-[0_8px_30px_-6px] shadow-vivo/70 outline-none transition-[scale,opacity] duration-(--duracion-instant) ease-out focus-visible:ring-3 focus-visible:ring-white/70 disabled:opacity-60 motion-safe:active:scale-[0.98]"
+            className="h-16 w-full rounded-full bg-vivo-fuerte text-lg font-extrabold text-white shadow-[0_8px_30px_-6px] shadow-vivo/70 outline-none transition-[scale,opacity] duration-(--duracion-instant) ease-out focus-visible:ring-3 focus-visible:ring-white/70 disabled:opacity-60 motion-safe:active:scale-[0.98]"
           >
             {fase === "saliendo" ? "Saliendo en vivo…" : estadoTx === "preparando" ? "Prendiendo la cámara…" : "Salir en vivo"}
           </button>
@@ -551,7 +553,7 @@ function Estudio({
               type="button"
               onClick={() => void terminar()}
               disabled={terminando}
-              className="h-12 rounded-full bg-vivo text-base font-extrabold text-white outline-none focus-visible:ring-3 focus-visible:ring-vivo/40 disabled:opacity-60"
+              className="h-12 rounded-full bg-vivo-fuerte text-base font-extrabold text-white outline-none focus-visible:ring-3 focus-visible:ring-vivo/40 disabled:opacity-60"
             >
               {terminando ? "Terminando…" : "Sí, terminar"}
             </button>
@@ -699,7 +701,7 @@ function PantallaFin({ fin, storeId, alSalirDeNuevo }: { fin: Fin; storeId: stri
           <button
             type="button"
             onClick={alSalirDeNuevo}
-            className="flex h-14 items-center justify-center rounded-full bg-vivo text-base font-extrabold text-white outline-none focus-visible:ring-3 focus-visible:ring-white/70"
+            className="flex h-14 items-center justify-center rounded-full bg-vivo-fuerte text-base font-extrabold text-white outline-none focus-visible:ring-3 focus-visible:ring-white/70"
           >
             Salir en vivo de nuevo
           </button>

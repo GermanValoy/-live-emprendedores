@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Firma } from "@/components/marca/firma";
-import { Esqueleto } from "@/components/marca/esqueleto";
+import { Cargando } from "@/components/marca/cargando";
 import { entrarConGoogle } from "@/app/auth/acciones";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { FilaSeguidos } from "@/components/tiendas/fila-seguidos";
@@ -75,13 +75,7 @@ export default function InicioPage({ searchParams }: Props) {
         <MensajeDeError searchParams={searchParams} />
       </Suspense>
       <Suspense
-        fallback={
-          <div className="flex flex-col gap-3">
-            <Esqueleto className="h-24" />
-            <Esqueleto className="h-24" />
-            <Esqueleto className="h-24" />
-          </div>
-        }
+        fallback={<Cargando />}
       >
         <Puestos />
       </Suspense>

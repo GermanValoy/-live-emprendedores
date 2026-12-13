@@ -15,9 +15,10 @@ describe("Cargando", () => {
     expect(screen.getByRole("status", { name: "Cargando" })).toBeTruthy();
   });
 
-  it("el toldo tiene 5 ondas", () => {
+  it("usa la misma animación de la apertura: el logo TFL y la marca", () => {
     const { container } = render(<Cargando />);
-    expect(container.querySelectorAll(".toldo-ola")).toHaveLength(5);
+    expect(container.querySelector("svg.apertura-logo")).toBeTruthy();
+    expect(container.querySelector(".apertura-palabra")?.textContent).toBe("tuferialive");
   });
 });
 

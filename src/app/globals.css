@@ -27,6 +27,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-vivo: var(--vivo);
+  --color-vivo-fuerte: var(--vivo-fuerte);
   --color-codigo: var(--codigo);
   --color-codigo-fondo: var(--codigo-fondo);
   --color-exito: var(--exito);
@@ -84,7 +85,8 @@
   --border: #4a1550;
   --input: #4a1550;
   --ring: #e0549a;
-  --vivo: #ff3b30; /* punto y cartel EN VIVO */
+  --vivo: #ff3b30; /* punto de grabar y detalles en rojo */
+  --vivo-fuerte: #d7261e; /* rojo donde lleva letras blancas (EN VIVO, Salir en vivo, Terminar): contraste 5 a 1 */
   --codigo: #f5d90a; /* limón: lo importante (códigos) */
   --codigo-fondo: #1e0820;
   --exito: #5bbf60; /* confirmaciones y "Pagado" */
@@ -336,17 +338,6 @@
   }
 }
 
-/* Cargando: las ondas del toldo suben y bajan, escalonadas (quietas si se pidió reducir movimiento). */
-@keyframes toldo-ola {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-  }
-  30% {
-    transform: translateY(5px);
-  }
-}
 /* Esqueleto: un brillo recorre el bloque mientras carga. */
 @keyframes brillo-carga {
   from {
@@ -357,32 +348,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .toldo-ola {
-    animation: toldo-ola 1.1s ease-in-out infinite;
-  }
-  .toldo-ola:nth-child(3) {
-    animation-delay: 0.09s;
-  }
-  .toldo-ola:nth-child(4) {
-    animation-delay: 0.18s;
-  }
-  .toldo-ola:nth-child(5) {
-    animation-delay: 0.27s;
-  }
-  .toldo-ola:nth-child(6) {
-    animation-delay: 0.36s;
-  }
   .brillo-carga {
     background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.08) 50%, transparent 70%);
     background-size: 200% 100%;
     animation: brillo-carga 1.4s linear infinite;
   }
 }
-.toldo-ola rect,
-.toldo-ola circle {
-  transform-box: fill-box;
-}
-
 /* Aro de puesto en vivo: el borde gira y el contenido gira al revés para quedar quieto. */
 @keyframes aro-gira {
   to {

@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Esqueleto } from "@/components/marca/esqueleto";
+import { Cargando } from "@/components/marca/cargando";
 import { entrarConGoogle } from "@/app/auth/acciones";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { TarjetaPuesto } from "@/components/tiendas/tarjeta-puesto";
@@ -44,13 +44,7 @@ export default function SeguidosPage() {
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
       <h1 className="text-2xl font-extrabold">Seguidos</h1>
       <Suspense
-        fallback={
-          <div className="flex flex-col gap-3">
-            <Esqueleto className="h-24" />
-            <Esqueleto className="h-24" />
-            <Esqueleto className="h-24" />
-          </div>
-        }
+        fallback={<Cargando />}
       >
         <ContenidoSeguidos />
       </Suspense>

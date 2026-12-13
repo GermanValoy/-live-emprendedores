@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { Cargando } from "@/components/marca/cargando";
 import { Button } from "@/components/ui/button";
 import { formatFechaTucuman } from "@/lib/format/fecha";
 import { alServidor } from "@/lib/red";
@@ -63,7 +64,7 @@ export function PanelCuentas({ cuentas }: { cuentas: FilaCuenta[] }) {
               </Button>
               {abierta === c.userId &&
                 (mensajes === null ? (
-                  <p className="text-sm text-muted-foreground">Cargando…</p>
+                  <Cargando chico />
                 ) : mensajes.length === 0 ? (
                   <p className="text-sm text-muted-foreground">Sin mensajes.</p>
                 ) : (

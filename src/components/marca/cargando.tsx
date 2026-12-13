@@ -1,26 +1,26 @@
-import { COLORES } from "@/lib/marca/colores";
+import { LogoTfl } from "@/components/marca/logo-tfl";
 
-/** Cargando de la marca: un toldo de 5 ondas que sube y baja, escalonadas (como en la maqueta). */
-export function Cargando({ texto }: { texto?: string }) {
+/**
+ * Cargando de la marca: la misma animación de la apertura (el logo TFL se arma y "tu feria live" sube),
+ * y después el punto de grabar sigue latiendo mientras dura la carga. Quieto si se pidió reducir movimiento.
+ */
+export function Cargando({ texto, chico = false }: { texto?: string; chico?: boolean }) {
   return (
     <div
       role="status"
       aria-label={texto ? undefined : "Cargando"}
-      className="flex flex-col items-center gap-3 py-8"
+      className={`flex flex-col items-center ${chico ? "gap-1 py-3" : "gap-2 py-10"}`}
     >
-      <svg viewBox="0 -4 120 50" width={120} aria-hidden="true" className="h-auto w-[120px]">
-        <rect x="-2" y="-4" width="124" height="6" rx="3" fill={COLORES.berenjenaClara} />
-        {[0, 1, 2, 3, 4].map((i) => {
-          const color = i % 2 ? COLORES.limon : COLORES.lapacho;
-          return (
-            <g key={i} className="toldo-ola">
-              <rect x={i * 24} y="0" width="24.5" height="30" fill={color} />
-              <circle cx={i * 24 + 12} cy="30" r="12" fill={color} />
-            </g>
-          );
-        })}
-      </svg>
-      {texto ? <p className="text-sm text-muted-foreground">{texto}</p> : null}
+      <LogoTfl tamano={chico ? 56 : 96} conFondo={false} className="apertura-logo" />
+      <div
+        aria-hidden="true"
+        className={`apertura-palabra flex gap-[.25em] font-extrabold tracking-tight text-foreground ${chico ? "text-base" : "text-xl"}`}
+      >
+        <span>tu</span>
+        <span>feria</span>
+        <span className="text-limon">live</span>
+      </div>
+      {texto ? <p className="mt-1 text-sm text-muted-foreground">{texto}</p> : null}
     </div>
   );
 }

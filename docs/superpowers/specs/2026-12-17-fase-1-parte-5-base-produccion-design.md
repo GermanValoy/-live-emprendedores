@@ -1,6 +1,6 @@
 # Fase 1 · Parte 5 — Base de producción separada
 
-> Estado: borrador para aprobar (2026-12-17). Primera pieza de la Parte 5 (ver el orden en `2026-12-17-fase-1-parte-5-presentacion-design.md`, sección 1).
+> Estado: **aprobado por el dueño (2026-12-17)**. Primera pieza de la Parte 5 (ver el orden en `2026-12-17-fase-1-parte-5-presentacion-design.md`, sección 1).
 
 ## 1. Para qué
 
@@ -57,7 +57,7 @@ El proyecto de producción:
 
 ### 3.2 Armar producción
 
-Las 31 migraciones ya recrean todo:
+Las 30 migraciones ya recrean todo:
 - tablas, permisos (RLS) y funciones;
 - los buckets `tienda-fotos` y `comprobantes`;
 - las tareas de cada minuto (`cron`);

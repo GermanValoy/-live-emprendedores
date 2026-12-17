@@ -1,6 +1,6 @@
 # Fase 1 · Parte 5 — Presentación "Cómo funciona"
 
-> Estado: borrador para aprobar (2026-12-17). Parte 5 = preparación del piloto.
+> Estado: **aprobado por el dueño (2026-12-17)**. Parte 5 = preparación del piloto.
 
 ## 1. La Parte 5 y su orden
 

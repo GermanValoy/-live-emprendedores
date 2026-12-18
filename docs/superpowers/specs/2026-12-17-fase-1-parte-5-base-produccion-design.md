@@ -117,7 +117,8 @@ Hay que evitar que el plan gratis la pause tras una semana sin uso.
 
 **Comando `npm run copia:restaurar`**:
 - vuelca una copia sobre una base **vacía con las migraciones aplicadas**;
-- se prueba restaurando una copia en el proyecto de pruebas antes del piloto: una copia que nunca se restauró no es una copia;
+- se ensaya antes del piloto **con la copia de producción hecha después de la prueba de humo, restaurada en pruebas con `--vaciar`** (después se corren las pruebas de integración). Nunca se ensaya sobre producción. Pruebas nunca está vacía, y vaciarla no pierde nada, porque las pruebas crean sus propios datos: una copia que nunca se restauró no es una copia;
+- `--vaciar` se rechaza en producción; restaurar sobre una base con datos sin `--vaciar` también se rechaza;
 - pide confirmación escrita.
 
 ### 3.5 Que las pruebas nunca toquen producción

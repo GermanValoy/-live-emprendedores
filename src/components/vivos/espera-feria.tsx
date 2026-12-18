@@ -22,7 +22,8 @@ function Letras({ texto, desde }: { texto: string; desde: number }) {
           className="espera-letra"
           style={{ animationDelay: `${(desde + i * 0.05).toFixed(2)}s` }}
         >
-          {letra}
+          {/* Cada letra es inline-block: un espacio común solo quedaría sin ancho ("porvenir"). */}
+          {letra === " " ? "\u00A0" : letra}
         </span>
       ))}
     </>

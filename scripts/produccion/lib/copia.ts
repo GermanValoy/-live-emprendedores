@@ -40,3 +40,16 @@ export function estaDentro(ruta: string, carpeta: string): boolean {
 export function columnasCopiables(cols: { nombre: string; generada: boolean }[]): string[] {
   return cols.filter((c) => !c.generada).map((c) => c.nombre);
 }
+
+// Une la carpeta con el nombre de un objeto de Storage; si el nombre intenta salir de la carpeta, falla.
+export function rutaSegura(base: string, ruta: string): string {
+  const segmentos = ruta.split("/");
+  if (segmentos.some((s) => s === "" || s === "." || s === ".." || s.includes("\\"))) {
+    throw new Error("Un archivo tiene un nombre raro y no lo copio (intenta salir de la carpeta).");
+  }
+  const destino = path.join(base, ...segmentos);
+  if (!estaDentro(destino, base) || path.resolve(destino) === path.resolve(base)) {
+    throw new Error("Un archivo tiene un nombre raro y no lo copio (intenta salir de la carpeta).");
+  }
+  return destino;
+}

@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import type { Readable } from "node:stream";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import postgres from "postgres";
-import { carpetaBase, columnasCopiables, estaDentro, nombreCarpeta, TABLAS_AUTH, type Manifiesto } from "./lib/copia";
+import { carpetaBase, columnasCopiables, estaDentro, nombreCarpeta, rutaSegura, TABLAS_AUTH, type Manifiesto } from "./lib/copia";
 import { leerEntorno } from "./lib/entorno";
 import { ocultarSecretos } from "./lib/ocultar";
 
@@ -19,9 +19,13 @@ function volcar(origen: Readable, archivo: string): Promise<void> {
   return new Promise((resolver, rechazar) => {
     const salida = createWriteStream(archivo);
     origen.on("data", (trozo) => salida.write(trozo));
-    origen.on("error", rechazar);
+    origen.on("error", (e) => {
+      salida.destroy();
+      rechazar(e);
+    });
     salida.on("error", rechazar);
-    origen.on("end", () => salida.end(() => resolver()));
+    // end() avisa con el error si el disco falló al vaciar: nunca dar por buena una copia cortada.
+    origen.on("end", () => salida.end((err?: Error | null) => (err ? rechazar(err) : resolver())));
   });
 }
 
@@ -68,32 +72,34 @@ async function main(): Promise<number> {
   let migraciones = 0;
   const sql = postgres(entorno.databaseUrl, { max: 1 });
   try {
-    const publicas = await sql<{ tabla: string }[]>`
-      select table_name as tabla from information_schema.tables
-      where table_schema = 'public' and table_type = 'BASE TABLE' order by table_name`;
-    const todas = [...publicas.map((t) => `public.${t.tabla}`), ...TABLAS_AUTH];
+    // Una sola "foto" de la base (solo lectura): todas las tablas y los conteos salen del mismo instante.
+    await sql.begin("isolation level repeatable read read only", async (tx) => {
+      const publicas = await tx<{ tabla: string }[]>`
+        select table_name as tabla from information_schema.tables
+        where table_schema = 'public' and table_type = 'BASE TABLE' order by table_name`;
+      const todas = [...publicas.map((t) => `public.${t.tabla}`), ...TABLAS_AUTH];
 
-    for (const completa of todas) {
-      const [esquema = "", tabla = ""] = completa.split(".");
-      const cols = await sql<{ nombre: string; generada: boolean }[]>`
-        select column_name as nombre, (is_generated = 'ALWAYS') as generada
-        from information_schema.columns
-        where table_schema = ${esquema} and table_name = ${tabla} order by ordinal_position`;
-      const copiables = columnasCopiables([...cols]);
-      const flujo = await sql`copy (select ${sql(copiables)} from ${sql(completa)}) to stdout with (format csv, header)`.readable();
-      await volcar(flujo, join(carpeta, "tablas", `${completa}.csv`));
-      const [fila] = await sql<{ n: number }[]>`select count(*)::int as n from ${sql(completa)}`;
-      const n = fila?.n ?? 0;
-      tablas[completa] = n;
-      console.log(`  ${completa}: ${n} filas`);
-    }
+      for (const completa of todas) {
+        const [esquema = "", tabla = ""] = completa.split(".");
+        const cols = await tx<{ nombre: string; generada: boolean }[]>`
+          select column_name as nombre, (is_generated = 'ALWAYS') as generada
+          from information_schema.columns
+          where table_schema = ${esquema} and table_name = ${tabla} order by ordinal_position`;
+        const copiables = columnasCopiables([...cols]);
+        const flujo = await tx`copy (select ${tx(copiables)} from ${tx(completa)}) to stdout with (format csv, header)`.readable();
+        await volcar(flujo, join(carpeta, "tablas", `${completa}.csv`));
+        const [fila] = await tx<{ n: number }[]>`select count(*)::int as n from ${tx(completa)}`;
+        const n = fila?.n ?? 0;
+        tablas[completa] = n;
+        console.log(`  ${completa}: ${n} filas`);
+      }
 
-    try {
-      const [fila] = await sql<{ n: number }[]>`select count(*)::int as n from drizzle.__drizzle_migrations`;
-      migraciones = fila?.n ?? 0;
-    } catch {
-      migraciones = 0;
-    }
+      const [hay] = await tx<{ existe: boolean }[]>`select to_regclass('drizzle.__drizzle_migrations') is not null as existe`;
+      if (hay?.existe) {
+        const [fila] = await tx<{ n: number }[]>`select count(*)::int as n from drizzle.__drizzle_migrations`;
+        migraciones = fila?.n ?? 0;
+      }
+    });
   } catch (e) {
     console.error(`✗ No pude copiar la base: ${ocultarSecretos(e instanceof Error ? e.message : String(e), secretos)}`);
     return 1;
@@ -111,7 +117,7 @@ async function main(): Promise<number> {
       for (const ruta of rutas) {
         const { data, error } = await cliente.storage.from(bucket).download(ruta);
         if (error || !data) throw new Error(`No pude bajar ${bucket}/${ruta}: ${error?.message ?? "sin datos"}`);
-        const destinoArchivo = join(carpeta, "archivos", bucket, ...ruta.split("/"));
+        const destinoArchivo = rutaSegura(join(carpeta, "archivos", bucket), ruta);
         await mkdir(dirname(destinoArchivo), { recursive: true });
         await writeFile(destinoArchivo, Buffer.from(await data.arrayBuffer()));
       }

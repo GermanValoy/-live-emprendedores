@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { carpetaBase, columnasCopiables, estaDentro, nombreCarpeta } from "./copia";
+import { carpetaBase, columnasCopiables, estaDentro, nombreCarpeta, rutaSegura } from "./copia";
 
 describe("copia", () => {
   it("usa Documents si existe", () =>
@@ -23,5 +23,12 @@ describe("copia", () => {
         { nombre: "confirmed_at", generada: true },
       ]),
     ).toEqual(["id"]);
+  });
+  it("rutaSegura acepta nombres normales y rechaza los que se escapan", () => {
+    expect(rutaSegura("C:/copia/archivos/b", "a/b.jpg")).toBe(path.join("C:/copia/archivos/b", "a", "b.jpg"));
+    expect(() => rutaSegura("C:/copia/archivos/b", "a/../../x")).toThrow();
+    expect(() => rutaSegura("C:/copia/archivos/b", "../x")).toThrow();
+    expect(() => rutaSegura("C:/copia/archivos/b", "a//x")).toThrow();
+    expect(() => rutaSegura("C:/copia/archivos/b", "a\\..\\x")).toThrow();
   });
 });

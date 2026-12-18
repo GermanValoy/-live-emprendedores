@@ -95,3 +95,62 @@ export function tipoDeArchivo(ruta: string): string {
   if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
   return "application/octet-stream";
 }
+
+export type Opciones = { carpeta: string; destino: Destino; vaciar: boolean; soloArchivos: boolean };
+
+export const USO =
+  "Uso: npm run copia:restaurar -- <carpeta de la copia> --destino produccion|pruebas [--vaciar | --solo-archivos]";
+
+// Devuelve las opciones, o un texto que explica qué está mal.
+export function leerOpciones(args: string[]): Opciones | string {
+  let carpeta: string | undefined;
+  let destino: string | undefined;
+  let vaciar = false;
+  let soloArchivos = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i] ?? "";
+    if (a === "--vaciar") vaciar = true;
+    else if (a === "--solo-archivos") soloArchivos = true;
+    else if (a === "--destino") destino = args[++i];
+    else if (a.startsWith("--")) return `No conozco la opción ${a}. ${USO}`;
+    else if (carpeta === undefined) carpeta = a;
+    else return `Sobra "${a}". ${USO}`;
+  }
+  if (!carpeta) return `Falta la carpeta de la copia. ${USO}`;
+  if (destino !== "produccion" && destino !== "pruebas") return `Falta --destino produccion o --destino pruebas. ${USO}`;
+  if (vaciar && soloArchivos) return `--vaciar y --solo-archivos no se pueden usar juntas. ${USO}`;
+  return { carpeta, destino, vaciar, soloArchivos };
+}
+
+export type FallaArchivo = { bucket: string; ruta: string; motivo: string };
+
+// Las líneas finales: qué quedó bien, qué falta y cómo terminar.
+export function resumenFinal(o: {
+  base: "restaurada" | "salteada";
+  diferenciasTablas: string[];
+  diferenciasArchivos: string[];
+  fallas: FallaArchivo[];
+  vaciadoFallido: string[];
+  comandoRetomar: string;
+}): { lineas: string[]; codigo: 0 | 1 } {
+  const lineas: string[] = [];
+  if (o.base === "restaurada") {
+    lineas.push(
+      o.diferenciasTablas.length === 0
+        ? "✓ La base quedó restaurada."
+        : `✗ La base no coincide con la copia en ${o.diferenciasTablas.length} tablas (ver arriba).`,
+    );
+  }
+  for (const bucket of o.vaciadoFallido) {
+    lineas.push(`✗ No pude vaciar ${bucket} antes de subir: pueden haber quedado archivos viejos.`);
+  }
+  const porBucket = new Map<string, number>();
+  for (const f of o.fallas) porBucket.set(f.bucket, (porBucket.get(f.bucket) ?? 0) + 1);
+  for (const [bucket, n] of porBucket) lineas.push(`✗ Faltan ${n} archivos de ${bucket}.`);
+  const archivosMal = o.fallas.length > 0 || o.diferenciasArchivos.length > 0;
+  if (o.fallas.length === 0 && o.diferenciasArchivos.length > 0) lineas.push("✗ Los archivos no coinciden con la copia (ver arriba).");
+  if (!archivosMal && o.vaciadoFallido.length === 0) lineas.push("✓ Los archivos quedaron completos.");
+  if (archivosMal) lineas.push(`Para terminar de subir los archivos (sin tocar la base), corré: ${o.comandoRetomar}`);
+  const codigo = o.diferenciasTablas.length > 0 || archivosMal || o.vaciadoFallido.length > 0 ? 1 : 0;
+  return { lineas, codigo };
+}

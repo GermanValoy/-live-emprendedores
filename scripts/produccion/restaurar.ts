@@ -1,6 +1,7 @@
 // Restaura una copia hecha con copia:produccion.
-// Uso: npm run copia:restaurar -- <carpeta de la copia> --destino produccion|pruebas [--vaciar]
+// Uso: npm run copia:restaurar -- <carpeta de la copia> --destino produccion|pruebas [--vaciar | --solo-archivos]
 // Solo escribe sobre una base sin usuarios, o sobre la de pruebas con --vaciar. Nada se escribe antes de confirmar.
+// --solo-archivos no toca la base: sirve para terminar de subir los archivos si una restauración se cortó.
 import { createReadStream } from "node:fs";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
@@ -11,29 +12,18 @@ import postgres from "postgres";
 import { BUCKETS, listarArchivos } from "./lib/almacenamiento";
 import { confirmar } from "./lib/confirmar";
 import { estaDentro, rutaSegura, TABLAS_AUTH } from "./lib/copia";
-import { leerEntorno, type Destino } from "./lib/entorno";
+import { leerEntorno } from "./lib/entorno";
 import { ocultarSecretos } from "./lib/ocultar";
-import { columnasDelEncabezado, compararConteos, puedeRestaurar, tipoDeArchivo, validarManifiesto } from "./lib/restaurar";
-
-type Opciones = { carpeta: string; destino: Destino; vaciar: boolean };
-
-function leerOpciones(args: string[]): Opciones | string {
-  const uso = "Uso: npm run copia:restaurar -- <carpeta de la copia> --destino produccion|pruebas [--vaciar]";
-  let carpeta: string | undefined;
-  let destino: string | undefined;
-  let vaciar = false;
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i] ?? "";
-    if (a === "--vaciar") vaciar = true;
-    else if (a === "--destino") destino = args[++i];
-    else if (a.startsWith("--")) return `No conozco la opción ${a}. ${uso}`;
-    else if (carpeta === undefined) carpeta = a;
-    else return `Sobra "${a}". ${uso}`;
-  }
-  if (!carpeta) return `Falta la carpeta de la copia. ${uso}`;
-  if (destino !== "produccion" && destino !== "pruebas") return `Falta --destino produccion o --destino pruebas. ${uso}`;
-  return { carpeta, destino, vaciar };
-}
+import {
+  columnasDelEncabezado,
+  compararConteos,
+  leerOpciones,
+  puedeRestaurar,
+  resumenFinal,
+  tipoDeArchivo,
+  validarManifiesto,
+  type FallaArchivo,
+} from "./lib/restaurar";
 
 async function primeraLinea(archivo: string): Promise<string> {
   const lector = createInterface({ input: createReadStream(archivo), crlfDelay: Infinity });
@@ -73,7 +63,8 @@ async function main(): Promise<number> {
     console.error(`✗ ${opciones}`);
     return 1;
   }
-  const { carpeta, destino, vaciar } = opciones;
+  const { carpeta, destino, vaciar, soloArchivos } = opciones;
+  const comandoRetomar = `npm run copia:restaurar -- "${carpeta}" --destino ${destino} --solo-archivos`;
   // "--vaciar" con producción se rechaza antes de abrir ningún archivo de claves.
   const deEntrada = puedeRestaurar({ usuariosEnDestino: 0, destino, vaciar });
   if (!deEntrada.ok) {
@@ -100,6 +91,7 @@ async function main(): Promise<number> {
   }
 
   const sql = postgres(entorno.databaseUrl, { max: 1, onnotice: () => {} });
+  let baseRestaurada = false;
   try {
     // 1. Revisiones (solo lectura).
     const [hay] = await sql<{ existe: boolean }[]>`select to_regclass('drizzle.__drizzle_migrations') is not null as existe`;
@@ -115,11 +107,14 @@ async function main(): Promise<number> {
     }
     const manifiesto = valido.manifiesto;
 
-    const [usuarios] = await sql<{ n: number }[]>`select count(*)::int as n from auth.users`;
-    const permiso = puedeRestaurar({ usuariosEnDestino: usuarios?.n ?? 0, destino, vaciar });
-    if (!permiso.ok) {
-      console.error(`✗ ${permiso.motivo}`);
-      return 1;
+    // Con --solo-archivos no se escribe la base, así que da igual que ya tenga usuarios.
+    if (!soloArchivos) {
+      const [usuarios] = await sql<{ n: number }[]>`select count(*)::int as n from auth.users`;
+      const permiso = puedeRestaurar({ usuariosEnDestino: usuarios?.n ?? 0, destino, vaciar });
+      if (!permiso.ok) {
+        console.error(`✗ ${permiso.motivo}`);
+        return 1;
+      }
     }
 
     // Los nombres de tabla vienen de un archivo: solo acepto los que existen en el destino.
@@ -141,7 +136,7 @@ async function main(): Promise<number> {
     }
 
     const cargas: { tabla: string; columnas: string[]; archivo: string }[] = [];
-    for (const tabla of tablas) {
+    for (const tabla of soloArchivos ? [] : tablas) {
       const archivo = join(carpeta, "tablas", `${tabla}.csv`);
       let columnas: string[];
       try {
@@ -160,8 +155,14 @@ async function main(): Promise<number> {
 
     // 2. Confirmación.
     const nombre = destino === "produccion" ? "PRODUCCIÓN" : "pruebas";
-    console.log(`Copia del ${manifiesto.fecha}: ${tablas.length} tablas y ${subidas.length} archivos.`);
-    console.log(`Destino: la base de ${nombre} (${entorno.archivo}).`);
+    if (soloArchivos) {
+      console.log(`Copia del ${manifiesto.fecha}: ${subidas.length} archivos.`);
+      console.log(`Destino: los archivos de ${nombre} (${entorno.archivo}).`);
+      console.log("Con --solo-archivos: la base no se toca; se suben los archivos (los que ya están se reemplazan).");
+    } else {
+      console.log(`Copia del ${manifiesto.fecha}: ${tablas.length} tablas y ${subidas.length} archivos.`);
+      console.log(`Destino: la base de ${nombre} (${entorno.archivo}).`);
+    }
     if (vaciar) console.log("Con --vaciar: se BORRAN todos los usuarios, todas las tablas y todos los archivos de pruebas antes de cargar.");
     const esperado = vaciar ? "vaciar pruebas" : destino;
     if (!(await confirmar(`Para seguir escribí "${esperado}":`, esperado))) {
@@ -170,8 +171,8 @@ async function main(): Promise<number> {
     }
 
     // 3. La base, en una sola transacción: si algo falla, no queda nada a medias.
-    console.log("Cargando la base...");
-    await sql.begin(async (tx) => {
+    if (!soloArchivos) console.log("Cargando la base...");
+    if (!soloArchivos) await sql.begin(async (tx) => {
       // Sin disparadores ni claves foráneas mientras se carga, como en la guía de Supabase.
       await tx`set local session_replication_role = replica`;
       // Un solo TRUNCATE con todas las tablas: si se vaciaran de a una con CASCADE,
@@ -214,54 +215,94 @@ async function main(): Promise<number> {
       }
       if (secuencias.length > 0) console.log(`  ${secuencias.length} secuencias al día`);
     });
+    baseRestaurada = !soloArchivos;
 
     // 4. Los archivos.
     const cliente = createClient(entorno.supabaseUrl, entorno.secretKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    // Un archivo que falla no corta todo: se anota, se sigue con el resto y se informa al final.
+    const vaciadoFallido: string[] = [];
     if (vaciar) {
       for (const bucket of BUCKETS) {
-        const rutas = await listarArchivos(cliente, bucket);
-        for (let i = 0; i < rutas.length; i += 100) {
-          const { error } = await cliente.storage.from(bucket).remove(rutas.slice(i, i + 100));
-          if (error) throw new Error(`No pude vaciar ${bucket}: ${error.message}`);
+        try {
+          const rutas = await listarArchivos(cliente, bucket);
+          for (let i = 0; i < rutas.length; i += 100) {
+            const { error } = await cliente.storage.from(bucket).remove(rutas.slice(i, i + 100));
+            if (error) throw new Error(error.message);
+          }
+          console.log(`  ${bucket}: ${rutas.length} archivos borrados`);
+        } catch (e) {
+          vaciadoFallido.push(bucket);
+          console.error(`  ✗ No pude vaciar ${bucket}: ${ocultar(e)}`);
         }
-        console.log(`  ${bucket}: ${rutas.length} archivos borrados`);
       }
     }
     console.log("Subiendo los archivos...");
+    const fallas: FallaArchivo[] = [];
     for (const { bucket, ruta, completa } of subidas) {
-      const { error } = await cliente.storage
-        .from(bucket)
-        .upload(ruta, await readFile(completa), { upsert: true, contentType: tipoDeArchivo(ruta) });
-      if (error) throw new Error(`No pude subir ${bucket}/${ruta}: ${error.message}`);
+      try {
+        const { error } = await cliente.storage
+          .from(bucket)
+          .upload(ruta, await readFile(completa), { upsert: true, contentType: tipoDeArchivo(ruta) });
+        if (error) throw new Error(error.message);
+      } catch (e) {
+        const motivo = ocultar(e);
+        fallas.push({ bucket, ruta, motivo });
+        if (fallas.length <= 20) console.error(`  ✗ No pude subir ${bucket}/${ruta}: ${motivo}`);
+      }
     }
+    if (fallas.length > 20) console.error(`  ✗ ...y ${fallas.length - 20} archivos más que no se pudieron subir.`);
 
     // 5. Conteos: lo que quedó tiene que ser lo que traía la copia.
     const obtenido: Record<string, number> = {};
-    const esperadoConteos: Record<string, number> = {};
-    for (const tabla of tablas) {
+    const esperadoTablas: Record<string, number> = {};
+    const esperadoArchivos: Record<string, number> = {};
+    for (const tabla of soloArchivos ? [] : tablas) {
       const [fila] = await sql<{ n: number }[]>`select count(*)::int as n from ${sql(tabla)}`;
       obtenido[tabla] = fila?.n ?? 0;
-      esperadoConteos[tabla] = manifiesto.tablas[tabla] ?? 0;
+      esperadoTablas[tabla] = manifiesto.tablas[tabla] ?? 0;
     }
+    const sinContar: string[] = [];
     for (const bucket of BUCKETS) {
-      obtenido[`archivos ${bucket}`] = (await listarArchivos(cliente, bucket)).length;
-      esperadoConteos[`archivos ${bucket}`] = manifiesto.archivos[bucket] ?? 0;
+      const clave = `archivos ${bucket}`;
+      esperadoArchivos[clave] = manifiesto.archivos[bucket] ?? 0;
+      try {
+        obtenido[clave] = (await listarArchivos(cliente, bucket)).length;
+      } catch (e) {
+        sinContar.push(`${clave}: no pude contarlos (${ocultar(e)})`);
+      }
     }
-    const diferencias = compararConteos(esperadoConteos, obtenido);
-    for (const clave of Object.keys(esperadoConteos)) {
+    const diferenciasTablas = compararConteos(esperadoTablas, obtenido);
+    const diferenciasArchivos = [
+      ...sinContar,
+      ...compararConteos(
+        Object.fromEntries(Object.entries(esperadoArchivos).filter(([c]) => !sinContar.some((x) => x.startsWith(`${c}:`)))),
+        obtenido,
+      ),
+    ];
+    const diferencias = [...diferenciasTablas, ...diferenciasArchivos];
+    for (const clave of [...Object.keys(esperadoTablas), ...Object.keys(esperadoArchivos)]) {
       const mal = diferencias.find((d) => d.startsWith(`${clave}:`));
       console.log(mal ? `  ✗ ${mal}` : `  ✓ ${clave}: ${obtenido[clave]}`);
     }
-    if (diferencias.length > 0) {
-      console.error(`✗ ${diferencias.length} conteos no coinciden.`);
-      return 1;
-    }
-    console.log("✓ Restaurada: todos los conteos coinciden.");
-    return 0;
+    const resumen = resumenFinal({
+      base: soloArchivos ? "salteada" : "restaurada",
+      diferenciasTablas,
+      diferenciasArchivos,
+      fallas,
+      vaciadoFallido,
+      comandoRetomar,
+    });
+    for (const linea of resumen.lineas) (resumen.codigo === 0 ? console.log : console.error)(linea);
+    return resumen.codigo;
   } catch (e) {
     console.error(`✗ No pude restaurar: ${ocultar(e)}`);
+    if (baseRestaurada) {
+      // La base ya se confirmó: decirlo claro, y cómo terminar sin volver a cargarla.
+      console.error("✓ La base quedó restaurada; lo que falló fue después (archivos o conteos).");
+      console.error(`Para terminar de subir los archivos (sin tocar la base), corré: ${comandoRetomar}`);
+    }
     return 1;
   } finally {
     await sql.end();

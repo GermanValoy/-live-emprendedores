@@ -5,13 +5,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import type { Readable } from "node:stream";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import postgres from "postgres";
 import { carpetaBase, columnasCopiables, estaDentro, nombreCarpeta, rutaSegura, TABLAS_AUTH, type Manifiesto } from "./lib/copia";
+import { BUCKETS, listarArchivos } from "./lib/almacenamiento";
 import { leerEntorno } from "./lib/entorno";
 import { ocultarSecretos } from "./lib/ocultar";
-
-const BUCKETS = ["tienda-fotos", "comprobantes"];
 
 // Se lee en modo "data" (sin pausar la conexión): con pipeline(), postgres.js a veces
 // pausaba el socket de más y la copia se colgaba. Las tablas son chicas, entra en memoria.
@@ -27,21 +26,6 @@ function volcar(origen: Readable, archivo: string): Promise<void> {
     // end() avisa con el error si el disco falló al vaciar: nunca dar por buena una copia cortada.
     origen.on("end", () => salida.end((err?: Error | null) => (err ? rechazar(err) : resolver())));
   });
-}
-
-async function listarArchivos(cliente: SupabaseClient, bucket: string, prefijo = ""): Promise<string[]> {
-  const rutas: string[] = [];
-  for (let offset = 0; ; offset += 1000) {
-    const { data, error } = await cliente.storage.from(bucket).list(prefijo, { limit: 1000, offset });
-    if (error) throw new Error(`No pude listar ${bucket}/${prefijo}: ${error.message}`);
-    for (const e of data) {
-      const ruta = prefijo ? `${prefijo}/${e.name}` : e.name;
-      if (e.id === null) rutas.push(...(await listarArchivos(cliente, bucket, ruta)));
-      else rutas.push(ruta);
-    }
-    if (data.length < 1000) break;
-  }
-  return rutas;
 }
 
 async function main(): Promise<number> {

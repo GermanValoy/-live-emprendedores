@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseEnv } from "@/lib/supabase/env";
 
 // Vercel lo llama una vez por día para que la base de Supabase no se duerma por falta de uso.
-export const dynamic = "force-dynamic";
+// No lleva "dynamic": con cacheComponents, leer la petición ya la hace dinámica.
 
 function claveValida(recibida: string | null): boolean {
   const secreto = process.env.CRON_SECRET;

@@ -4,7 +4,7 @@ import { createWriteStream, existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { pipeline } from "node:stream/promises";
+import type { Readable } from "node:stream";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import postgres from "postgres";
 import { carpetaBase, columnasCopiables, estaDentro, nombreCarpeta, TABLAS_AUTH, type Manifiesto } from "./lib/copia";
@@ -12,6 +12,18 @@ import { leerEntorno } from "./lib/entorno";
 import { ocultarSecretos } from "./lib/ocultar";
 
 const BUCKETS = ["tienda-fotos", "comprobantes"];
+
+// Se lee en modo "data" (sin pausar la conexión): con pipeline(), postgres.js a veces
+// pausaba el socket de más y la copia se colgaba. Las tablas son chicas, entra en memoria.
+function volcar(origen: Readable, archivo: string): Promise<void> {
+  return new Promise((resolver, rechazar) => {
+    const salida = createWriteStream(archivo);
+    origen.on("data", (trozo) => salida.write(trozo));
+    origen.on("error", rechazar);
+    salida.on("error", rechazar);
+    origen.on("end", () => salida.end(() => resolver()));
+  });
+}
 
 async function listarArchivos(cliente: SupabaseClient, bucket: string, prefijo = ""): Promise<string[]> {
   const rutas: string[] = [];
@@ -69,7 +81,7 @@ async function main(): Promise<number> {
         where table_schema = ${esquema} and table_name = ${tabla} order by ordinal_position`;
       const copiables = columnasCopiables([...cols]);
       const flujo = await sql`copy (select ${sql(copiables)} from ${sql(completa)}) to stdout with (format csv, header)`.readable();
-      await pipeline(flujo, createWriteStream(join(carpeta, "tablas", `${completa}.csv`)));
+      await volcar(flujo, join(carpeta, "tablas", `${completa}.csv`));
       const [fila] = await sql<{ n: number }[]>`select count(*)::int as n from ${sql(completa)}`;
       const n = fila?.n ?? 0;
       tablas[completa] = n;

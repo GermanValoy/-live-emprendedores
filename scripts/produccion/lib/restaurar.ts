@@ -30,7 +30,7 @@ export function validarManifiesto(
   if (o.migraciones !== migracionesDestino) {
     return {
       ok: false,
-      motivo: `La copia se hizo con ${o.migraciones} migraciones y el destino tiene ${migracionesDestino}. Tienen que ser iguales.`,
+      motivo: `La copia se hizo con ${o.migraciones} migraciones y el destino tiene ${migracionesDestino}. Tienen que ser iguales. Usá una copia hecha después de la última migración, o pedí ayuda.`,
     };
   }
   return {
@@ -54,6 +54,20 @@ export function puedeRestaurar(o: {
     };
   }
   return { ok: true };
+}
+
+export type ClaveExterna = { esquema: string; tabla: string; referida: string };
+
+// El TRUNCATE ... CASCADE también vaciaría tablas de otros esquemas que apunten a las que se vacían.
+// Si hay alguna (fuera de public y auth), se frena antes de escribir.
+export function revisarClavesExternas(claves: ClaveExterna[]): { ok: true } | { ok: false; motivo: string } {
+  const ajenas = claves.filter((c) => c.esquema !== "public" && c.esquema !== "auth");
+  if (ajenas.length === 0) return { ok: true };
+  const lista = ajenas.map((c) => `${c.esquema}.${c.tabla} (apunta a ${c.referida})`).join(", ");
+  return {
+    ok: false,
+    motivo: `Vaciar las tablas también borraría datos de otros esquemas que dependen de ellas: ${lista}. No sigo y no se escribió nada. Pedí ayuda.`,
+  };
 }
 
 // Una línea por cada diferencia; vacío quiere decir que coincide todo.

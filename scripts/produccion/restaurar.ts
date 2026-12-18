@@ -20,6 +20,7 @@ import {
   leerOpciones,
   puedeRestaurar,
   resumenFinal,
+  revisarClavesExternas,
   tipoDeArchivo,
   validarManifiesto,
   type FallaArchivo,
@@ -153,6 +154,29 @@ async function main(): Promise<number> {
       for (const a of await archivosDe(join(carpeta, "archivos", bucket))) subidas.push({ bucket, ...a });
     }
 
+    // Un solo TRUNCATE con todas las tablas: si se vaciaran de a una con CASCADE,
+    // vaciar auth.users al final borraría lo ya cargado en public.
+    const aVaciar = new Set<string>(tablas);
+    if (vaciar) for (const t of [...todasPublicas, "auth.users"]) aVaciar.add(t);
+
+    // CASCADE también vaciaría tablas de otros esquemas que apunten a estas: se revisa antes de escribir.
+    if (!soloArchivos) {
+      const claves = await sql<{ esquema: string; tabla: string; referida: string }[]>`
+        select cn.nspname as esquema, c.relname as tabla, format('%s.%s', rn.nspname, r.relname) as referida
+        from pg_constraint k
+        join pg_class c on c.oid = k.conrelid
+        join pg_namespace cn on cn.oid = c.relnamespace
+        join pg_class r on r.oid = k.confrelid
+        join pg_namespace rn on rn.oid = r.relnamespace
+        where k.contype = 'f'
+          and format('%s.%s', rn.nspname, r.relname) = any(${[...aVaciar]}::text[])`;
+      const revision = revisarClavesExternas(claves);
+      if (!revision.ok) {
+        console.error(`✗ ${revision.motivo}`);
+        return 1;
+      }
+    }
+
     // 2. Confirmación.
     const nombre = destino === "produccion" ? "PRODUCCIÓN" : "pruebas";
     if (soloArchivos) {
@@ -175,10 +199,6 @@ async function main(): Promise<number> {
     if (!soloArchivos) await sql.begin(async (tx) => {
       // Sin disparadores ni claves foráneas mientras se carga, como en la guía de Supabase.
       await tx`set local session_replication_role = replica`;
-      // Un solo TRUNCATE con todas las tablas: si se vaciaran de a una con CASCADE,
-      // vaciar auth.users al final borraría lo ya cargado en public.
-      const aVaciar = new Set<string>(tablas);
-      if (vaciar) for (const t of [...todasPublicas, "auth.users"]) aVaciar.add(t);
       await tx`truncate ${tx([...aVaciar])} cascade`;
 
       for (const { tabla, columnas, archivo } of cargas) {

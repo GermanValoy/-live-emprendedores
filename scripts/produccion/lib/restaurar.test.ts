@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   columnasDelEncabezado,
   compararConteos,
+  revisarClavesExternas,
   leerOpciones,
   puedeRestaurar,
   resumenFinal,
@@ -17,6 +18,21 @@ describe("restaurar", () => {
     const r = validarManifiesto(m, 31);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.motivo).toMatch(/30.*31/);
+  });
+  it("el mensaje de migraciones distintas dice qué hacer", () => {
+    const r = validarManifiesto(m, 31);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.motivo).toMatch(/hecha después de la última migración.*pedí ayuda/);
+  });
+  it("sin claves foráneas de otros esquemas, sigue", () => {
+    expect(revisarClavesExternas([{ esquema: "public", tabla: "x", referida: "public.stores" }]).ok).toBe(true);
+    expect(revisarClavesExternas([{ esquema: "auth", tabla: "identities", referida: "auth.users" }]).ok).toBe(true);
+    expect(revisarClavesExternas([]).ok).toBe(true);
+  });
+  it("con una clave foránea de otro esquema, frena y la nombra", () => {
+    const r = revisarClavesExternas([{ esquema: "extra", tabla: "notas", referida: "public.stores" }]);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.motivo).toMatch(/extra\.notas.*public\.stores/);
   });
   it("rechaza algo que no es un manifiesto", () => expect(validarManifiesto({ hola: 1 }, 30).ok).toBe(false));
   it("rechaza conteos que no son números", () =>

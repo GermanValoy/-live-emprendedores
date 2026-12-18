@@ -26,6 +26,7 @@ Reglas de oro:
    npm run db:migrate:produccion
    ```
    Te pide que escribas `produccion` para confirmar. No muestra la dirección ni la clave.
+5. **Cada vez que corras `npm run db:migrate:produccion`, hacé enseguida `npm run copia:produccion`.** Una copia vieja no se puede restaurar sobre una base que ya tiene migraciones más nuevas (el comando se niega), así que la copia más reciente tiene que ser siempre posterior a la última migración.
 
 ### Paso 3. Login con Google
 1. En Supabase (proyecto nuevo) → Authentication → Sign In / Providers → **Google**: prendelo y cargá el mismo Client ID y Client Secret que usa el proyecto de pruebas.
@@ -92,6 +93,7 @@ npm run copia:produccion
 - Guarda todas las tablas, las cuentas y los archivos (fotos y comprobantes).
 - Lo deja en tu carpeta de Documentos, en `Documentos\TuFeriaLive-copias\AAAA-MM-DD_HHmm\` (hora de Tucumán). Si intentás guardarla dentro del proyecto, se niega.
 - Al terminar te dice cuántas filas y archivos copió.
+- Además de la semanal, hacé una copia **cada vez que corras `npm run db:migrate:produccion`**: las copias hechas antes de una migración nueva ya no se pueden restaurar.
 - **Esa carpeta tiene datos privados** (alias, direcciones, comprobantes): nunca la subas a GitHub ni la compartas.
 
 ## Parte C. Si algo se rompe
@@ -104,7 +106,10 @@ npm run copia:produccion
    ```
    - Si la base de destino ya tiene datos, se niega. En producción **nunca** se acepta `--vaciar`.
    - Si se corta a mitad de camino mientras sube los archivos, el comando te muestra la línea exacta para seguir. Es la misma con `--solo-archivos`, que no toca la base y solo termina de subir los archivos que faltan.
-4. Actualizá las variables "Production" de Vercel con el proyecto nuevo, repetí los Pasos 3 y 4 para el login, y corré `npm run produccion:revisar`.
+4. Actualizá las variables "Production" de Vercel con el proyecto nuevo y hacé un **Redeploy** en Vercel (Deployments → los tres puntitos del último → Redeploy): sin eso la página sigue usando las claves viejas.
+5. Repetí los Pasos 3 y 4 para el login.
+6. Repetí el **Paso 6** con la dirección del proyecto nuevo (en `.env.local` y en el secreto de GitHub), para que las pruebas sigan sin poder tocar producción.
+7. Corré `npm run produccion:revisar`.
 
 ## Cuándo pasar al plan Pro (25 USD/mes)
 

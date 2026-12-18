@@ -1,7 +1,9 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import { asegurarQueNoEsProduccion } from "./tests/helpers/entorno-prueba";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+asegurarQueNoEsProduccion(process.env);
 
 const enCI = !!process.env.CI;
 /** Pruebas que necesitan cámara y micrófono (la pantalla para salir en vivo y la sala). */

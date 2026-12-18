@@ -60,7 +60,11 @@ DATABASE_URL=
 CLOUDFLARE_ACCOUNT_ID=
 CLOUDFLARE_STREAM_API_TOKEN=   # se crea en la Fase 1
 CLOUDFLARE_AI_API_TOKEN=       # Parte 4: la voz (Whisper de Cloudflare Workers AI); solo en el servidor
+CRON_SECRET=                   # solo letras y números; solo en Vercel (Production): protege /api/despierta
+SUPABASE_URL_PRODUCCION=       # dirección de la base de producción; en .env.local y en los secretos de GitHub, para que las pruebas se nieguen a correr contra producción
 ```
+
+Hay **dos proyectos de Supabase**: pruebas (`.env.local`, CI, Preview/Development de Vercel) y producción (`.env.produccion.local`, solo lo leen los comandos de `scripts/produccion/`, y las variables Production de Vercel). Guía para el dueño: `docs/produccion.md`.
 
 Mantener un `.env.example` con los nombres y sin valores.
 
@@ -171,7 +175,8 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 - La base no controla el formato de las rutas de fotos ni impide saltar pasos del recorrido manipulando el navegador.
 - Si se pierde la respuesta al abrir el puesto, el reintento dice "Esta invitación ya se usó." aunque la tienda se creó.
 - Vista previa con foto al compartir el link de una tienda por WhatsApp.
-- Antes del piloto: proyecto de Supabase separado para producción y plan pago (para que no se pause). Hoy las pruebas automáticas escriben en la misma base que usa la página publicada: mientras corren, pueden aparecer vivos de prueba en "En vivo ahora". Separarlo antes de invitar a las feriantes.
+- Pasar la base de producción al plan Pro de Supabase cuando el piloto ande y se empiece a cobrar, pase los 400 MB, haya más de 150 personas conectadas a la vez o haya una pausa inesperada (ver `docs/produccion.md`).
+- Los comandos de copia y restauración (`scripts/produccion/`) dependen de detalles internos de postgres.js 3.4.9 (reanudar el flujo pausado de `COPY` y atrapar el rechazo de `COPY FROM`): revisarlos si se actualiza postgres.js.
 - Si la feriante cierra la página, el vivo queda como "vuelve en un momento" hasta 15 minutos (en vez de 5): el celular no distingue bien entre cerrar y salir un rato.
 - Si la transmisión no llega a Cloudflare (por ejemplo, Cloudflare caído), el vivo figura "EN VIVO" con la imagen en negro mientras su página esté abierta: mandar en la señal si realmente está transmitiendo.
 - La tabla de vivos muestra públicamente qué cuenta de administración cortó un vivo (`ended_by`, un identificador sin nombre) y el `device_id`, y también los contadores de señales (`signal_window_start`, `signal_count`): ocultar esas columnas.
@@ -271,6 +276,12 @@ Next.js es "todo en uno": cada pantalla y las acciones del servidor que usa vive
 - **El logo, el punto de EN VIVO, los indicadores de carga o la apertura**: `src/components/marca/`; la lógica de la apertura y del carrusel, en `src/lib/marca/`.
 - **Quién puede ver o editar un dato**: en la migración `seguridad_*.sql` correspondiente, con una migración nueva (nunca editando una ya aplicada).
 - **Una tabla o columna**: `src/db/schema.ts` + `npm run db:generate` + migración de seguridad + `npm run db:migrate`.
+- **Producción** (`scripts/produccion/`, guía en `docs/produccion.md`; los comandos con `--` se corren desde Git Bash):
+  - `npm run db:migrate:produccion`: aplica las migraciones a la base de producción (pide escribir `produccion`).
+  - `npm run produccion:revisar` (con `-- --pruebas` revisa la de pruebas): revisa que la base esté completa; solo lee.
+  - `npm run copia:produccion`: copia semanal (tablas, cuentas y archivos) a `Documentos/TuFeriaLive-copias/`, fuera del repo.
+  - `npm run copia:restaurar -- <carpeta> --destino produccion|pruebas [--vaciar | --solo-archivos]`.
+  - `/api/despierta` + `vercel.json`: tarea diaria que evita que la base gratis se pause.
 
 ### Dónde va el código nuevo
 

@@ -1,4 +1,5 @@
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
+import { asegurarQueNoEsProduccion } from "./entorno-prueba";
 
 function variable(nombre: string): string {
   const valor = process.env[nombre];
@@ -9,10 +10,12 @@ function variable(nombre: string): string {
 const opciones = { auth: { persistSession: false, autoRefreshToken: false } };
 
 export function clienteAdmin(): SupabaseClient {
+  asegurarQueNoEsProduccion(process.env);
   return createClient(variable("NEXT_PUBLIC_SUPABASE_URL"), variable("SUPABASE_SECRET_KEY"), opciones);
 }
 
 export function clienteAnonimo(): SupabaseClient {
+  asegurarQueNoEsProduccion(process.env);
   return createClient(
     variable("NEXT_PUBLIC_SUPABASE_URL"),
     variable("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),

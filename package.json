@@ -16,6 +16,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:produccion": "tsx scripts/produccion/migrar.ts",
     "produccion:revisar": "tsx scripts/produccion/revisar.ts",
+    "copia:produccion": "tsx scripts/produccion/copiar.ts",
     "test:integracion": "vitest run --config vitest.integracion.config.mts"
   },
   "dependencies": {

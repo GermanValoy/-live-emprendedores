@@ -1,6 +1,6 @@
 import path from "node:path";
-import { describe, expect, it } from "vitest";
-import { carpetaBase, columnasCopiables, estaDentro, nombreCarpeta, rutaSegura } from "./copia";
+import { describe, expect, it, vi } from "vitest";
+import { carpetaBase, columnasCopiables, conLimite, estaDentro, nombreCarpeta, rutaSegura } from "./copia";
 
 describe("copia", () => {
   it("usa Documents si existe", () =>
@@ -30,5 +30,19 @@ describe("copia", () => {
     expect(() => rutaSegura("C:/copia/archivos/b", "../x")).toThrow();
     expect(() => rutaSegura("C:/copia/archivos/b", "a//x")).toThrow();
     expect(() => rutaSegura("C:/copia/archivos/b", "a\\..\\x")).toThrow();
+  });
+  it("conLimite deja pasar lo que termina a tiempo", async () => {
+    await expect(conLimite(Promise.resolve(7), 1000, "tardó")).resolves.toBe(7);
+  });
+  it("conLimite corta con un error claro lo que se cuelga", async () => {
+    vi.useFakeTimers();
+    try {
+      const colgada = conLimite(new Promise(() => {}), 1000, "La base dejó de responder");
+      const espera = expect(colgada).rejects.toThrow("La base dejó de responder");
+      await vi.advanceTimersByTimeAsync(1000);
+      await espera;
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

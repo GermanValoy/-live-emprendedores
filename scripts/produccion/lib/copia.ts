@@ -53,3 +53,12 @@ export function rutaSegura(base: string, ruta: string): string {
   }
   return destino;
 }
+
+// Corta con un error claro si algo no termina a tiempo: mejor fallar que quedarse colgado para siempre.
+export function conLimite<T>(promesa: Promise<T>, ms: number, mensaje: string): Promise<T> {
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  const vencida = new Promise<never>((_, rechazar) => {
+    reloj = setTimeout(() => rechazar(new Error(mensaje)), ms);
+  });
+  return Promise.race([promesa, vencida]).finally(() => clearTimeout(reloj));
+}

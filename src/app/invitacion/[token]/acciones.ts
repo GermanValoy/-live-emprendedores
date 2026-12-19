@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { canjearInvitacion } from "@/lib/tiendas/invitacion";
 import { datosTiendaSchema, errorDeHandle, normalizarHandle, primerError } from "@/lib/tiendas/validacion";
 
 const MENSAJES: Record<string, string> = {
@@ -23,12 +24,12 @@ export async function abrirPuesto(
   if (!r.success) return { ok: false, error: primerError(r.error) };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("canjear_invitacion", {
-    p_token: token, p_handle: handle, p_name: r.data.name, p_category: r.data.category, p_zone: r.data.zone,
+  const canje = await canjearInvitacion(supabase, {
+    token, handle, name: r.data.name, category: r.data.category, zone: r.data.zone,
   });
-  if (error) {
-    if (error.message === "handle_tomado") return { ok: false, error: `@${handle} ya está en uso. Probá con otro.` };
-    return { ok: false, error: MENSAJES[error.message] ?? "No se pudo guardar. Revisá tu conexión y probá de nuevo." };
+  if (!canje.ok) {
+    if (canje.codigo === "handle_tomado") return { ok: false, error: `@${handle} ya está en uso. Probá con otro.` };
+    return { ok: false, error: MENSAJES[canje.codigo] ?? "No se pudo guardar. Revisá tu conexión y probá de nuevo." };
   }
-  return { ok: true, storeId: data as string };
+  return { ok: true, storeId: canje.storeId };
 }

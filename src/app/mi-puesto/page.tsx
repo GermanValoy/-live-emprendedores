@@ -45,6 +45,8 @@ async function ContenidoMiPuesto({ searchParams }: { searchParams: Promise<{ lis
     nombre: s.nombre,
     desde: formatFechaTucuman(s.desde),
   }));
+  const hayParaRevisar = resumen?.pagosParaRevisar != null && resumen.pagosParaRevisar > 0;
+  const algunaFallo = resumen != null && (resumen.pagosParaRevisar == null || resumen.vendidas == null || resumen.productos == null);
   const itemMenu = "relative flex flex-col gap-2.5 rounded-2xl bg-card p-3.5 text-sm font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.98]";
   const icono = "grid size-9 place-items-center rounded-xl bg-secondary text-limon";
   return (
@@ -95,19 +97,22 @@ async function ContenidoMiPuesto({ searchParams }: { searchParams: Promise<{ lis
             <BotonAvisarWhatsapp handle={tienda.handle} momento={vivoAbierto ? "durante" : "antes"} />
           </section>
           <section aria-label="Resumen del puesto" className="grid grid-cols-3 gap-2">
-            <div className={resumen.pagosParaRevisar > 0 ? "rounded-2xl bg-limon p-2.5 text-[#1E0820]" : "rounded-2xl bg-card p-2.5"}>
-              <strong className="block text-xl">{resumen.pagosParaRevisar}</strong>
-              <span className={resumen.pagosParaRevisar > 0 ? "text-[11px] text-[#4a3a10]" : "text-[11px] text-muted-foreground"}>para revisar</span>
+            <div className={hayParaRevisar ? "rounded-2xl bg-limon p-2.5 text-[#1E0820]" : "rounded-2xl bg-card p-2.5"}>
+              <strong className="block text-xl">{resumen.pagosParaRevisar ?? "—"}</strong>
+              <span className={hayParaRevisar ? "text-[11px] text-[#4a3a10]" : "text-[11px] text-muted-foreground"}>para revisar</span>
             </div>
             <div className="rounded-2xl bg-card p-2.5">
-              <strong className="block text-xl">{resumen.vendidas}</strong>
+              <strong className="block text-xl">{resumen.vendidas ?? "—"}</strong>
               <span className="text-[11px] text-muted-foreground">vendidas</span>
             </div>
             <div className="rounded-2xl bg-card p-2.5">
-              <strong className="block text-xl">{resumen.productos}</strong>
+              <strong className="block text-xl">{resumen.productos ?? "—"}</strong>
               <span className="text-[11px] text-muted-foreground">productos</span>
             </div>
           </section>
+          {algunaFallo && (
+            <p role="status" className="text-xs text-muted-foreground">No pudimos contar todo. Recargá la página.</p>
+          )}
         </>
       )}
       <nav aria-label="Opciones del puesto" className="grid grid-cols-2 gap-2">
@@ -115,7 +120,7 @@ async function ContenidoMiPuesto({ searchParams }: { searchParams: Promise<{ lis
           <Link href="/mi-puesto/pedidos" className={itemMenu}>
             <span className="flex items-center justify-between">
               <span className={icono}><Receipt className="size-[18px]" aria-hidden="true" /></span>
-              {resumen && resumen.pagosParaRevisar > 0 && (
+              {hayParaRevisar && (
                 <span aria-hidden="true" className="rounded-full bg-limon px-2 py-0.5 text-[11px] font-extrabold text-[#1E0820]">{resumen.pagosParaRevisar}</span>
               )}
             </span>

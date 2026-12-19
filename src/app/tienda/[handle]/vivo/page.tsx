@@ -11,6 +11,7 @@ import { CAMPOS_CODIGO, type Codigo } from "@/lib/codigos/tipos";
 import { obtenerConfigChat } from "@/lib/chat/config";
 import { mensajesIniciales, miSilencio } from "@/lib/chat/datos";
 import { obtenerUsuarioId } from "@/lib/auth/sesion";
+import { textosTarjeta } from "@/lib/marca/textos-tarjeta";
 import { createClient } from "@/lib/supabase/server";
 import { idsSeguidos, listarProductos, obtenerEntregas, obtenerTiendaPorHandle } from "@/lib/tiendas/datos";
 import { handleDeRuta } from "@/lib/tiendas/validacion";
@@ -27,7 +28,9 @@ const tiendaDeRuta = cache(async (segmento: string) => {
 
 export async function generateMetadata({ params }: PageProps<"/tienda/[handle]/vivo">): Promise<Metadata> {
   const tienda = await tiendaDeRuta((await params).handle);
-  return { title: tienda ? `Vivo de ${tienda.name} · Tu Feria Live` : "Puesto no encontrado · Tu Feria Live" };
+  if (!tienda) return { title: "Puesto no encontrado · Tu Feria Live" };
+  const textos = textosTarjeta("vivo", { nombre: tienda.name });
+  return { ...textos, openGraph: textos };
 }
 
 async function codigosDelVivo(supabase: Awaited<ReturnType<typeof createClient>>, vivoId: string): Promise<Codigo[]> {

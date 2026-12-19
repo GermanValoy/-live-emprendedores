@@ -117,7 +117,7 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 
 ## 8. Modelo de datos inicial
 
-**Ya creadas** (migraciones en `drizzle/`, hasta la 0029):
+**Ya creadas** (migraciones en `drizzle/`, hasta la 0030):
 - Fase 0: `users` (perfil público; se crea solo al registrarse).
 - Fase 1, Parte 1: `platform_admins` (administradores de la plataforma; el primero se carga a mano por SQL, sin escribir el email en el código), `invitations`, `stores` (con `handle` = @usuario y `onboarding_step` del recorrido de 4 pasos), `store_private_info` (alias, titular, dirección y horarios de retiro: **solo la dueña**), `store_delivery_options` (retiro en domicilio, envío gratis/fijo/a coordinar, punto de encuentro), `products`, `product_photos` (hasta 4 por producto), `follows`.
 - Fase 1, Parte 2: `live_sessions` (cada vivo, con su inicio y su fin), `store_streams` (la transmisión de cada tienda en Cloudflare, con la URL para transmitir (WHIP), que es una credencial: **solo la lee el servidor**) y `live_config` (los tiempos de la sala: 300 s sin conexión, 900 s fuera de pantalla y señal de vida cada 20 s; se cambian con un `UPDATE` en `live_config`, nunca en el código).
@@ -126,6 +126,7 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 - Fase 1, Parte 4: `code_config` (los números del código en vivo y de la voz: plazo de 15 minutos para pagar, cartel de la ganadora de 18 s, lista de espera de 5, si se aceptan códigos "casi" bien escritos, y los ajustes de la voz con su tope de 3 horas por día; se cambian con un `UPDATE` en `code_config`, nunca en el código; solo el servidor la lee), `live_codes` (cada código lanzado en un vivo: palabra, precio, foto, stock y estado), `claims` (cada reclamo: ganadora, en espera, anulada o caducada), `orders` (un pedido por prenda ganada, con su estado `por_pagar`, `pago_informado`, `en_revision`, `pagado`, `vencido` o `anulado`, y una **copia del alias** con el que se ganó), `payment_reports` (el "Ya pagué" con su comprobante; el WhatsApp de la compradora está en `orders.buyer_whatsapp`), `voice_usage` (cuánta voz se usó por día), `chat_silenced_attempts` (reclamos de personas silenciadas, para limitarles la ráfaga) y la columna `stores.payment_minutes` (el plazo de pago propio de cada feriante). Las funciones de la base (`lanzar_codigo`, `cerrar_codigo`, `anular_codigo`, `reclamar_codigo`, las de pedidos y `sumar_voz`) hacen el trabajo atómico; `vencer_pedidos` corre sola **cada minuto** (cron) y pasa la prenda a la siguiente de la lista. Comprobantes en el bucket **privado** `comprobantes`. Un pedido es una prenda de un código (pago por prenda): **no hay `order_items`** (llegan con el carrito del vivo, Fase 2). Una **falta** no tiene tabla: se deriva (pedido `vencido`, o `anulado` por "Ofrecer a otra").
 
 - Darle una prenda (PR #9): la función `dar_prenda` (la feriante le da una prenda a una compradora sin esperar un código) y la columna `orders.given_by_owner` (migraciones 0027 y 0028_seguridad_dar_prenda). La 0029 baja la frase más larga de la voz a 7 s (`voz_maximo_ms`).
+- Privacidad del vivo (migración `0030_seguridad_columnas_vivo`): desde el navegador, `live_sessions` solo deja leer las columnas públicas; `device_id`, `ended_by`, `signal_window_start` y `signal_count` quedan ocultas. Por eso, **una columna nueva de `live_sessions` no se ve desde el navegador hasta que una migración nueva la habilite** (y si se suma a `CAMPOS_VIVO` sin ese permiso, se rompen todas las lecturas). La función `vivo_es_de_este_celular(p_vivo, p_device)` (solo responde a la dueña) la usa el estudio para saber si el vivo está abierto en "otro celular".
 
 **Planeadas**: `store_members` (ayudantes, Fase 2), `buyer_reputation` (Fase 2), `reports` (plataforma).
 
@@ -156,6 +157,8 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 
 **Estado (2026-12-13)**: el **rediseño visual está publicado** (PR #10), probado por el dueño en celulares: logo Visor TFL, estilo Vidriera, "¡Ganaste!" con la foto de la prenda, estudio despejado (3 mensajes del chat, controles arriba y a la derecha), rojo `vivo-fuerte` (#D7261E) donde lleva letras blancas, y toda carga muestra la animación de la apertura a pantalla completa (`Cargando` y `src/app/loading.tsx`). Lo siguiente: Parte 5 (preparación del piloto).
 
+**Estado (2026-12-18)**: en la rama `fase-1-parte-5-arreglos` (antes del piloto): Next.js 16.5.3; Mi puesto muestra «—» y un aviso si falla una cuenta (ya no un 0); el vivo ya no muestra públicamente `device_id`, `ended_by` ni los contadores de señales (migración 0030); si se corta la conexión al abrir el puesto, el reintento lleva al puesto; Pedidos dice de qué vivo es cada pago para revisar y separa "cobrado" de "por cobrar"; al compartir por WhatsApp salen tarjetas de la marca (Inicio, puesto, vivo y prenda); y se anotó el cupo del tiempo real en `docs/produccion.md`. Falta que el dueño, **en este orden**: una el PR → espere que Vercel diga Ready en Production → corra `npm run db:migrate:produccion` → corra `npm run copia:produccion` → pruebe en el celular (si la migración 0030 corre antes de que Vercel publique, el Inicio, la sala y el estudio fallan con un error de permiso hasta que termine la publicación). Lo siguiente: resto de la Parte 5 (`/privacidad`, términos).
+
 **Fase 0 – Bases**: proyecto Next.js + Supabase + Drizzle, sistema de diseño (colores, tipografía, componentes base), login, estructura de carpetas, CI con tests, deploy en Vercel.
 
 **Fase 1 – MVP para que las feriantes lo prueben (gratis)**: portada **"En vivo ahora"** con puestos debajo, tienda y productos (tiendas por invitación durante el piloto), seguir puestos, sala en vivo con WebRTC (activar Cloudflare Stream; **sin grabación**, porque WebRTC no se graba y las repeticiones son de la Fase 2), chat con moderación básica, Código en vivo con pago por prenda, **modo alias** con "Ya pagué" y confirmación de la vendedora. Piloto con 5–10 feriantes reales. Se construye en 6 partes (0 pantallas · 1 tiendas y productos · 2 sala en vivo · 3 chat · 4 código en vivo y pagos · 5 preparación del piloto); las pantallas están en `docs/superpowers/specs/2026-10-14-fase-1-parte-0-pantallas-design.md` y cada parte tiene su diseño y su plan en `docs/superpowers/`.
@@ -173,13 +176,10 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 - Fotos sueltas en Storage cuando se abandona un formulario: hace falta una limpieza periódica.
 - La consulta del Inicio trae más datos de los necesarios (optimizar cuando haya muchas tiendas).
 - La base no controla el formato de las rutas de fotos ni impide saltar pasos del recorrido manipulando el navegador.
-- Si se pierde la respuesta al abrir el puesto, el reintento dice "Esta invitación ya se usó." aunque la tienda se creó.
-- Vista previa con foto al compartir el link de una tienda por WhatsApp.
 - Pasar la base de producción al plan Pro de Supabase cuando el piloto ande y se empiece a cobrar, pase los 400 MB, haya más de 150 personas conectadas a la vez o haya una pausa inesperada (ver `docs/produccion.md`).
 - Los comandos de copia y restauración (`scripts/produccion/`) dependen de detalles internos de postgres.js 3.4.9 (reanudar el flujo pausado de `COPY` y atrapar el rechazo de `COPY FROM`): revisarlos si se actualiza postgres.js.
 - Si la feriante cierra la página, el vivo queda como "vuelve en un momento" hasta 15 minutos (en vez de 5): el celular no distingue bien entre cerrar y salir un rato.
 - Si la transmisión no llega a Cloudflare (por ejemplo, Cloudflare caído), el vivo figura "EN VIVO" con la imagen en negro mientras su página esté abierta: mandar en la señal si realmente está transmitiendo.
-- La tabla de vivos muestra públicamente qué cuenta de administración cortó un vivo (`ended_by`, un identificador sin nombre) y el `device_id`, y también los contadores de señales (`signal_window_start`, `signal_count`): ocultar esas columnas.
 - Términos y condiciones (Parte 5): decir que los mensajes del chat se guardan 30 días para resolver reclamos y después se borran.
 - El límite de señales (30 por minuto) está escrito en la función de la base y no en `live_config`.
 - Si a la compradora la silencian o termina el vivo mientras escribe, se pierde lo que estaba escribiendo.
@@ -188,7 +188,7 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 - La portada y la sala reciben cada cambio de todos los vivos (optimizar cuando haya muchos).
 - Si la compradora entra a un vivo que ya perdió la señal, el aviso "se está reconectando" tarda hasta 40 s en aparecer.
 - Idea del dueño (2026-10-29): programar vivos (ya está en la Fase 2 como "vivos programados").
-- El chat usa los cambios de la tabla en tiempo real: cada mensaje se entrega a cada persona que mira. Con salas muy concurridas (por ejemplo 200 personas y 10 mensajes por segundo) puede pasarse del cupo de mensajes por segundo de Supabase según el plan; revisar el límite del plan antes del piloto y, si hace falta, pasar a un canal de difusión (Broadcast).
+- El chat usa los cambios de la tabla en tiempo real: cada mensaje se entrega a cada persona que mira. Con salas muy concurridas (por ejemplo 200 personas y 10 mensajes por segundo) puede pasarse del cupo de mensajes por segundo de Supabase. Revisado el 2026-12-18: el plan gratis permite 200 conexiones a la vez, 100 mensajes por segundo y 2 millones por mes, y cada cambio cuenta una vez por cada persona que lo recibe (50 personas × 2 mensajes por segundo = 100). Alcanza para el piloto; el riesgo es un vivo de más de ~40 personas con chat muy activo. Cómo mirar el uso y qué hacer (plan Pro o pasar el chat a Broadcast): `docs/produccion.md`.
 
 - Balance de ventas del vivo (total vendido, por compradora): va a la Fase 2 (panel de ventas); hoy la feriante ve los pedidos por vivo en Pedidos.
 - Códigos "casi acertados" (ej. "rojoo"): hoy están apagados (`aceptar_casi` en `code_config`); definir con las feriantes si conviene prenderlos.
@@ -199,7 +199,10 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 - Los comprobantes subidos cuando "Ya pagué" falla quedan sueltos en Storage (misma limpieza periódica que las fotos).
 - La voz usa `ScriptProcessor` (está obsoleto, pero es lo que funcionó en el Android real); cambiar a `AudioWorklet` cuando haya tiempo.
 - Algunas pruebas de pantalla fallan de vez en cuando por tiempos y pasan al repetirlas: `chat-estudio.spec.ts` ("la feriante lee y responde" y "silenciar 10 minutos"), `mis-compras.spec.ts` ("sin sesión", al borrar el usuario de prueba) y `sala-vivo.spec.ts` ("cuenta como mirando", la primera vez con el servidor en frío). Hacerlas más estables.
-- Next.js 16.4.3 tiene un aviso de seguridad conocido: actualizarlo como tarea aparte.
+- Next.js ya está en 16.5.3. Queda un aviso de seguridad solo de desarrollo (esbuild, vía `drizzle-kit`) que solo se arregla con `--force`: no afecta a la app publicada.
+- En `next dev`, cuando pasa el rastreador de WhatsApp por una página con `generateMetadata` dinámico, sale en la consola "InvariantError ... did not produce a static shell". Es solo de desarrollo (no pasa en `next start`).
+- Si la foto de perfil de un puesto no carga, la tarjeta de WhatsApp muestra la tarjeta general en vez de la inicial del puesto: decidir con el dueño si conviene la inicial.
+- La tarjeta de WhatsApp de un puesto o de una prenda puede tardar hasta 1 hora en actualizarse después de un cambio (la caché de la red de Vercel guarda la imagen 1 hora, `s-maxage=3600`), además de la caché propia de WhatsApp.
 - Las pruebas de integración comparten la base con el cron `vencer_pedidos` de cada minuto: rara vez una falla por el momento justo; repetirla sola.
 - Rediseño visual (detalles anotados en la revisión, 2026-12-11):
   - Decidido por el dueño (2026-12-13): rojo #D7261E (`vivo-fuerte`) donde lleva letras blancas, "No llegó" / "✓ Llegó el pago" en Pedidos, "Usá + Código." en los avisos de la voz, y toda carga usa la animación de la apertura (el logo TFL se arma; `Cargando` y `src/app/loading.tsx`).
@@ -210,9 +213,7 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
     - el micrófono con ondas en la voz;
     - el aro rosa en los puestos en vivo fuera de la fila de seguidos;
     - una sola foto de producto queda corrida a la izquierda;
-    - `BuscandoFoco` carga la foto grande;
-    - en Mi puesto, un error al contar pedidos se muestra como 0 (arreglarlo antes del piloto);
-    - en Pedidos, los pagos para revisar no dicen de qué vivo son y el total suma lo que falta pagar.
+    - `BuscandoFoco` carga la foto grande.
 
 - Si una compradora paga unos segundos después de que venció el plazo, la prenda ya pasó a otra y no tiene cómo avisar: decidir con las feriantes (por ejemplo, unos minutos de gracia o que le escriba por el chat).
 
@@ -239,8 +240,8 @@ Next.js es "todo en uno": cada pantalla y las acciones del servidor que usa vive
 | Carpeta | Qué hay | Rol |
 |---|---|---|
 | `src/app/` | Una carpeta por dirección de la app. Adentro: `page.tsx` (la pantalla) y, si guarda datos, `acciones.ts` (Server Actions: el "backend" de esa pantalla) | Pantallas + servidor |
-| `src/components/` | Piezas visuales reutilizables, agrupadas por tema: `ui/` (shadcn), `marca/` (logo, firma, EN VIVO, aro, cargando, esqueleto, `BuscandoFoco` —la foto del puesto con el visor buscando foco, para "vuelve en un momento" y "se está reconectando"— y la apertura), `navegacion/`, `fotos/`, `tiendas/`, `vivos/`, `chat/` (burbujas, chat de la sala y del estudio, panel para moderar), `codigos/` (crear y lanzar códigos, cartel y panel de pago, pedidos de la feriante, Mis compras, `panel-dar-prenda`: darle una prenda a quien preguntó por el chat) | Interfaz |
-| `src/lib/` | Lógica sin pantalla, por tema: `tiendas/` (validaciones, entregas, lecturas de datos, tipos), `vivos/` (Cloudflare Stream, transmitir y mirar con WebRTC, presencia, señal de vida, privacidad, reconexión y lecturas de datos), `chat/` (moderador, nombre corto, configuración y lecturas del chat), `fotos/` (compresión, subida, rutas), `format/` (plata y fechas), `auth/`, `supabase/` (conexiones), `codigos/` (reclamos, tipos, textos y lecturas de códigos y pedidos), `payments/` (módulo intercambiable de pagos: interfaz común y modo alias), `voz/` (detector de voz del micrófono, WAV y armado del código a partir de lo que se dijo), `marca/` (colores, apertura y carrusel de la marca), `red.ts` (errores de conexión) | Reglas del negocio |
+| `src/components/` | Piezas visuales reutilizables, agrupadas por tema: `ui/` (shadcn), `marca/` (logo, firma, EN VIVO, aro, cargando, esqueleto, `BuscandoFoco` —la foto del puesto con el visor buscando foco, para "vuelve en un momento" y "se está reconectando"— y la apertura; la letra de las tarjetas de WhatsApp está en `src/app/fonts/`), `navegacion/`, `fotos/`, `tiendas/`, `vivos/`, `chat/` (burbujas, chat de la sala y del estudio, panel para moderar), `codigos/` (crear y lanzar códigos, cartel y panel de pago, pedidos de la feriante, Mis compras, `panel-dar-prenda`: darle una prenda a quien preguntó por el chat) | Interfaz |
+| `src/lib/` | Lógica sin pantalla, por tema: `tiendas/` (validaciones, entregas, lecturas de datos, tipos), `vivos/` (Cloudflare Stream, transmitir y mirar con WebRTC, presencia, señal de vida, privacidad, reconexión y lecturas de datos), `chat/` (moderador, nombre corto, configuración y lecturas del chat), `fotos/` (compresión, subida, rutas), `format/` (plata y fechas), `auth/`, `supabase/` (conexiones), `codigos/` (reclamos, tipos, textos y lecturas de códigos y pedidos), `payments/` (módulo intercambiable de pagos: interfaz común y modo alias), `voz/` (detector de voz del micrófono, WAV y armado del código a partir de lo que se dijo), `marca/` (colores, apertura y carrusel de la marca, y la lógica de las tarjetas de WhatsApp: `tarjeta.tsx`, `tarjetas-tienda.tsx`, `textos-tarjeta.ts`, `url-sitio.ts`), `red.ts` (errores de conexión) | Reglas del negocio |
 | `src/db/schema.ts` | Descripción de las tablas (Drizzle) | Base de datos |
 | `drizzle/` | Migraciones numeradas: las `seguridad_*.sql` tienen los permisos (RLS), funciones y reglas de Storage | Base de datos |
 | `src/proxy.ts` | Corre antes de cada página: renueva la sesión y protege `/cuenta` y `/mi-puesto` | Seguridad |
@@ -253,8 +254,8 @@ Next.js es "todo en uno": cada pantalla y las acciones del servidor que usa vive
 
 | Dirección | Archivo | Quién la ve |
 |---|---|---|
-| `/` | `src/app/page.tsx` | Todos (Inicio con Puestos) |
-| `/@usuario` y `/@usuario/p/[id]` | `src/app/tienda/[handle]/…` (reescritura en `next.config.ts`, porque en Next las carpetas con `@` son otra cosa) | Todos |
+| `/` | `src/app/page.tsx` (con su tarjeta de vista previa en `opengraph-image.tsx`) | Todos (Inicio con Puestos) |
+| `/@usuario` y `/@usuario/p/[id]` | `src/app/tienda/[handle]/…` (reescritura en `next.config.ts`, porque en Next las carpetas con `@` son otra cosa); el puesto, el vivo y cada prenda tienen su `opengraph-image.tsx` (la tarjeta que sale en WhatsApp) | Todos |
 | `/seguidos` | `src/app/seguidos/` | Compradoras |
 | `/mi-puesto` y debajo (`armar`, `tienda`, `productos`) | `src/app/mi-puesto/…` | Feriantes |
 | `/mi-puesto/vivo` (con el chat y la moderación de un toque) y "Personas silenciadas" en Mi puesto | `src/app/mi-puesto/vivo/` | Feriantes |

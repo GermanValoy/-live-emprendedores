@@ -268,8 +268,16 @@ function Estudio({
 
     const supabase = createClient();
     const alCambiarVivo = (fila: Vivo) => {
-      if (fila.ended_at) terminarCon({ tipo: "cerrado", vivo: fila });
-      else if (fila.device_id !== dispositivo) terminarCon({ tipo: "otro-celular" });
+      if (fila.ended_at) {
+        terminarCon({ tipo: "cerrado", vivo: fila });
+        return;
+      }
+      // El celular del vivo no se lee desde el navegador: se le pregunta a la base.
+      // Un error (por ejemplo, sin conexión) no corta el vivo: eso lo sigue cubriendo la señal.
+      void supabase.rpc("vivo_es_de_este_celular", { p_vivo: fila.id, p_device: dispositivo }).then(({ data, error: errorPregunta }) => {
+        if (errorPregunta) console.error("Preguntar si el vivo sigue en este celular", errorPregunta);
+        else if (data === false) terminarCon({ tipo: "otro-celular" });
+      });
     };
     const releer = async () => {
       const { data, error: errorLectura } = await supabase.from("live_sessions").select(CAMPOS_VIVO).eq("id", v.id).maybeSingle();

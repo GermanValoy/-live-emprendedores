@@ -51,6 +51,12 @@ test("la feriante revisa un pago, lo rechaza y ofrece la prenda a la siguiente",
   const informe = await caro.cliente.rpc("informar_pago", { p_pedido: pedidoId, p_comprobante: ruta, p_whatsapp: "381 555-1234" });
   if (informe.error) throw informe.error;
 
+  // En Pedidos, el pago para revisar dice de qué vivo es.
+  const pedidos = await page.context().newPage();
+  await pedidos.goto("/mi-puesto/pedidos");
+  await expect(pedidos.locator('[data-seccion="pagos-para-revisar"]').getByText(/^Vivo del /)).toBeVisible({ timeout: 30_000 });
+  await pedidos.close();
+
   // En el estudio: contador, aviso del banco, la compradora y su comprobante.
   await page.getByRole("button", { name: "Pagos para revisar (1)" }).click();
   const panel = page.getByRole("dialog", { name: "Pagos para revisar" });
@@ -87,4 +93,6 @@ test("la feriante revisa un pago, lo rechaza y ofrece la prenda a la siguiente",
   await expect(page.getByRole("heading", { name: /^Vivo del / })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Luz L.")).toBeVisible();
   await expect(page.getByText("Caro C.")).toBeVisible();
+  await expect(page.getByText(/cobrado ·/)).toBeVisible();
+  await expect(page.getByText(/por cobrar/)).toBeVisible();
 });

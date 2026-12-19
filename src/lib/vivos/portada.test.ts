@@ -9,7 +9,6 @@ const vivo = (cambios: Partial<Vivo> = {}): Vivo => ({
   id: "v1",
   store_id: "s1",
   whep_url: "https://x/whep",
-  device_id: "d1",
   started_at: new Date(AHORA - 600_000).toISOString(),
   ended_at: null,
   end_reason: null,

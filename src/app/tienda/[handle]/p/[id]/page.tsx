@@ -1,24 +1,40 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { Cargando } from "@/components/marca/cargando";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { Foto } from "@/components/fotos/foto";
 import { buttonVariants } from "@/components/ui/button";
 import { CarruselVivos } from "@/components/vivos/carrusel-vivos";
 import { formatARS } from "@/lib/format/plata";
+import { textosTarjeta } from "@/lib/marca/textos-tarjeta";
 import { createClient } from "@/lib/supabase/server";
 import { obtenerProducto, obtenerTiendaPorHandle } from "@/lib/tiendas/datos";
 import { handleDeRuta } from "@/lib/tiendas/validacion";
 
+/** La tienda y la prenda de la dirección, leídas una sola vez por pedido (las usan el título y la página). */
+const prendaDeRuta = cache(async (segmento: string, id: string) => {
+  const handle = handleDeRuta(segmento);
+  const supabase = await createClient();
+  const tienda = handle ? await obtenerTiendaPorHandle(supabase, handle) : null;
+  const producto = tienda ? await obtenerProducto(supabase, tienda.id, id) : null;
+  return { tienda, producto: producto?.visible ? producto : null };
+});
+
+export async function generateMetadata({ params }: PageProps<"/tienda/[handle]/p/[id]">): Promise<Metadata> {
+  const { handle, id } = await params;
+  const { tienda, producto } = await prendaDeRuta(handle, id);
+  if (!tienda || !producto) return { title: "Producto no encontrado · Tu Feria Live" };
+  const textos = textosTarjeta("prenda", { nombre: tienda.name, prenda: producto.name });
+  return { ...textos, openGraph: textos };
+}
+
 async function Contenido({ params }: { params: Promise<{ handle: string; id: string }> }) {
   await connection();
   const { handle, id } = await params;
-  const supabase = await createClient();
-  const handleTienda = handleDeRuta(handle);
-  const tienda = handleTienda ? await obtenerTiendaPorHandle(supabase, handleTienda) : null;
-  const producto = tienda ? await obtenerProducto(supabase, tienda.id, id) : null;
-  if (!tienda || !producto || !producto.visible) {
+  const { tienda, producto } = await prendaDeRuta(handle, id);
+  if (!tienda || !producto) {
     return <EstadoVacio texto="No encontramos este producto." accion={<Link href="/" className={buttonVariants()}>Ir al inicio</Link>} />;
   }
   return (

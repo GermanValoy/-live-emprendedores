@@ -1,6 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { Cargando } from "@/components/marca/cargando";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { Foto } from "@/components/fotos/foto";
@@ -8,11 +9,25 @@ import { BotonSeguir } from "@/components/tiendas/boton-seguir";
 import { buttonVariants } from "@/components/ui/button";
 import { obtenerUsuarioId } from "@/lib/auth/sesion";
 import { formatARS } from "@/lib/format/plata";
+import { textosTarjeta } from "@/lib/marca/textos-tarjeta";
 import { createClient } from "@/lib/supabase/server";
 import { contarSeguidores, idsSeguidos, listarProductos, obtenerEntregas, obtenerTiendaPorHandle } from "@/lib/tiendas/datos";
 import { resumenEntregas } from "@/lib/tiendas/entrega";
 import { handleDeRuta } from "@/lib/tiendas/validacion";
 import { vivoAbiertoDe } from "@/lib/vivos/datos";
+
+/** La tienda de la dirección, leída una sola vez por pedido (la usan el título y la página). */
+const tiendaDeRuta = cache(async (segmento: string) => {
+  const handle = handleDeRuta(segmento);
+  return handle ? obtenerTiendaPorHandle(await createClient(), handle) : null;
+});
+
+export async function generateMetadata({ params }: PageProps<"/tienda/[handle]">): Promise<Metadata> {
+  const tienda = await tiendaDeRuta((await params).handle);
+  if (!tienda) return { title: "Puesto no encontrado · Tu Feria Live" };
+  const textos = textosTarjeta("puesto", { nombre: tienda.name, descripcion: tienda.description });
+  return { ...textos, openGraph: textos };
+}
 
 function NoEncontrado() {
   return <EstadoVacio texto="No encontramos este puesto." accion={<Link href="/" className={buttonVariants()}>Ir al inicio</Link>} />;
@@ -21,10 +36,9 @@ function NoEncontrado() {
 async function Contenido({ params }: { params: Promise<{ handle: string }> }) {
   await connection();
   const { handle } = await params;
-  const supabase = await createClient();
-  const handleTienda = handleDeRuta(handle);
-  const tienda = handleTienda ? await obtenerTiendaPorHandle(supabase, handleTienda) : null;
+  const tienda = await tiendaDeRuta(handle);
   if (!tienda) return <NoEncontrado />;
+  const supabase = await createClient();
   const userId = await obtenerUsuarioId(supabase);
   const [productos, opciones, seguidores, seguidos, vivo] = await Promise.all([
     listarProductos(supabase, tienda.id),

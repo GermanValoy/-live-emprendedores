@@ -6,6 +6,7 @@ import { AvisoSinConexion } from "@/components/aviso-sin-conexion";
 import { BarraInferiorBase } from "@/components/navegacion/barra-inferior";
 import { BarraSegunSesion } from "@/components/navegacion/barra-segun-sesion";
 import { Toaster } from "@/components/ui/sonner";
+import { urlSitio } from "@/lib/marca/url-sitio";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -15,6 +16,8 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
+  // Con la dirección completa, WhatsApp recibe links absolutos a la tarjeta (opengraph-image).
+  metadataBase: new URL(urlSitio()),
   title: "Tu Feria Live",
   description: "Vendé en vivo, sin que nadie te corte",
   applicationName: "Tu Feria Live",

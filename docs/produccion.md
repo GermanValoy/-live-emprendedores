@@ -111,6 +111,24 @@ npm run copia:produccion
 6. Repetí el **Paso 6** con la dirección del proyecto nuevo (en `.env.local` y en el secreto de GitHub), para que las pruebas sigan sin poder tocar producción.
 7. Corré `npm run produccion:revisar`.
 
+## Límites del tiempo real (plan gratis)
+
+El chat, los códigos y el aviso de "EN VIVO" viajan por el tiempo real de Supabase. En el plan gratis (según su documentación, revisada el 2026-12-18) los límites son:
+
+- **200 conexiones a la vez** (personas con la app abierta mirando o en el estudio).
+- **100 mensajes por segundo**.
+- **2 millones de mensajes por mes**.
+
+Ojo: cada cambio cuenta **una vez por cada persona que lo recibe**. Ejemplo: 50 personas mirando y 2 mensajes de chat por segundo = 100 por segundo, justo el tope.
+
+Si te pasás, Supabase corta conexiones (la app se reconecta sola) y, si se abusa mucho, puede suspender el proyecto. Para 5–10 feriantes con pocas compradoras a la vez alcanza; el riesgo aparece con un vivo de más de unas 40 personas con el chat muy activo.
+
+**Dónde mirar el uso**: en el panel de Supabase del proyecto de producción, **Reports → Realtime** (conexiones y mensajes).
+
+**Qué hacer si se acerca al límite**:
+- pasar al plan Pro (ver abajo), que sube los topes; o
+- pasar el chat a un canal de difusión (Broadcast), que gasta menos mensajes que escuchar los cambios de la tabla. Es un cambio de programación: pedilo como tarea aparte.
+
 ## Cuándo pasar al plan Pro (25 USD/mes)
 
 Es un botón en el mismo proyecto de Supabase, sin mudar nada. Pasá a Pro cuando:

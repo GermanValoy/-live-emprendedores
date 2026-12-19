@@ -43,10 +43,12 @@ function meta(head: string, propiedad: string): string | null {
   return encontrado?.[1] ? encontrado[1].replaceAll("&amp;", "&") : null;
 }
 
-async function esPng(request: APIRequestContext, url: string) {
+/** La tarjeta propia se guarda una hora; la general (puesto o prenda que no está), un minuto. */
+async function esPng(request: APIRequestContext, url: string, tarjeta: "propia" | "general") {
   const respuesta = await request.get(url);
   expect(respuesta.status()).toBe(200);
   expect(respuesta.headers()["content-type"]).toContain("image/png");
+  expect(respuesta.headers()["cache-control"]).toContain(tarjeta === "propia" ? "max-age=3600" : "max-age=60,");
 }
 
 test("el puesto, el vivo y la prenda traen título y tarjeta con dirección completa", async ({ request }) => {
@@ -61,7 +63,7 @@ test("el puesto, el vivo y la prenda traen título y tarjeta con dirección comp
     expect(meta(head, "og:title"), ruta).toBe(titulo);
     const imagen = meta(head, "og:image");
     expect(imagen, ruta).toMatch(/^https?:\/\//);
-    await esPng(request, imagen!);
+    await esPng(request, imagen!, "propia");
   }
 });
 
@@ -76,6 +78,6 @@ test("un puesto que no existe y una prenda escondida dan la tarjeta general", as
   for (const ruta of [`/@${handleAleatorio("no-existe")}`, `/@${tienda.handle}/p/${ocultaId}`]) {
     const imagen = meta(await cabecera(request, ruta), "og:image");
     expect(imagen, ruta).toMatch(/^https?:\/\//);
-    await esPng(request, imagen!);
+    await esPng(request, imagen!, "general");
   }
 });

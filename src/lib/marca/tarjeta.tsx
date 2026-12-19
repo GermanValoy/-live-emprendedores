@@ -255,32 +255,54 @@ export function TarjetaPrenda({ puesto, prenda }: { puesto: DatosPuesto; prenda:
   );
 }
 
-function conTiempoMaximo<T>(promesa: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([
-    promesa,
-    new Promise<never>((_, rechazar) => setTimeout(() => rechazar(new Error("La tarjeta tardó demasiado")), ms)),
-  ]);
+async function conTiempoMaximo<T>(promesa: Promise<T>, ms: number): Promise<T> {
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promesa,
+      new Promise<never>((_, rechazar) => {
+        reloj = setTimeout(() => rechazar(new Error("La tarjeta tardó demasiado")), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(reloj);
+  }
 }
 
-async function dibujar(elemento: ReactElement): Promise<ArrayBuffer> {
-  const imagen = new ImageResponse(elemento, { ...TAMANO_TARJETA, fonts: await letrasTarjeta() });
+type CargarLetras = typeof letrasTarjeta;
+
+async function dibujar(elemento: ReactElement, cargarLetras: CargarLetras | null): Promise<ArrayBuffer> {
+  // Sin `fonts`, ImageResponse usa la letra que trae incluida: es el último recurso si las nuestras no cargan.
+  const imagen = new ImageResponse(elemento, cargarLetras ? { ...TAMANO_TARJETA, fonts: await cargarLetras() } : TAMANO_TARJETA);
   return imagen.arrayBuffer();
 }
 
 /**
  * Arma la tarjeta y la devuelve como PNG. Si `armar` devuelve null (el puesto o la prenda no existe o está oculta),
  * tarda demasiado o falla cualquier cosa, devuelve la tarjeta general: WhatsApp nunca recibe un error.
+ * Si tampoco cargan las letras, la general sale con la letra incluida en ImageResponse.
+ * `cargarLetras` solo se cambia en las pruebas.
  */
-export async function responderTarjeta(armar: () => Promise<ReactElement | null>): Promise<Response> {
+export async function responderTarjeta(
+  armar: () => Promise<ReactElement | null>,
+  cargarLetras: CargarLetras = letrasTarjeta,
+): Promise<Response> {
   let png: ArrayBuffer | null = null;
   try {
     const elemento = await conTiempoMaximo(armar(), TIEMPO_MAXIMO_MS);
-    if (elemento) png = await dibujar(elemento);
+    if (elemento) png = await dibujar(elemento, cargarLetras);
   } catch (error) {
     console.error("No se pudo armar la tarjeta; va la general.", error);
   }
   const propia = png !== null;
-  png ??= await dibujar(<TarjetaGeneral />);
+  if (png === null) {
+    try {
+      png = await dibujar(<TarjetaGeneral />, cargarLetras);
+    } catch (error) {
+      console.error("No se pudo dibujar la tarjeta general con nuestras letras; va con la letra incluida.", error);
+      png = await dibujar(<TarjetaGeneral />, null);
+    }
+  }
   return new Response(png, {
     headers: {
       "content-type": TIPO_TARJETA,

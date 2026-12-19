@@ -115,11 +115,11 @@ export async function idsSeguidos(supabase: SupabaseClient, userId: string): Pro
 }
 
 export type ResumenPuesto = {
-  /** null si no se pudo contar (la pantalla no lo muestra). */
+  /** Cada cuenta es null si no se pudo contar (la pantalla muestra «—», nunca un 0 engañoso). */
   seguidoras: number | null;
-  vendidas: number;
-  pagosParaRevisar: number;
-  productos: number;
+  vendidas: number | null;
+  pagosParaRevisar: number | null;
+  productos: number | null;
 };
 
 /**
@@ -132,7 +132,7 @@ export type ResumenPuesto = {
 export async function resumenPuesto(supabase: SupabaseClient, storeId: string): Promise<ResumenPuesto> {
   const contar = async (consulta: PromiseLike<{ count: number | null; error: unknown }>) => {
     const { count, error } = await consulta;
-    return error ? 0 : (count ?? 0);
+    return error ? null : (count ?? 0);
   };
   const [vendidas, pagosParaRevisar, productos, seguidoras] = await Promise.all([
     contar(supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", storeId).eq("status", "pagado")),

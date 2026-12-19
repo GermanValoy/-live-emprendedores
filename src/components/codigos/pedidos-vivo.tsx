@@ -9,8 +9,9 @@ import { COLOR_ESTADO } from "@/lib/codigos/estados";
 import type { Pedido } from "@/lib/codigos/tipos";
 import { formatFechaTucuman } from "@/lib/format/fecha";
 import { formatARS } from "@/lib/format/plata";
+import { resumirVivo } from "@/lib/codigos/resumen-vivo";
 import { alServidor } from "@/lib/red";
-import { type CodigoDePedido, usePedidosPuesto } from "./use-pedidos-puesto";
+import { type CodigoDePedido, type VivoDePedido, usePedidosPuesto } from "./use-pedidos-puesto";
 
 const BOTON =
   "flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-extrabold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 motion-safe:active:scale-[0.97]";
@@ -44,7 +45,7 @@ export function linkWhatsapp(numero: string): string {
 
 type Resultado = { ok: true } | { ok: false; error: string };
 
-function FilaPedido({ pedido, codigo, aRevisar = false }: { pedido: Pedido; codigo: CodigoDePedido | undefined; aRevisar?: boolean }) {
+function FilaPedido({ pedido, codigo, inicioVivo, aRevisar = false }: { pedido: Pedido; codigo: CodigoDePedido | undefined; inicioVivo?: string; aRevisar?: boolean }) {
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [masTiempo, setMasTiempo] = useState(false);
@@ -90,6 +91,7 @@ function FilaPedido({ pedido, codigo, aRevisar = false }: { pedido: Pedido; codi
             <b className={`rounded-full px-2.5 py-0.5 text-xs ${COLOR_ESTADO[pedido.status]}`}>{ESTADO[pedido.status]}</b>
             {minutos !== null && <span className="text-xs font-semibold text-limon">{minutos > 0 ? `quedan ${minutos} min` : "se le acabó el tiempo"}</span>}
           </span>
+          {inicioVivo && <span className="block text-xs text-muted-foreground">{`Vivo del ${formatFechaTucuman(inicioVivo)}`}</span>}
           {pedido.given_by_owner && <span className="block text-xs text-muted-foreground">Se la diste vos</span>}
         </p>
         <b className="text-lg tabular-nums">{formatARS(pedido.total_cents)}</b>
@@ -193,7 +195,7 @@ function agruparPorCompradora(pedidos: Pedido[]): Grupo[] {
   return [...grupos.values()];
 }
 
-function Compradoras({ pedidos, codigos, aRevisar = false }: { pedidos: Pedido[]; codigos: Record<string, CodigoDePedido>; aRevisar?: boolean }) {
+function Compradoras({ pedidos, codigos, vivos = {}, aRevisar = false }: { pedidos: Pedido[]; codigos: Record<string, CodigoDePedido>; vivos?: Record<string, VivoDePedido>; aRevisar?: boolean }) {
   return (
     <ul className="flex flex-col gap-3">
       {agruparPorCompradora(pedidos).map((g) => (
@@ -207,7 +209,7 @@ function Compradoras({ pedidos, codigos, aRevisar = false }: { pedidos: Pedido[]
             )}
           </div>
           <ul className="flex flex-col gap-2">
-            {g.pedidos.map((p) => <FilaPedido key={p.id} pedido={p} codigo={codigos[p.code_id]} aRevisar={aRevisar} />)}
+            {g.pedidos.map((p) => <FilaPedido key={p.id} pedido={p} codigo={codigos[p.code_id]} inicioVivo={aRevisar ? vivos[p.live_session_id]?.started_at : undefined} aRevisar={aRevisar} />)}
           </ul>
         </li>
       ))}
@@ -248,7 +250,7 @@ export function PedidosVivo({ storeId, vivoId, titulo }: Props) {
             Pagos para revisar
             <span className="grid min-w-6 place-items-center rounded-full bg-limon px-2 text-sm font-extrabold text-[#1E0820]">{aRevisar.length}</span>
           </h2>
-          <Compradoras pedidos={aRevisar} codigos={codigos} aRevisar />
+          <Compradoras pedidos={aRevisar} codigos={codigos} vivos={vivos} aRevisar />
         </div>
       )}
       {vivoId ? (
@@ -257,20 +259,20 @@ export function PedidosVivo({ storeId, vivoId, titulo }: Props) {
         ordenados.map(([id, todos]) => {
           const lista = resto.filter((p) => p.live_session_id === id);
           if (lista.length === 0) return null;
-          // El resumen cuenta las prendas que siguen en pie (no las vencidas ni anuladas).
-          const vigentes = todos.filter((p) => p.status !== "vencido" && p.status !== "anulado");
-          const compradoras = new Set(vigentes.map((p) => p.buyer_id)).size;
-          const total = vigentes.reduce((suma, p) => suma + p.total_cents, 0);
+          const { prendas, compradoras, cobradoCents, porCobrarCents } = resumirVivo(todos);
           return (
             <div key={id} className="flex flex-col gap-2 rounded-3xl bg-berenjena p-2" data-vivo={id}>
               <div className="flex flex-col gap-0.5 px-2 pt-1">
                 <h2 className="text-lg font-extrabold">{vivos[id] ? `Vivo del ${formatFechaTucuman(vivos[id].started_at)}` : "Vivo"}</h2>
                 <p className="text-sm text-muted-foreground">
-                  {`${vigentes.length} ${vigentes.length === 1 ? "prenda" : "prendas"} · ${compradoras} ${compradoras === 1 ? "compradora" : "compradoras"} · `}
-                  <b className="tabular-nums text-foreground">{formatARS(total)}</b>
+                  {`${prendas} ${prendas === 1 ? "prenda" : "prendas"} · ${compradoras} ${compradoras === 1 ? "compradora" : "compradoras"}`}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  <b className="tabular-nums text-foreground">{formatARS(cobradoCents)}</b> cobrado ·{" "}
+                  <b className="tabular-nums text-foreground">{formatARS(porCobrarCents)}</b> por cobrar
                 </p>
               </div>
-              <Compradoras pedidos={lista} codigos={codigos} />
+              <Compradoras pedidos={lista} codigos={codigos} vivos={vivos} />
             </div>
           );
         })

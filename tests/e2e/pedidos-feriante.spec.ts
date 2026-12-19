@@ -87,4 +87,6 @@ test("la feriante revisa un pago, lo rechaza y ofrece la prenda a la siguiente",
   await expect(page.getByRole("heading", { name: /^Vivo del / })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Luz L.")).toBeVisible();
   await expect(page.getByText("Caro C.")).toBeVisible();
+  await expect(page.getByText(/cobrado ·/)).toBeVisible();
+  await expect(page.getByText(/por cobrar/)).toBeVisible();
 });

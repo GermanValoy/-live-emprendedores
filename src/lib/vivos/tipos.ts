@@ -1,8 +1,8 @@
 /** Por qué se cerró un vivo. Coincide con `end_reason` de la tabla `live_sessions`. */
 export type MotivoCierre = "duena" | "sin_senal" | "plataforma";
 
-/** Una fila de `live_sessions`, con solo las columnas que usa la app (las públicas: `device_id`,
- *  `ended_by` y los contadores de señales no se leen desde el navegador). */
+/** Una fila de `live_sessions`, con solo las columnas públicas. `device_id`, `ended_by`,
+ *  `signal_window_start` y `signal_count` siguen ocultas: no se leen desde el navegador. */
 export type Vivo = {
   id: string;
   store_id: string;

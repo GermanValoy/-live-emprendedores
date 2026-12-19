@@ -26,6 +26,8 @@ Reglas de oro:
    npm run db:migrate:produccion
    ```
    Te pide que escribas `produccion` para confirmar. No muestra la dirección ni la clave.
+
+   **Regla de orden con Vercel:** una migración que *quita permisos o columnas* que el código viejo todavía usa se corre **después** de que Vercel publique el código nuevo (esperá que diga Ready en Production); si no, la app falla con un error de permiso hasta que termine la publicación. Si la migración solo agrega cosas, se corre antes. Ejemplo: la 0030 oculta columnas de los vivos, así que va después de publicar.
 5. **Cada vez que corras `npm run db:migrate:produccion`, hacé enseguida `npm run copia:produccion`.** Una copia vieja no se puede restaurar sobre una base que ya tiene migraciones más nuevas (el comando se niega), así que la copia más reciente tiene que ser siempre posterior a la última migración.
 
 ### Paso 3. Login con Google
@@ -119,7 +121,7 @@ El chat, los códigos y el aviso de "EN VIVO" viajan por el tiempo real de Supab
 - **100 mensajes por segundo**.
 - **2 millones de mensajes por mes**.
 
-Ojo: cada cambio cuenta **una vez por cada persona que lo recibe**. Ejemplo: 50 personas mirando y 2 mensajes de chat por segundo = 100 por segundo, justo el tope.
+Ojo: cada cambio cuenta **una vez por cada persona que lo recibe**. Ejemplo: 50 personas mirando y 2 mensajes de chat por segundo = 100 por segundo, justo el tope. Por eso la cuenta de «unas 40 personas» de abajo supone **2 mensajes de chat por segundo**; con menos mensajes entra más gente.
 
 Si te pasás, Supabase corta conexiones (la app se reconecta sola) y, si se abusa mucho, puede suspender el proyecto. Para 5–10 feriantes con pocas compradoras a la vez alcanza; el riesgo aparece con un vivo de más de unas 40 personas con el chat muy activo.
 

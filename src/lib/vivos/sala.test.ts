@@ -10,7 +10,6 @@ function vivoBase(parcial: Partial<Vivo> = {}): Vivo {
     id: "vivo-1",
     store_id: "tienda-1",
     whep_url: "https://example.test/whep",
-    device_id: "dispositivo-1",
     started_at: new Date(AHORA - 600_000).toISOString(),
     ended_at: null,
     end_reason: null,

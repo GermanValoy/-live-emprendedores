@@ -28,8 +28,8 @@ export type CodigoActivoVoz = { palabra: string; precioCentavos: number };
 
 /**
  * Lo que dijo la feriante → el cartel del código, o null si no hay nada para lanzar
- * (no nombró un código, o recuerda el activo sin precio o con su mismo precio), o `{ repetida }` si dijo una
- * palabra ya usada en este vivo (uno viejo, o el activo con otro precio: eso es otra prenda).
+ * (no nombró un código, o recuerda el activo sin precio), o `{ repetida }` si dijo con precio una
+ * palabra ya usada en este vivo (uno viejo, o el activo: eso es otra prenda).
  */
 export function armarBorrador(
   texto: string,
@@ -43,8 +43,9 @@ export function armarBorrador(
   if (!normal) return null;
   const centavos = precio === null ? null : Math.round(precio * 100);
   if (usadas.has(normal)) {
-    // Nombrar el código activo sin precio o con su mismo precio es recordarlo ("¡acuérdense, código ROJO!").
-    const recuerda = normal === activa?.palabra && (centavos === null || centavos === activa.precioCentavos);
+    // Nombrar el código activo sin precio es recordarlo ("¡acuérdense, código ROJO!").
+    // Con precio (aunque sea el mismo) quiere lanzar otra prenda: se le avisa que la palabra ya se usó.
+    const recuerda = normal === activa?.palabra && centavos === null;
     return recuerda ? null : { repetida: codigo };
   }
   return {

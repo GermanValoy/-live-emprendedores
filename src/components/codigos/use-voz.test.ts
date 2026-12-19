@@ -24,9 +24,8 @@ describe("armarBorrador", () => {
     expect(armarBorrador("hola chicas", foto, new Set(), null)).toBeNull();
   });
 
-  it("no repite códigos: si la palabra ya se usó en el vivo, no arma nada", () => {
+  it("nombrar el código activo sin precio es un recordatorio: no arma nada ni avisa", () => {
     expect(armarBorrador("¡acuérdense, código ROJO!", foto, new Set(["rojo"]), ROJO_ACTIVO)).toBeNull();
-    expect(armarBorrador("por ocho mil, código Rojo.", foto, new Set(["rojo"]), ROJO_ACTIVO)).toBeNull();
   });
 
   it("si la palabra ya se usó y no es la del código activo, avisa cuál repitió", () => {
@@ -39,7 +38,8 @@ describe("armarBorrador", () => {
     expect(armarBorrador("código rojo, doce mil", foto, new Set(["rojo"]), ROJO_ACTIVO)).toEqual({ repetida: "ROJO" });
   });
 
-  it("si nombra el código activo con el mismo precio, es un recordatorio: no avisa", () => {
-    expect(armarBorrador("ocho mil, código rojo", foto, new Set(["rojo"]), ROJO_ACTIVO)).toBeNull();
+  it("si nombra el código activo con el mismo precio, avisa que la palabra ya se usó", () => {
+    expect(armarBorrador("ocho mil, código rojo", foto, new Set(["rojo"]), ROJO_ACTIVO)).toEqual({ repetida: "ROJO" });
+    expect(armarBorrador("por ocho mil, código Rojo.", foto, new Set(["rojo"]), ROJO_ACTIVO)).toEqual({ repetida: "ROJO" });
   });
 });

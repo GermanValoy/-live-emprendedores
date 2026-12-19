@@ -218,6 +218,20 @@
       "when": 1797642814154,
       "tag": "0030_seguridad_columnas_vivo",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797692836839,
+      "tag": "0031_plain_lila_cheney",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797692849388,
+      "tag": "0032_seguridad_voz_lanzar",
+      "breakpoints": true
     }
   ]
 }

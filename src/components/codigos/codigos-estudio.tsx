@@ -31,6 +31,8 @@ type Props = {
   transmisor: Transmisor | null;
   /** Los números del detector de voz (de `code_config`). */
   configVoz: ConfigDetector;
+  /** Cuánto espera el cartel de la voz antes de lanzar el código solo (de `code_config`). */
+  lanzarSoloMs: number;
   /** A quién se le está dando una prenda (la feriante tocó su mensaje), o null. */
   darA: Destinataria | null;
   alTerminarDarA(): void;
@@ -56,7 +58,7 @@ const AVISO_REPETIDA_MS = 4500;
 type Panel = { datos: Borrador; id: number };
 
 /** Lo de los códigos en el estudio: el botón para crear uno, el cartel para lanzarlo y la barra del código activo. */
-export function CodigosEstudio({ vivoId, storeId, videoRef, inicial, productos, transmisor, configVoz, darA, alTerminarDarA, avisarWhatsapp, avisarArriba = false, ranuraVoz = null, ranuraAvisos = null, renderChat }: Props) {
+export function CodigosEstudio({ vivoId, storeId, videoRef, inicial, productos, transmisor, configVoz, lanzarSoloMs, darA, alTerminarDarA, avisarWhatsapp, avisarArriba = false, ranuraVoz = null, ranuraAvisos = null, renderChat }: Props) {
   const [moderandoChat, setModerandoChat] = useState(false);
   const { activo, codigos, releer } = useCodigosVivo(vivoId, inicial);
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -259,6 +261,11 @@ export function CodigosEstudio({ vivoId, storeId, videoRef, inicial, productos, 
           productos={productos}
           alLanzar={(b) => lanzar(b, panel.id)}
           alCerrar={cerrar}
+          lanzarSoloMs={lanzarSoloMs}
+          alDescartarSolo={(motivo) => {
+            cerrar();
+            toast(`No se lanzó: ${motivo}. Decilo de nuevo.`);
+          }}
         />
       )}
     </>

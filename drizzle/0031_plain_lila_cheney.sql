@@ -1,0 +1,1 @@
+ALTER TABLE "code_config" ADD COLUMN "voz_lanzar_ms" integer DEFAULT 5000 NOT NULL;

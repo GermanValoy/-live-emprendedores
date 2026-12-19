@@ -254,6 +254,8 @@ export const codeConfig = pgTable("code_config", {
   vozSolapeMs: integer("voz_solape_ms").notNull().default(2000),
   vozMinimoVozMs: integer("voz_minimo_voz_ms").notNull().default(500),
   vozSegundosPorDia: integer("voz_segundos_por_dia").notNull().default(10800),
+  /** Cuánto espera el cartel de la voz antes de lanzar el código solo. */
+  vozLanzarMs: integer("voz_lanzar_ms").notNull().default(5000),
 });
 
 export const liveCodes = pgTable(

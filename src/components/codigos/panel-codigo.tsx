@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { formatARS } from "@/lib/format/plata";
 import { urlFoto } from "@/lib/fotos/rutas";
 
@@ -22,12 +22,22 @@ type Props = {
   /** Lanza el código; si algo falla, tira un Error con el texto para mostrarle a la feriante. */
   alLanzar(b: Borrador): Promise<void>;
   alCerrar(): void;
+  /** Cuánto espera un cartel de la voz antes de lanzarse solo. Sin esto, no hay cuenta regresiva. */
+  lanzarSoloMs?: number;
+  /** La cuenta terminó y faltaba algo: el cartel se descarta sin lanzar ("faltó el precio"). */
+  alDescartarSolo?(motivo: string): void;
 };
 
 const MAX_CANTIDAD = 99;
 
 /** El cartel para lanzar un código: foto, precio, palabra y cantidad. Sube desde abajo. */
-export function PanelCodigo({ inicial, productos, alLanzar, alCerrar }: Props) {
+/** Qué le falta al cartel para poder lanzarse, dicho para el aviso. */
+function queFalta(sinPrecio: boolean, sinPalabra: boolean): string {
+  if (sinPrecio && sinPalabra) return "faltaron el precio y la palabra";
+  return sinPrecio ? "faltó el precio" : "faltó la palabra";
+}
+
+export function PanelCodigo({ inicial, productos, alLanzar, alCerrar, lanzarSoloMs, alDescartarSolo }: Props) {
   const [foto, setFoto] = useState<Blob | null>(inicial.foto);
   const [precio, setPrecio] = useState(inicial.precio === null ? "" : String(Math.round(inicial.precio / 100)));
   const [palabra, setPalabra] = useState(inicial.palabra.toUpperCase());
@@ -41,6 +51,27 @@ export function PanelCodigo({ inicial, productos, alLanzar, alCerrar }: Props) {
   const pesos = precio ? Number(precio) : null;
   const centavos = pesos !== null && Number.isSafeInteger(pesos * 100) && pesos > 0 ? pesos * 100 : null;
   const listo = centavos !== null && palabra.trim().length > 0 && !enviando;
+
+  // El cartel que armó la voz se lanza solo al terminar la cuenta, salvo que la feriante lo toque (lo está corrigiendo).
+  const cuentaMs = inicial.porVoz && lanzarSoloMs ? lanzarSoloMs : null;
+  const [frenada, setFrenada] = useState(false);
+  const [quedan, setQuedan] = useState(cuentaMs === null ? 0 : Math.ceil(cuentaMs / 1000));
+  const contando = cuentaMs !== null && !frenada && !enviando && error === null;
+  const alTerminar = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    alTerminar.current = () => {
+      setFrenada(true);
+      if (listo) void lanzar();
+      else alDescartarSolo?.(queFalta(centavos === null, palabra.trim().length === 0));
+    };
+  });
+  useEffect(() => {
+    if (!contando || cuentaMs === null) return;
+    const inicio = Date.now();
+    const tic = setInterval(() => setQuedan(Math.max(1, Math.ceil((cuentaMs - (Date.now() - inicio)) / 1000))), 250);
+    const fin = setTimeout(() => alTerminar.current(), cuentaMs);
+    return () => { clearInterval(tic); clearTimeout(fin); };
+  }, [contando, cuentaMs]);
 
   async function elegirProducto(p: ProductoResumen) {
     setProductoId(p.id);
@@ -73,6 +104,8 @@ export function PanelCodigo({ inicial, productos, alLanzar, alCerrar }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="titulo-panel-codigo"
+        onPointerDownCapture={() => setFrenada(true)}
+        onKeyDownCapture={() => setFrenada(true)}
         className="flex max-h-[92dvh] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] text-foreground animate-in slide-in-from-bottom duration-(--duracion-sheet) ease-out"
       >
         <div className="flex items-center justify-between gap-3">
@@ -148,6 +181,20 @@ export function PanelCodigo({ inicial, productos, alLanzar, alCerrar }: Props) {
               ))}
             </ul>
           </section>
+        )}
+
+        {contando && (
+          <div role="timer" className="flex flex-col gap-1.5">
+            <p className="text-center text-sm font-bold">
+              {`Se lanza solo en ${quedan}…`} <span className="font-semibold text-muted-foreground">Tocá para frenarlo.</span>
+            </p>
+            <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+              <div
+                style={{ "--cuenta-lanzar": `${cuentaMs}ms` } as CSSProperties}
+                className="h-full origin-left rounded-full bg-limon motion-safe:animate-[cuenta-lanzar_var(--cuenta-lanzar)_linear_forwards]"
+              />
+            </div>
+          </div>
         )}
 
         {error && <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive">{error}</p>}

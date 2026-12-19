@@ -76,6 +76,7 @@ export type ConfigCodigo = {
   voz_solape_ms: number;
   voz_minimo_voz_ms: number;
   voz_segundos_por_dia: number;
+  voz_lanzar_ms: number;
 };
 
 /** Columnas de `live_codes` para `.select(...)`. */

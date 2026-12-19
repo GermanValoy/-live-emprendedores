@@ -579,3 +579,9 @@
     }
   }
 }
+
+/* La barra de la cuenta regresiva del cartel de la voz: se achica hasta que el código se lanza solo. */
+@keyframes cuenta-lanzar {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}

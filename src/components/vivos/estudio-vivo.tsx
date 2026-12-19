@@ -33,7 +33,8 @@ type Props = {
   config: ConfigVivo;
   vivoAbierto: Vivo | null;
   chat: { config: ConfigChat; mensajes: MensajeChat[]; userId: string };
-  codigos: { iniciales: Codigo[]; productos: ProductoResumen[]; voz: ConfigDetector };
+  /** `lanzarSoloMs`: la cuenta regresiva del cartel de la voz (de `code_config`). */
+  codigos: { iniciales: Codigo[]; productos: ProductoResumen[]; voz: ConfigDetector; lanzarSoloMs: number };
 };
 
 /** Cómo terminó la transmisión en este celular. */
@@ -505,6 +506,7 @@ function Estudio({
           productos={codigos.productos}
           transmisor={transmisor}
           configVoz={codigos.voz}
+          lanzarSoloMs={codigos.lanzarSoloMs}
           darA={darA}
           alTerminarDarA={() => setDarA(null)}
           ranuraVoz={ranuraVoz}

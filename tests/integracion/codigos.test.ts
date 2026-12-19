@@ -297,8 +297,15 @@ describe("códigos en vivo", () => {
     expect(data).toEqual({
       id: 1, plazo_minutos: 15, cartel_ganadora_segundos: 18, lista_espera_max: 5, aceptar_casi: false,
       voz_umbral_minimo: 0.012, voz_previo_ms: 600, voz_silencio_fin_ms: 800, voz_maximo_ms: 7000,
-      voz_solape_ms: 2000, voz_minimo_voz_ms: 500, voz_segundos_por_dia: 10800,
+      voz_solape_ms: 2000, voz_minimo_voz_ms: 500, voz_segundos_por_dia: 10800, voz_lanzar_ms: 5000,
     });
+  });
+
+  it("la cuenta del cartel de la voz va de 1 a 30 segundos", async () => {
+    for (const ms of [999, 30001]) {
+      const { error } = await clienteAdmin().from("code_config").update({ voz_lanzar_ms: ms }).eq("id", 1);
+      expect(error?.message, String(ms)).toContain("code_config_voz_lanzar");
+    }
   });
 
   describe("reclamar", () => {

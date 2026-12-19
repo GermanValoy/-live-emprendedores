@@ -99,7 +99,7 @@ async function ContenidoVivo() {
       config={config}
       vivoAbierto={vivoAbierto}
       chat={{ config: configChat, mensajes, userId }}
-      codigos={{ iniciales: codigosIniciales, productos, voz: configVoz }}
+      codigos={{ iniciales: codigosIniciales, productos, voz: configVoz, lanzarSoloMs: configCodigo.voz_lanzar_ms }}
     />
   );
 }

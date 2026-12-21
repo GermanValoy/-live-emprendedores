@@ -34,12 +34,14 @@ export default function PrivacidadPage() {
           </li>
           <li>
             <strong>Si sos feriante:</strong> tu puesto, tus fotos y tus productos, que ve todo el mundo. También tus
-            datos de cobro (alias y titular), tu dirección y tus horarios de retiro. Esos datos los ve{" "}
-            <strong>solo vos</strong> y, cuando alguien gana una prenda tuya, esa compradora.
+            datos de cobro (alias y titular), tu dirección y tus horarios de retiro. El alias y el titular los ve{" "}
+            <strong>solo vos</strong> y quien gana una prenda tuya. Tu dirección y tus horarios de retiro los ve solo
+            quien ya te pagó, cuando confirmás el pago.
           </li>
           <li>
             <strong>Si comprás:</strong> tus pedidos, tu WhatsApp (para coordinar la entrega) y los comprobantes de
-            pago que subís. Los comprobantes los ven solo vos y la feriante.
+            pago que subís. Tu nombre corto se ve en el chat y, si ganás una prenda, en el cartel de la sala: lo ve
+            cualquiera. Tu WhatsApp y tus comprobantes los ven solo vos y la feriante a la que le comprás.
           </li>
           <li>
             <strong>Del chat:</strong> los mensajes que escribís en las salas. Se borran solos a los 30 días.

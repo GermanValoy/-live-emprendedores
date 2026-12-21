@@ -1,6 +1,6 @@
-import { AvisoAlEntrar } from "@/components/legal/aviso-al-entrar";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AvisoAlEntrar } from "@/components/legal/aviso-al-entrar";
 import { Cargando } from "@/components/marca/cargando";
 import { entrarConGoogle } from "@/app/auth/acciones";
 import { ListaMisCompras, type CodigoDeCompra, type PuestoDeCompra } from "@/components/codigos/lista-mis-compras";
@@ -22,11 +22,11 @@ async function ContenidoMisCompras() {
         texto="Entrá con Google para ver tus compras."
         accion={
           <>
-          <form action={entrarConGoogle}>
-            <input type="hidden" name="next" value="/mis-compras" />
-            <Button type="submit">Entrar con Google</Button>
-          </form>
-          <AvisoAlEntrar />
+            <form action={entrarConGoogle}>
+              <input type="hidden" name="next" value="/mis-compras" />
+              <Button type="submit">Entrar con Google</Button>
+            </form>
+            <AvisoAlEntrar />
           </>
         }
       />

@@ -1,6 +1,6 @@
 "use server";
 
-import { VERSION_TERMINOS } from "@/lib/legal/version";
+import { ERROR_SIN_ACEPTAR, VERSION_TERMINOS } from "@/lib/legal/version";
 import { createClient } from "@/lib/supabase/server";
 import { canjearInvitacion } from "@/lib/tiendas/invitacion";
 import { datosTiendaSchema, errorDeHandle, normalizarHandle, primerError } from "@/lib/tiendas/validacion";
@@ -12,7 +12,7 @@ const MENSAJES: Record<string, string> = {
   ya_tiene_tienda: "Ya tenés tu puesto.",
   handle_invalido: "Usá solo minúsculas, números y puntos (de 3 a 30).",
   sin_sesion: "Entrá con Google para abrir tu puesto.",
-  terminos_sin_aceptar: "Para abrir tu puesto tenés que aceptar los términos.",
+  terminos_sin_aceptar: ERROR_SIN_ACEPTAR,
 };
 
 export async function abrirPuesto(

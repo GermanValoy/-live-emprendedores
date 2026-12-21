@@ -128,15 +128,15 @@ Eso último importa: si una compradora borra su cuenta, desaparecen también los
 
 **3. Anotá lo que vas a borrar a mano.** Entrá a **Storage** y mirá estos dos buckets (el proyecto no los limpia solo):
 - `tienda-fotos` (público): hay una carpeta por puesto. Si borrás un puesto, borrá su carpeta entera.
-- `comprobantes` (privado): los comprobantes de pago que subió. Si es compradora, buscá los archivos de sus pedidos; si es feriante, los de los pedidos de su puesto. Si no sabés cuáles son, esperá a borrar la cuenta y mirá antes en **Table Editor → `payment_reports`** la ruta de cada comprobante (anotá las rutas antes de borrar).
+- `comprobantes` (privado): los comprobantes de pago que subió. Si es compradora, buscá los archivos de sus pedidos; si es feriante, los de los pedidos de su puesto. Antes de borrar la cuenta, mirá en **Table Editor → `payment_reports`** las rutas de sus comprobantes y anotalas.
 
 **4. Borrá la cuenta.** En el panel: **Authentication → Users**, buscá el email, tocá los tres puntitos de esa fila y elegí **Delete user**. Confirmá. Al borrar la cuenta de acceso, todo lo de la lista del punto 2 se borra solo.
 
 **5. Borrá los archivos** que anotaste en el punto 3 (Storage → el bucket → seleccioná → Delete).
 
-**6. Revisá y contestá.** Buscá el email en **Authentication → Users** (no tiene que aparecer) y respondé al mail diciendo que la cuenta quedó borrada. Las copias de seguridad que ya hiciste todavía la tienen: se van al reemplazarlas por copias nuevas; no las restaures sin volver a aplicar este borrado.
+**6. Revisá y contestá.** Buscá el email en **Authentication → Users** (no tiene que aparecer) y respondé al mail diciendo que la cuenta quedó borrada. Las copias de seguridad que ya hiciste todavía la tienen: cada `npm run copia:produccion` crea una carpeta nueva con fecha y no borra las anteriores. Después de borrar una cuenta, hacé una copia nueva y borrá a mano las carpetas de copias anteriores (en `Documentos/TuFeriaLive-copias/`). No restaures una copia vieja sin volver a aplicar este borrado.
 
-Plazo sugerido: respondé en unos pocos días. No dejes datos de nadie en el chat ni en mails sin necesidad.
+Plazo sugerido: respondé dentro de los 10 días hábiles (es lo que dice la política). No dejes datos de nadie en el chat ni en mails sin necesidad.
 
 ## Límites del tiempo real (plan gratis)
 

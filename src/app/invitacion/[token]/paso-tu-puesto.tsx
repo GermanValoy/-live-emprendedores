@@ -7,6 +7,7 @@ import { CamposTienda } from "@/components/tiendas/campos-tienda";
 import { Button } from "@/components/ui/button";
 import { guardarFotoTienda } from "@/app/mi-puesto/acciones";
 import { subirFoto } from "@/lib/fotos/subir";
+import { ERROR_SIN_ACEPTAR } from "@/lib/legal/version";
 import { alServidor } from "@/lib/red";
 import { useMontado } from "@/lib/use-montado";
 import { abrirPuesto } from "./acciones";
@@ -26,7 +27,7 @@ export function PasoTuPuesto({ token }: { token: string }) {
         const fd = new FormData(e.currentTarget);
         const v = (k: string) => String(fd.get(k) ?? "");
         const acepta = fd.get("acepta") === "on";
-        if (!acepta) return setError("Para abrir tu puesto tenés que aceptar los términos.");
+        if (!acepta) return setError(ERROR_SIN_ACEPTAR);
         iniciar(async () => {
           setError(null);
           const r = await alServidor(() =>
@@ -52,7 +53,7 @@ export function PasoTuPuesto({ token }: { token: string }) {
       </div>
       <CamposTienda />
       <label className="flex min-h-11 items-start gap-3 text-sm">
-        <input type="checkbox" name="acepta" className="mt-0.5 size-6 shrink-0 accent-primary" />
+        <input type="checkbox" name="acepta" onChange={() => setError(null)} className="mt-0.5 size-6 shrink-0 accent-primary" />
         <span>
           Leí y acepto los{" "}
           <a href="/terminos" target="_blank" rel="noopener noreferrer" className="font-semibold underline">Términos</a>

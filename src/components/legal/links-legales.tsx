@@ -2,9 +2,9 @@ import Link from "next/link";
 import { EMAIL_CONTACTO } from "@/lib/legal/version";
 
 export function LinksLegales() {
-  const link = "underline underline-offset-2";
+  const link = "inline-block py-2 underline underline-offset-2";
   return (
-    <p className="text-center text-xs text-muted-foreground">
+    <p className="text-center text-sm text-muted-foreground">
       <Link href="/privacidad" className={link}>Privacidad</Link>
       {" · "}
       <Link href="/terminos" className={link}>Términos</Link>

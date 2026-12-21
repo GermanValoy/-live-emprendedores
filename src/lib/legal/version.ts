@@ -13,3 +13,6 @@ export const ACTUALIZADO_EL = new Intl.DateTimeFormat("es-AR", {
 // Responsable de los datos y casilla de contacto (pedidos de borrado, reclamos, consultas).
 export const RESPONSABLE = "Augusto German Valoy";
 export const EMAIL_CONTACTO = "tuferialive@gmail.com";
+
+// Lo que se le dice a la feriante si intenta abrir su puesto sin tildar la casilla (lo usan la pantalla y el servidor).
+export const ERROR_SIN_ACEPTAR = "Para abrir tu puesto tenés que aceptar los términos.";

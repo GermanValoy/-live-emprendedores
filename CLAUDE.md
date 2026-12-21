@@ -117,7 +117,7 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 
 ## 8. Modelo de datos inicial
 
-**Ya creadas** (migraciones en `drizzle/`, hasta la 0032):
+**Ya creadas** (migraciones en `drizzle/`, hasta la 0034):
 - Fase 0: `users` (perfil público; se crea solo al registrarse).
 - Fase 1, Parte 1: `platform_admins` (administradores de la plataforma; el primero se carga a mano por SQL, sin escribir el email en el código), `invitations`, `stores` (con `handle` = @usuario y `onboarding_step` del recorrido de 4 pasos), `store_private_info` (alias, titular, dirección y horarios de retiro: **solo la dueña**), `store_delivery_options` (retiro en domicilio, envío gratis/fijo/a coordinar, punto de encuentro), `products`, `product_photos` (hasta 4 por producto), `follows`.
 - Fase 1, Parte 2: `live_sessions` (cada vivo, con su inicio y su fin), `store_streams` (la transmisión de cada tienda en Cloudflare, con la URL para transmitir (WHIP), que es una credencial: **solo la lee el servidor**) y `live_config` (los tiempos de la sala: 300 s sin conexión, 900 s fuera de pantalla y señal de vida cada 20 s; se cambian con un `UPDATE` en `live_config`, nunca en el código).
@@ -165,6 +165,10 @@ Programar los pagos como un **módulo intercambiable** (`lib/payments/` con una 
 
 Orden para producción: **primero** `npm run db:migrate:produccion`, **después** unir el PR (el código nuevo lee la columna nueva).
 
+**Estado (2026-12-21)**: en la rama `fase-1-parte-5-privacidad`: páginas `/privacidad` y `/terminos` (`src/app/privacidad`, `src/app/terminos`; textos, fecha y contacto en `src/lib/legal/version.ts`; piezas en `src/components/legal/`), links en el pie del Inicio, un aviso bajo los botones de Google al entrar y en Mi cuenta, y una casilla "Leí y acepto…" en el paso 1 de la invitación. Migraciones nuevas: la 0033 suma `store_private_info.terms_accepted_at` y `terms_version` (cuándo y qué versión de los términos aceptó la feriante), y la 0034_seguridad_terminos reemplaza `canjear_invitacion` por una de 6 parámetros (suma `p_terms_version`; sin versión falla con `terminos_sin_aceptar`) y agrega el disparador `proteger_aceptacion_terminos`, que impide cambiar esas dos columnas después. Guía para borrar una cuenta: `docs/produccion.md`.
+
+Orden para producción: **primero** `npm run db:migrate:produccion`, **después** unir el PR (el código nuevo llama a la función de 6 parámetros). Lo siguiente: resto de la Parte 5 (Sentry y PostHog).
+
 **Fase 0 – Bases**: proyecto Next.js + Supabase + Drizzle, sistema de diseño (colores, tipografía, componentes base), login, estructura de carpetas, CI con tests, deploy en Vercel.
 
 **Fase 1 – MVP para que las feriantes lo prueben (gratis)**: portada **"En vivo ahora"** con puestos debajo, tienda y productos (tiendas por invitación durante el piloto), seguir puestos, sala en vivo con WebRTC (activar Cloudflare Stream; **sin grabación**, porque WebRTC no se graba y las repeticiones son de la Fase 2), chat con moderación básica, Código en vivo con pago por prenda, **modo alias** con "Ya pagué" y confirmación de la vendedora. Piloto con 5–10 feriantes reales. Se construye en 6 partes (0 pantallas · 1 tiendas y productos · 2 sala en vivo · 3 chat · 4 código en vivo y pagos · 5 preparación del piloto); las pantallas están en `docs/superpowers/specs/2026-10-14-fase-1-parte-0-pantallas-design.md` y cada parte tiene su diseño y su plan en `docs/superpowers/`.
@@ -186,7 +190,11 @@ Orden para producción: **primero** `npm run db:migrate:produccion`, **después*
 - Los comandos de copia y restauración (`scripts/produccion/`) dependen de detalles internos de postgres.js 3.4.9 (reanudar el flujo pausado de `COPY` y atrapar el rechazo de `COPY FROM`): revisarlos si se actualiza postgres.js.
 - Si la feriante cierra la página, el vivo queda como "vuelve en un momento" hasta 15 minutos (en vez de 5): el celular no distingue bien entre cerrar y salir un rato.
 - Si la transmisión no llega a Cloudflare (por ejemplo, Cloudflare caído), el vivo figura "EN VIVO" con la imagen en negro mientras su página esté abierta: mandar en la señal si realmente está transmitiendo.
-- Términos y condiciones (Parte 5): decir que los mensajes del chat se guardan 30 días para resolver reclamos y después se borran.
+- Antes de cobrar la mensualidad: que un abogado revise `/privacidad` y `/terminos` (son textos propios, no asesoramiento legal).
+- Registrar la base de datos de personas en la AAIP (Agencia de Acceso a la Información Pública), como pide la ley argentina de datos personales.
+- Cuando se sumen Sentry y PostHog (Parte 5), agregarlos a la política de privacidad (qué datos reciben) y subir la versión en `src/lib/legal/version.ts`.
+- `/privacidad` dice «Solo se entra con Google»: si se suma el código por email (Fase 1), actualizar ese texto y la fecha de la versión.
+- Los puestos creados antes de la migración 0034 no tienen aceptación de términos registrada, y el disparador impide anotarla después: haría falta una migración nueva.
 - El límite de señales (30 por minuto) está escrito en la función de la base y no en `live_config`.
 - Si a la compradora la silencian o termina el vivo mientras escribe, se pierde lo que estaba escribiendo.
 - El moderador oculta cualquier @usuario (también si una compradora nombra a otra); revisar en el piloto si molesta.
@@ -246,8 +254,8 @@ Next.js es "todo en uno": cada pantalla y las acciones del servidor que usa vive
 | Carpeta | Qué hay | Rol |
 |---|---|---|
 | `src/app/` | Una carpeta por dirección de la app. Adentro: `page.tsx` (la pantalla) y, si guarda datos, `acciones.ts` (Server Actions: el "backend" de esa pantalla) | Pantallas + servidor |
-| `src/components/` | Piezas visuales reutilizables, agrupadas por tema: `ui/` (shadcn), `marca/` (logo, firma, EN VIVO, aro, cargando, esqueleto, `BuscandoFoco` —la foto del puesto con el visor buscando foco, para "vuelve en un momento" y "se está reconectando"— y la apertura; la letra de las tarjetas de WhatsApp está en `src/app/fonts/`), `navegacion/`, `fotos/`, `tiendas/`, `vivos/`, `chat/` (burbujas, chat de la sala y del estudio, panel para moderar), `codigos/` (crear y lanzar códigos, cartel y panel de pago, pedidos de la feriante, Mis compras, `panel-dar-prenda`: darle una prenda a quien preguntó por el chat) | Interfaz |
-| `src/lib/` | Lógica sin pantalla, por tema: `tiendas/` (validaciones, entregas, lecturas de datos, tipos), `vivos/` (Cloudflare Stream, transmitir y mirar con WebRTC, presencia, señal de vida, privacidad, reconexión y lecturas de datos), `chat/` (moderador, nombre corto, configuración y lecturas del chat), `fotos/` (compresión, subida, rutas), `format/` (plata y fechas), `auth/`, `supabase/` (conexiones), `codigos/` (reclamos, tipos, textos y lecturas de códigos y pedidos), `payments/` (módulo intercambiable de pagos: interfaz común y modo alias), `voz/` (detector de voz del micrófono, WAV y armado del código a partir de lo que se dijo), `marca/` (colores, apertura y carrusel de la marca, y la lógica de las tarjetas de WhatsApp: `tarjeta.tsx`, `tarjetas-tienda.tsx`, `textos-tarjeta.ts`, `url-sitio.ts`), `red.ts` (errores de conexión) | Reglas del negocio |
+| `src/components/` | Piezas visuales reutilizables, agrupadas por tema: `ui/` (shadcn), `legal/` (página legal, aviso al entrar y links a privacidad y términos), `marca/` (logo, firma, EN VIVO, aro, cargando, esqueleto, `BuscandoFoco` —la foto del puesto con el visor buscando foco, para "vuelve en un momento" y "se está reconectando"— y la apertura; la letra de las tarjetas de WhatsApp está en `src/app/fonts/`), `navegacion/`, `fotos/`, `tiendas/`, `vivos/`, `chat/` (burbujas, chat de la sala y del estudio, panel para moderar), `codigos/` (crear y lanzar códigos, cartel y panel de pago, pedidos de la feriante, Mis compras, `panel-dar-prenda`: darle una prenda a quien preguntó por el chat) | Interfaz |
+| `src/lib/` | Lógica sin pantalla, por tema: `tiendas/` (validaciones, entregas, lecturas de datos, tipos), `vivos/` (Cloudflare Stream, transmitir y mirar con WebRTC, presencia, señal de vida, privacidad, reconexión y lecturas de datos), `chat/` (moderador, nombre corto, configuración y lecturas del chat), `fotos/` (compresión, subida, rutas), `format/` (plata y fechas), `auth/`, `supabase/` (conexiones), `codigos/` (reclamos, tipos, textos y lecturas de códigos y pedidos), `payments/` (módulo intercambiable de pagos: interfaz común y modo alias), `voz/` (detector de voz del micrófono, WAV y armado del código a partir de lo que se dijo), `legal/` (versión de los términos, fecha, responsable y email de contacto), `marca/` (colores, apertura y carrusel de la marca, y la lógica de las tarjetas de WhatsApp: `tarjeta.tsx`, `tarjetas-tienda.tsx`, `textos-tarjeta.ts`, `url-sitio.ts`), `red.ts` (errores de conexión) | Reglas del negocio |
 | `src/db/schema.ts` | Descripción de las tablas (Drizzle) | Base de datos |
 | `drizzle/` | Migraciones numeradas: las `seguridad_*.sql` tienen los permisos (RLS), funciones y reglas de Storage | Base de datos |
 | `src/proxy.ts` | Corre antes de cada página: renueva la sesión y protege `/cuenta` y `/mi-puesto` | Seguridad |
@@ -271,6 +279,7 @@ Next.js es "todo en uno": cada pantalla y las acciones del servidor que usa vive
 | `/@usuario/vivo` | `src/app/tienda/[handle]/vivo/` | Todos |
 | `/invitacion/[token]` | `src/app/invitacion/[token]/` | Quien recibe una invitación |
 | `/admin` | `src/app/admin/` | Solo administradores (los demás ven "no encontrada"); incluye "Cuentas para revisar" del chat |
+| `/privacidad` y `/terminos` | `src/app/privacidad/`, `src/app/terminos/` (textos; versión y contacto en `src/lib/legal/version.ts`) | Todos |
 | `/cuenta` | `src/app/cuenta/` | Con sesión |
 | `/auth/callback` | `src/app/auth/callback/route.ts` | Vuelta del login de Google |
 | `/diseno` | `src/app/diseno/` | Muestra interna del sistema de diseño |

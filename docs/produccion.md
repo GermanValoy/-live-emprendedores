@@ -113,6 +113,31 @@ npm run copia:produccion
 6. Repetí el **Paso 6** con la dirección del proyecto nuevo (en `.env.local` y en el secreto de GitHub), para que las pruebas sigan sin poder tocar producción.
 7. Corré `npm run produccion:revisar`.
 
+## Cómo borrar una cuenta
+
+La política de privacidad dice que cualquiera puede pedir que se borre su cuenta escribiendo a tuferialive@gmail.com. Cuando llegue un pedido, hacé esto, en el panel de Supabase del proyecto de **producción**. Antes de empezar, corré `npm run copia:produccion`, por si hay que volver atrás.
+
+**1. Confirmá que escribe la dueña de la cuenta.** Respondé desde ese mismo mail y pedile el nombre de su puesto (si tiene) o el email con el que entra con Google. No borres nada por un pedido de otra persona.
+
+**2. Mirá qué se va a borrar (importante si es feriante).** Al borrar la cuenta, la base borra **sola y para siempre**:
+- su perfil, lo que sigue, sus mensajes de chat, sus reclamos y sus silencios;
+- si es feriante: su puesto, sus datos privados (alias, titular, dirección), formas de entrega, productos y fotos registradas, vivos, códigos y la transmisión guardada;
+- **todos los pedidos de su puesto, y también los pedidos que ella hizo como compradora**.
+
+Eso último importa: si una compradora borra su cuenta, desaparecen también los pedidos de esa compradora **en el panel de la feriante** a la que le compró, con sus pagos. Si una feriante la usa para llevar sus cuentas, avisale antes y, si hace falta, que anote o saque captura de lo que quiera conservar. Los pedidos que la otra parte necesita no se pueden "anonimizar" desde el panel: se borran junto con la cuenta.
+
+**3. Anotá lo que vas a borrar a mano.** Entrá a **Storage** y mirá estos dos buckets (el proyecto no los limpia solo):
+- `tienda-fotos` (público): hay una carpeta por puesto. Si borrás un puesto, borrá su carpeta entera.
+- `comprobantes` (privado): los comprobantes de pago que subió. Si es compradora, buscá los archivos de sus pedidos; si es feriante, los de los pedidos de su puesto. Si no sabés cuáles son, esperá a borrar la cuenta y mirá antes en **Table Editor → `payment_reports`** la ruta de cada comprobante (anotá las rutas antes de borrar).
+
+**4. Borrá la cuenta.** En el panel: **Authentication → Users**, buscá el email, tocá los tres puntitos de esa fila y elegí **Delete user**. Confirmá. Al borrar la cuenta de acceso, todo lo de la lista del punto 2 se borra solo.
+
+**5. Borrá los archivos** que anotaste en el punto 3 (Storage → el bucket → seleccioná → Delete).
+
+**6. Revisá y contestá.** Buscá el email en **Authentication → Users** (no tiene que aparecer) y respondé al mail diciendo que la cuenta quedó borrada. Las copias de seguridad que ya hiciste todavía la tienen: se van al reemplazarlas por copias nuevas; no las restaures sin volver a aplicar este borrado.
+
+Plazo sugerido: respondé en unos pocos días. No dejes datos de nadie en el chat ni en mails sin necesidad.
+
 ## Límites del tiempo real (plan gratis)
 
 El chat, los códigos y el aviso de "EN VIVO" viajan por el tiempo real de Supabase. En el plan gratis (según su documentación, revisada el 2026-12-18) los límites son:

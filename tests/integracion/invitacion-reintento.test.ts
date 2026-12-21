@@ -7,7 +7,7 @@ describe("canjearInvitacion: reintento después de un corte", () => {
   let admin: UsuarioPrueba;
   let feriante: UsuarioPrueba;
   let otra: UsuarioPrueba;
-  let datos: { token: string; handle: string; name: string; category: string; zone: string };
+  let datos: { token: string; handle: string; name: string; category: string; zone: string; termsVersion: string };
 
   beforeAll(async () => {
     [admin, feriante, otra] = await Promise.all([
@@ -22,6 +22,7 @@ describe("canjearInvitacion: reintento después de un corte", () => {
       name: "Puesto Reintento",
       category: "Ropa",
       zone: "Centro",
+      termsVersion: "2026-12-21",
     };
   });
 

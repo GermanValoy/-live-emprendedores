@@ -10,10 +10,11 @@ export type ResultadoCanje = { ok: true; storeId: string } | { ok: false; codigo
  */
 export async function canjearInvitacion(
   supabase: SupabaseClient,
-  datos: { token: string; handle: string; name: string; category: string; zone: string },
+  datos: { token: string; handle: string; name: string; category: string; zone: string; termsVersion: string },
 ): Promise<ResultadoCanje> {
   const { data, error } = await supabase.rpc("canjear_invitacion", {
     p_token: datos.token, p_handle: datos.handle, p_name: datos.name, p_category: datos.category, p_zone: datos.zone,
+    p_terms_version: datos.termsVersion,
   });
   if (!error) return { ok: true, storeId: data as string };
   if (error.message === "invitacion_usada" || error.message === "ya_tiene_tienda") {

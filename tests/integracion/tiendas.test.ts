@@ -93,7 +93,7 @@ describe("tiendas, invitaciones y seguridad", () => {
       try {
         const token = await crearInvitacionPrueba(admin.id);
         const { error } = await malo.cliente.rpc("canjear_invitacion", {
-          p_token: token, p_handle: "admin", p_name: "Tienda", p_category: "Ropa", p_zone: "Centro",
+          p_token: token, p_handle: "admin", p_name: "Tienda", p_category: "Ropa", p_zone: "Centro", p_terms_version: "2026-12-21",
         });
         expect(error?.message).toBe("handle_invalido");
       } finally {
@@ -130,7 +130,7 @@ describe("tiendas, invitaciones y seguridad", () => {
         const token = await crearInvitacionPrueba(admin.id);
         const canjear = (u: UsuarioPrueba) =>
           u.cliente.rpc("canjear_invitacion", {
-            p_token: token, p_handle: handleAleatorio("canje"), p_name: "Tienda", p_category: "Ropa", p_zone: "Centro",
+            p_token: token, p_handle: handleAleatorio("canje"), p_name: "Tienda", p_category: "Ropa", p_zone: "Centro", p_terms_version: "2026-12-21",
           });
         const resultados = await Promise.all([canjear(ana), canjear(beto)]);
         expect(resultados.filter((r) => r.error === null)).toHaveLength(1);
@@ -145,7 +145,7 @@ describe("tiendas, invitaciones y seguridad", () => {
       const nueva = await crearUsuarioPrueba();
       try {
         const args = (token: string, handle: string) => ({
-          p_token: token, p_handle: handle, p_name: "Tienda", p_category: "Ropa", p_zone: "Centro",
+          p_token: token, p_handle: handle, p_name: "Tienda", p_category: "Ropa", p_zone: "Centro", p_terms_version: "2026-12-21",
         });
         expect((await nueva.cliente.rpc("canjear_invitacion", args(vencida, handleAleatorio()))).error?.message).toBe("invitacion_vencida");
         const valida = await crearInvitacionPrueba(admin.id);
@@ -174,6 +174,76 @@ describe("tiendas, invitaciones y seguridad", () => {
       expect(propio.error).not.toBeNull();
       const { data } = await clienteAdmin().from("follows").select("user_id").eq("store_id", tiendaMica.id).eq("user_id", mica.id);
       expect(data).toEqual([]);
+    });
+  });
+
+  describe("aceptación de los términos", () => {
+    const base = (token: string, extra: Record<string, unknown> = {}) => ({
+      p_token: token, p_handle: handleAleatorio("terms"), p_name: "Tienda", p_category: "Ropa", p_zone: "Centro",
+      p_terms_version: "2026-12-21", ...extra,
+    });
+
+    it("al canjear guarda la fecha y la versión, y solo la dueña las ve", async () => {
+      const duena = await crearUsuarioPrueba();
+      try {
+        const token = await crearInvitacionPrueba(admin.id);
+        const canje = await duena.cliente.rpc("canjear_invitacion", base(token));
+        expect(canje.error).toBeNull();
+        const { data } = await duena.cliente.from("store_private_info").select("terms_version, terms_accepted_at").eq("store_id", canje.data as string).single();
+        expect(data?.terms_version).toBe("2026-12-21");
+        expect(data?.terms_accepted_at).not.toBeNull();
+        const ajena = await compradora.cliente.from("store_private_info").select("terms_version").eq("store_id", canje.data as string);
+        expect(ajena.data ?? []).toHaveLength(0);
+      } finally {
+        await borrarUsuarioPrueba(duena.id);
+      }
+    });
+
+    it("sin versión no se canjea", async () => {
+      const nueva = await crearUsuarioPrueba();
+      try {
+        const token = await crearInvitacionPrueba(admin.id);
+        for (const v of ["", null]) {
+          const r = await nueva.cliente.rpc("canjear_invitacion", base(token, { p_terms_version: v }));
+          expect(r.error?.message).toBe("terminos_sin_aceptar");
+        }
+        expect((await clienteAnonimo().rpc("estado_invitacion", { p_token: token })).data).toBe("valida");
+      } finally {
+        await borrarUsuarioPrueba(nueva.id);
+      }
+    });
+
+    it("la función vieja de 5 parámetros ya no existe", async () => {
+      const nueva = await crearUsuarioPrueba();
+      try {
+        const token = await crearInvitacionPrueba(admin.id);
+        const { p_terms_version: _omitida, ...vieja } = base(token);
+        const r = await nueva.cliente.rpc("canjear_invitacion", vieja);
+        expect(r.error).not.toBeNull();
+        const { data } = await clienteAdmin().from("stores").select("id").eq("owner_id", nueva.id);
+        expect(data ?? []).toHaveLength(0);
+      } finally {
+        await borrarUsuarioPrueba(nueva.id);
+      }
+    });
+
+    it("la dueña no puede cambiar su aceptación pero sí su alias", async () => {
+      const duena = await crearUsuarioPrueba();
+      try {
+        const token = await crearInvitacionPrueba(admin.id);
+        const canje = await duena.cliente.rpc("canjear_invitacion", base(token));
+        const id = canje.data as string;
+        const antes = (await duena.cliente.from("store_private_info").select("terms_version, terms_accepted_at").eq("store_id", id).single()).data;
+        const up = await duena.cliente.from("store_private_info")
+          .update({ terms_version: "trucho", terms_accepted_at: "2020-01-01T00:00:00Z", payment_alias: "nuevo.alias" }).eq("store_id", id);
+        expect(up.error).toBeNull();
+        const despues = (await duena.cliente.from("store_private_info").select("terms_version, terms_accepted_at, payment_alias").eq("store_id", id).single()).data;
+        expect(despues?.terms_version).toBe(antes?.terms_version);
+        expect(despues?.terms_accepted_at).toBe(antes?.terms_accepted_at);
+        expect(despues?.payment_alias).toBe("nuevo.alias");
+      } finally {
+        await borrarUsuarioPrueba(duena.id);
+      }
     });
   });
 

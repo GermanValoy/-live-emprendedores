@@ -111,7 +111,7 @@ test("mensajes de invitación vencida, usada, inválida y @usuario tomado", asyn
   const tomado = handleAleatorio("tomado");
   const otra = await nuevaFeriante("Otra Tomado");
   const tokenOtra = await crearInvitacionPrueba(admin.id);
-  await otra.cliente.rpc("canjear_invitacion", { p_token: tokenOtra, p_handle: tomado, p_name: "Otra", p_category: "Ropa", p_zone: "Centro" });
+  await otra.cliente.rpc("canjear_invitacion", { p_token: tokenOtra, p_handle: tomado, p_name: "Otra", p_category: "Ropa", p_zone: "Centro", p_terms_version: "2026-12-21" });
 
   const token = await crearInvitacionPrueba(admin.id);
   await page.goto(`/invitacion/${token}`);

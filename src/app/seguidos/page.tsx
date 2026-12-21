@@ -1,3 +1,4 @@
+import { AvisoAlEntrar } from "@/components/legal/aviso-al-entrar";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Cargando } from "@/components/marca/cargando";
@@ -19,10 +20,13 @@ async function ContenidoSeguidos() {
       <EstadoVacio
         texto="Entrá con Google para ver los puestos que seguís."
         accion={
+          <>
           <form action={entrarConGoogle}>
             <input type="hidden" name="next" value="/seguidos" />
             <Button type="submit">Entrar con Google</Button>
           </form>
+          <AvisoAlEntrar />
+          </>
         }
       />
     );

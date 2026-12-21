@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { salir } from "@/app/auth/acciones";
+import { LinksLegales } from "@/components/legal/links-legales";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 
@@ -53,6 +54,7 @@ export default function CuentaPage() {
           Salir
         </Button>
       </form>
+      <LinksLegales />
     </main>
   );
 }

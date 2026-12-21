@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { Firma } from "@/components/marca/firma";
 import { Cargando } from "@/components/marca/cargando";
 import { entrarConGoogle } from "@/app/auth/acciones";
+import { AvisoAlEntrar } from "@/components/legal/aviso-al-entrar";
+import { LinksLegales } from "@/components/legal/links-legales";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { FilaSeguidos } from "@/components/tiendas/fila-seguidos";
 import { TarjetaPuesto } from "@/components/tiendas/tarjeta-puesto";
@@ -44,9 +46,12 @@ async function Puestos() {
   return (
     <>
       {!userId && (
-        <form action={entrarConGoogle}>
-          <Button type="submit" size="lg" className="w-full">Entrar con Google</Button>
-        </form>
+        <div className="flex flex-col gap-2">
+          <form action={entrarConGoogle}>
+            <Button type="submit" size="lg" className="w-full">Entrar con Google</Button>
+          </form>
+          <AvisoAlEntrar />
+        </div>
       )}
       <FilaSeguidos puestos={seguidosFila} />
       <VivosAhora iniciales={vivos} config={configVivo} />
@@ -79,6 +84,9 @@ export default function InicioPage({ searchParams }: Props) {
       >
         <Puestos />
       </Suspense>
+      <footer className="pt-2">
+        <LinksLegales />
+      </footer>
     </main>
   );
 }

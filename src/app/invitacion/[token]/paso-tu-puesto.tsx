@@ -25,10 +25,12 @@ export function PasoTuPuesto({ token }: { token: string }) {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         const v = (k: string) => String(fd.get(k) ?? "");
+        const acepta = fd.get("acepta") === "on";
+        if (!acepta) return setError("Para abrir tu puesto tenés que aceptar los términos.");
         iniciar(async () => {
           setError(null);
           const r = await alServidor(() =>
-            abrirPuesto(token, { name: v("name"), handle: v("handle"), category: v("category"), zone: v("zone") }),
+            abrirPuesto(token, { name: v("name"), handle: v("handle"), category: v("category"), zone: v("zone") }, acepta),
           );
           if (!r.ok) return setError(r.error);
           if (foto) {
@@ -49,6 +51,15 @@ export function PasoTuPuesto({ token }: { token: string }) {
         <input id="foto-avatar" type="file" accept="image/jpeg,image/png,image/webp" disabled={!montado} onChange={(e) => setFoto(e.target.files?.[0] ?? null)} />
       </div>
       <CamposTienda />
+      <label className="flex min-h-11 items-start gap-3 text-sm">
+        <input type="checkbox" name="acepta" className="mt-0.5 size-6 shrink-0 accent-primary" />
+        <span>
+          Leí y acepto los{" "}
+          <a href="/terminos" target="_blank" rel="noopener noreferrer" className="font-semibold underline">Términos</a>
+          {" "}y la{" "}
+          <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="font-semibold underline">Política de privacidad</a>
+        </span>
+      </label>
       {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
       <Button type="submit" size="lg" disabled={pendiente}>{pendiente ? "Guardando…" : "Seguir"}</Button>
     </form>

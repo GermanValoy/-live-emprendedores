@@ -12,13 +12,15 @@ const MENSAJES: Record<string, string> = {
   ya_tiene_tienda: "Ya tenés tu puesto.",
   handle_invalido: "Usá solo minúsculas, números y puntos (de 3 a 30).",
   sin_sesion: "Entrá con Google para abrir tu puesto.",
-  terminos_sin_aceptar: "Tenés que aceptar los términos para abrir tu puesto.",
+  terminos_sin_aceptar: "Para abrir tu puesto tenés que aceptar los términos.",
 };
 
 export async function abrirPuesto(
   token: string,
   datos: { name: string; handle: string; category: string; zone: string },
+  acepta: boolean,
 ): Promise<{ ok: true; storeId: string } | { ok: false; error: string }> {
+  if (acepta !== true) return { ok: false, error: MENSAJES.terminos_sin_aceptar! };
   const handle = normalizarHandle(datos.handle);
   const errorHandle = errorDeHandle(handle);
   if (errorHandle) return { ok: false, error: errorHandle };

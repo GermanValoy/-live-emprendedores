@@ -103,6 +103,10 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* En el iPhone, si la página es más corta que la pantalla, Safari deja
+       la barra de abajo flotando con un hueco debajo: que mida al menos el
+       alto completo de la pantalla (con la barra de Safari escondida). */
+    min-height: 100lvh;
   }
 }
 

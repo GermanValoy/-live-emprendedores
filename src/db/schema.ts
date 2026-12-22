@@ -61,6 +61,8 @@ export const storePrivateInfo = pgTable("store_private_info", {
   paymentHolder: text("payment_holder"),
   pickupAddress: text("pickup_address"),
   pickupHours: text("pickup_hours"),
+  termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }),
+  termsVersion: text("terms_version"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

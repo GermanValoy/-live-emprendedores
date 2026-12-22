@@ -1,5 +1,6 @@
 "use server";
 
+import { ERROR_SIN_ACEPTAR, VERSION_TERMINOS } from "@/lib/legal/version";
 import { createClient } from "@/lib/supabase/server";
 import { canjearInvitacion } from "@/lib/tiendas/invitacion";
 import { datosTiendaSchema, errorDeHandle, normalizarHandle, primerError } from "@/lib/tiendas/validacion";
@@ -11,12 +12,15 @@ const MENSAJES: Record<string, string> = {
   ya_tiene_tienda: "Ya tenés tu puesto.",
   handle_invalido: "Usá solo minúsculas, números y puntos (de 3 a 30).",
   sin_sesion: "Entrá con Google para abrir tu puesto.",
+  terminos_sin_aceptar: ERROR_SIN_ACEPTAR,
 };
 
 export async function abrirPuesto(
   token: string,
   datos: { name: string; handle: string; category: string; zone: string },
+  acepta: boolean,
 ): Promise<{ ok: true; storeId: string } | { ok: false; error: string }> {
+  if (acepta !== true) return { ok: false, error: MENSAJES.terminos_sin_aceptar! };
   const handle = normalizarHandle(datos.handle);
   const errorHandle = errorDeHandle(handle);
   if (errorHandle) return { ok: false, error: errorHandle };
@@ -26,6 +30,7 @@ export async function abrirPuesto(
   const supabase = await createClient();
   const canje = await canjearInvitacion(supabase, {
     token, handle, name: r.data.name, category: r.data.category, zone: r.data.zone,
+    termsVersion: VERSION_TERMINOS,
   });
   if (!canje.ok) {
     if (canje.codigo === "handle_tomado") return { ok: false, error: `@${handle} ya está en uso. Probá con otro.` };

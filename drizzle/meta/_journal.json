@@ -232,6 +232,20 @@
       "when": 1797692849388,
       "tag": "0032_seguridad_voz_lanzar",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797882748583,
+      "tag": "0033_uneven_colonel_america",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797882758955,
+      "tag": "0034_seguridad_terminos",
+      "breakpoints": true
     }
   ]
 }

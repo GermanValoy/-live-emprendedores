@@ -27,11 +27,14 @@ async function nuevaFeriante(nombre: string) {
   return u;
 }
 
+const ACEPTO = "Leí y acepto los Términos y la Política de privacidad";
+
 async function completarPaso1(page: Page, handle: string) {
   await page.getByLabel("Nombre del puesto").fill("La Ropería de Mica");
   await page.getByLabel("@usuario").fill(handle);
   await page.getByLabel("¿Qué vendés?").fill("Ropa usada");
   await page.getByLabel("Zona o barrio").fill("Yerba Buena");
+  await page.getByLabel(ACEPTO).check();
   await page.getByRole("button", { name: "Seguir" }).click();
 }
 
@@ -111,7 +114,7 @@ test("mensajes de invitación vencida, usada, inválida y @usuario tomado", asyn
   const tomado = handleAleatorio("tomado");
   const otra = await nuevaFeriante("Otra Tomado");
   const tokenOtra = await crearInvitacionPrueba(admin.id);
-  await otra.cliente.rpc("canjear_invitacion", { p_token: tokenOtra, p_handle: tomado, p_name: "Otra", p_category: "Ropa", p_zone: "Centro" });
+  await otra.cliente.rpc("canjear_invitacion", { p_token: tokenOtra, p_handle: tomado, p_name: "Otra", p_category: "Ropa", p_zone: "Centro", p_terms_version: "2026-12-21" });
 
   const token = await crearInvitacionPrueba(admin.id);
   await page.goto(`/invitacion/${token}`);
@@ -120,4 +123,35 @@ test("mensajes de invitación vencida, usada, inválida y @usuario tomado", asyn
 
   await page.goto(`/invitacion/${tokenOtra}`);
   await expect(page.getByText("Esta invitación ya se usó.")).toBeVisible();
+});
+
+test("sin aceptar los términos no abre el puesto y no borra lo escrito", async ({ page, context }) => {
+  const u = await nuevaFeriante("Sin Acepto");
+  const token = await crearInvitacionPrueba(admin.id);
+  await context.addCookies(await cookiesDeSesion(u.sesion));
+  await page.goto(`/invitacion/${token}`);
+  await page.getByLabel("Nombre del puesto").fill("La Ropería de Mica");
+  await page.getByLabel("@usuario").fill(handleAleatorio("sinacepto"));
+  await page.getByLabel("¿Qué vendés?").fill("Ropa usada");
+  await page.getByLabel("Zona o barrio").fill("Yerba Buena");
+  await page.getByRole("button", { name: "Seguir" }).click();
+  await expect(alerta(page, "Para abrir tu puesto tenés que aceptar los términos.")).toBeVisible();
+  await expect(page).toHaveURL(/\/invitacion\//);
+  await expect(page.getByLabel("Nombre del puesto")).toHaveValue("La Ropería de Mica");
+  await page.getByLabel(ACEPTO).check();
+  await page.getByRole("button", { name: "Seguir" }).click();
+  await expect(page).toHaveURL(/\/mi-puesto\/armar/, { timeout: 30_000 });
+});
+
+test("los links de la casilla abren en otra pestaña", async ({ page, context }) => {
+  const u = await nuevaFeriante("Links Casilla");
+  const token = await crearInvitacionPrueba(admin.id);
+  await context.addCookies(await cookiesDeSesion(u.sesion));
+  await page.goto(`/invitacion/${token}`);
+  const etiqueta = page.locator("label", { hasText: ACEPTO });
+  for (const nombre of ["Términos", "Política de privacidad"]) {
+    const link = etiqueta.getByRole("link", { name: nombre });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noopener/);
+  }
 });

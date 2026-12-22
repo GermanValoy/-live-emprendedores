@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
+import { AvisoAlEntrar } from "@/components/legal/aviso-al-entrar";
 import { Cargando } from "@/components/marca/cargando";
 import { entrarConGoogle } from "@/app/auth/acciones";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -37,6 +38,7 @@ async function Contenido({ params }: { params: Promise<{ token: string }> }) {
           <input type="hidden" name="next" value={`/invitacion/${token}`} />
           <Button type="submit" size="lg">Entrar con Google</Button>
         </form>
+        <AvisoAlEntrar />
       </Mensaje>
     );
   }
